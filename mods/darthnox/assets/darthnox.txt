@@ -641,14 +641,14 @@ rowing_distance 4.000000
 
 # parry + >A (physics.lua sends him here; entering 250 pays SHOT_MP): the crescent shot
 <frame> 250 crescent_shot
-   pic: 33  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  mp: 30
+   pic: 33  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  mp: 30  sound: data\018.wav
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72
    bdy_end:
 <frame_end>
 
 <frame> 251 crescent_shot
-   pic: 34  state: 3  wait: 1  next: 252  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  sound: data\054.wav
+   pic: 34  state: 3  wait: 1  next: 252  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  sound: data\019.wav
    opoint:
       kind: 1  x: 105  y: 45  action: 0  dvx: 0  dvy: 0  oid: 87  facing: 0
    opoint_end:

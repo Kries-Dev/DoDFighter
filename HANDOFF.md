@@ -184,7 +184,9 @@ use 63 for Mathilde.
   fades (frames 50-53). Then (user, it plays well): DvA damage halved (slash 40 -> 20, roof 30 -> 15), and a new
   **parry crescent shot**: >A during the guard 241-243 (`physics.lua` crescent_shot: fresh A press + forward held ->
   `control.enter_frame` 250, whose `mp: 30` is charged by enter_frame) fires object 87 `moon_shot.txt`/`.bmp` (the
-  first, flying crescent art, `tools/make_moon_shot.py`): dvx 12, 50 dmg x1.10, big box, TOUGH 1. Not seen in game.
+  first, flying crescent art, `tools/make_moon_shot.py`): now like Julian's big ball (`julian_ball2.dat`, decrypted from the
+  installer: state 3006, dvx 18, hit_a 6, injury 75; sounds 018/019): state 3006 pierces, dvx 15, drain 8, 50 dmg x1.10, TOUGH 3.
+  Not seen in game.
   CPU (`ai.lua`): fires it from the guard at a target >110 px away, and raises the guard at 200-450 px just to fire it.
   A real AutoSprite clip "overhead arc slash" was generated (spritesheet
   `cmxavdesv002hhm3ftza7xeex`, 5 credits) but autosprite.io downloads are blocked from the cloud session's network;

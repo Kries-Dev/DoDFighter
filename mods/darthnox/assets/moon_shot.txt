@@ -5,13 +5,14 @@ weapon_drop_sound: data\020.wav
 weapon_broken_sound: data\020.wav
 <bmp_end>
 
-# DarthNox's crescent shot (parry + >A): dvx 12, a big heavy hit (50), knocks down.
-# hit_a drains 12 of its hp per frame.
+# DarthNox's crescent shot (parry + >A): dvx 15, state 3006 like Julian's big ball: it flies on
+# through everyone it hits (50 each, knockdown).
+# hit_a drains 8 of its hp per frame.
 
 <frame> 0 flying
-   pic: 0  state: 3000  wait: 1  next: 1  dvx: 12  dvy: 0  centerx: 47  centery: 58  hit_a: 12  hit_d: 40  hit_j: 0
+   pic: 0  state: 3006  wait: 1  next: 1  dvx: 15  dvy: 0  centerx: 47  centery: 58  hit_a: 8  hit_d: 40  hit_j: 0
    itr:
-      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 12  dvy: -6  fall: 70  vrest: 15  arest: 0  bdefend: 80  injury: 50  effect: 1
+      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 20  dvy: 0  fall: 70  vrest: 15  arest: 0  bdefend: 100  injury: 50  effect: 1
    itr_end:
    bdy:
       kind: 0  x: 24  y: 10  w: 68  h: 98
@@ -19,9 +20,9 @@ weapon_broken_sound: data\020.wav
 <frame_end>
 
 <frame> 1 flying
-   pic: 1  state: 3000  wait: 1  next: 2  dvx: 12  dvy: 0  centerx: 47  centery: 58  hit_a: 12  hit_d: 40  hit_j: 0
+   pic: 1  state: 3006  wait: 1  next: 2  dvx: 15  dvy: 0  centerx: 47  centery: 58  hit_a: 8  hit_d: 40  hit_j: 0
    itr:
-      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 12  dvy: -6  fall: 70  vrest: 15  arest: 0  bdefend: 80  injury: 50  effect: 1
+      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 20  dvy: 0  fall: 70  vrest: 15  arest: 0  bdefend: 100  injury: 50  effect: 1
    itr_end:
    bdy:
       kind: 0  x: 24  y: 10  w: 68  h: 98
@@ -29,9 +30,9 @@ weapon_broken_sound: data\020.wav
 <frame_end>
 
 <frame> 2 flying
-   pic: 2  state: 3000  wait: 1  next: 3  dvx: 12  dvy: 0  centerx: 47  centery: 58  hit_a: 12  hit_d: 40  hit_j: 0
+   pic: 2  state: 3006  wait: 1  next: 3  dvx: 15  dvy: 0  centerx: 47  centery: 58  hit_a: 8  hit_d: 40  hit_j: 0
    itr:
-      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 12  dvy: -6  fall: 70  vrest: 15  arest: 0  bdefend: 80  injury: 50  effect: 1
+      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 20  dvy: 0  fall: 70  vrest: 15  arest: 0  bdefend: 100  injury: 50  effect: 1
    itr_end:
    bdy:
       kind: 0  x: 24  y: 10  w: 68  h: 98
@@ -39,9 +40,9 @@ weapon_broken_sound: data\020.wav
 <frame_end>
 
 <frame> 3 flying
-   pic: 3  state: 3000  wait: 1  next: 999  dvx: 12  dvy: 0  centerx: 47  centery: 58  hit_a: 12  hit_d: 40  hit_j: 0
+   pic: 3  state: 3006  wait: 1  next: 999  dvx: 15  dvy: 0  centerx: 47  centery: 58  hit_a: 8  hit_d: 40  hit_j: 0
    itr:
-      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 12  dvy: -6  fall: 70  vrest: 15  arest: 0  bdefend: 80  injury: 50  effect: 1
+      kind: 0  x: 24  y: 10  w: 68  h: 98  dvx: 20  dvy: 0  fall: 70  vrest: 15  arest: 0  bdefend: 100  injury: 50  effect: 1
    itr_end:
    bdy:
       kind: 0  x: 24  y: 10  w: 68  h: 98

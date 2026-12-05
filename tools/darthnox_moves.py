@@ -69,9 +69,13 @@ MOON_BOXES = ((14, 2, 104, 40), (12, 30, 22, 36))   # x, y, w, h: the roof, and 
 # tools/make_moon_shot.py) straight ahead: a big, slow-ish, heavy hit like Julian's
 # ball, but weaker. physics.lua does the input (LF2 frames have no plain ">A" field).
 SHOT_MP = 30
-SHOT_SPEED = 12
+# Like Julian's big ball (julian_ball2.dat: state 3006, dvx 18, hit_a 6, injury 75, its
+# sounds 018 on the wind-up and 019 on the throw), but weaker: it goes on through
+# everyone it hits (vrest 15: each victim once) until its hp runs out.
+SHOT_SPEED = 15
 SHOT_DAMAGE = 50
-SHOT_DRAIN = 12                   # hp lost per frame: ~500 px
+SHOT_DRAIN = 8                    # hp lost per frame: ~600 px
+SHOT_WINDUP_SND, SHOT_FIRE_SND = 'data\\018.wav', 'data\\019.wav'   # Julian's big-ball sounds
 SHOT_CX, SHOT_CY = 47, 58         # the middle of the crescent in its 128x112 cell
 SHOT_BOX = (24, 10, 68, 98)
 
@@ -126,8 +130,8 @@ MOVES = [
     frame(243, 'parry', 77, 3, 9, 244),
     frame(244, 'parry', 76, 3, 3, 999),
     '# parry + >A (physics.lua sends him here; entering 250 pays SHOT_MP): the crescent shot',
-    frame(250, 'crescent_shot', 33, 3, 2, 251, mp=SHOT_MP),
-    frame(251, 'crescent_shot', 34, 3, 1, 252, sound=SWORD,
+    frame(250, 'crescent_shot', 33, 3, 2, 251, mp=SHOT_MP, sound=SHOT_WINDUP_SND),
+    frame(251, 'crescent_shot', 34, 3, 1, 252, sound=SHOT_FIRE_SND,
           extra=f'   opoint:\n      kind: 1  x: {CX + 34}  y: {CY - 44}  action: 0  dvx: 0  dvy: 0  oid: 87  facing: 0\n   opoint_end:\n'),
     frame(252, 'crescent_shot', 34, 3, 6, 253),
     frame(253, 'crescent_shot', 42, 3, 3, 999),
@@ -338,13 +342,14 @@ def moon_shot():
            'file(0-7): mods/darthnox/moon_shot.bmp  w: 128  h: 112  row: 4  col: 2',
            'weapon_hit_sound: data\\020.wav', 'weapon_drop_sound: data\\020.wav', 'weapon_broken_sound: data\\020.wav',
            '<bmp_end>', '',
-           f'# DarthNox\'s crescent shot (parry + >A): dvx {SHOT_SPEED}, a big heavy hit ({SHOT_DAMAGE}), knocks down.',
+           f'# DarthNox\'s crescent shot (parry + >A): dvx {SHOT_SPEED}, state 3006 like Julian\'s big ball: it flies on',
+           f'# through everyone it hits ({SHOT_DAMAGE} each, knockdown).',
            f'# hit_a drains {SHOT_DRAIN} of its hp per frame.', '']
     x, y, w, h = SHOT_BOX
     for n in range(4):
-        out.append(f'<frame> {n} flying\n   pic: {n}  state: 3000  wait: 1  next: {n + 1 if n < 3 else 999}  dvx: {SHOT_SPEED}  dvy: 0'
+        out.append(f'<frame> {n} flying\n   pic: {n}  state: 3006  wait: 1  next: {n + 1 if n < 3 else 999}  dvx: {SHOT_SPEED}  dvy: 0'
                    f'  centerx: {SHOT_CX}  centery: {SHOT_CY}  hit_a: {SHOT_DRAIN}  hit_d: 40  hit_j: 0\n'
-                   + itr(x, y, w, h, dvx=12, dvy=-6, fall=70, vrest=15, bdefend=80, injury=SHOT_DAMAGE)
+                   + itr(x, y, w, h, dvx=20, fall=70, vrest=15, bdefend=100, injury=SHOT_DAMAGE)
                    + bdy(x, y, w, h) + '<frame_end>\n')
     for base, name, st in ((10, 'hiting', 3001), (20, 'hit', 3002), (30, 'rebounding', 3003), (40, 'disappearing', 3004)):
         for i in range(4 if base < 40 else 3):
