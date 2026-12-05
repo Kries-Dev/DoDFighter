@@ -208,6 +208,10 @@ use 63 for Mathilde.
   Headbutt 236-239 spawn henry_wind (204) action 20 dvx -3 facing 1 like Monk's palm. One hammer: objects.lua marks
   the hammer with `dod_maker`, new `control.lua` (extends base/game/control) refuses enter_frame 300 while it exists;
   ai.lua checks too.
+  **Third feedback (screenshot, 2026-12-06):** hammer looked loose. Fitting the sprites to the screenshot showed the
+  engine places it exactly as preview_j4_hold.py predicts (within ~2 px); the problem was cover 1 hiding the lower
+  shaft behind his arm. Now cover 0, tilt 30 deg (CARRY_TILT, grip computed in CARRY_GRIP = 23 px below the middle
+  of the upright shaft), idle back fist (42,66) measured from the screenshot.
 
 - **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
   AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and

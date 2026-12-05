@@ -28,6 +28,7 @@ Art: AutoSprite character "J4Jc3" (cmxayfidt00xehm3fijjps6hl), every clip from h
 browser, sheet built by tools/make_j4jc3_sheet.py; effects by tools/make_j4jc3_fx.py.
 Edit the tables and re-run; the whole of j4jc3.txt is generated.
 """
+import math
 import os, re, sys
 
 if __name__ == '__main__' and len(sys.argv) != 3:
@@ -168,13 +169,14 @@ def wpoint(x, y, act, attacking=0, cover=0):
             '   wpoint_end:\n')
 
 
-# How he carries the hammer between swings. j4_hammer.txt 36 is the hammer tilted back 20
-# degrees, gripped low on the shaft, drawn behind him (cover 1): his back fist holds it at his
-# hip and the head stands up behind his back shoulder, clear of his face and chest.
+# How he carries the hammer between swings. j4_hammer.txt 36 is the hammer tilted back 30
+# degrees, gripped low on the shaft, drawn over him (cover 0) so the shaft visibly runs into his
+# back fist at his hip, then up past his back shoulder to the head behind him. (Drawn behind him,
+# the shaft vanished behind his arm and the hammer looked loose: in-game screenshot 2026-12-06.)
 # BACK_HAND is that fist per sheet picture (cell coordinates, he faces right on the sheet).
 # Blocking he raises it in front of him in both fists (37: upright, gripped mid-shaft).
 CARRY, GUARD = 36, 37
-BACK_HAND = {0: (39, 66), 1: (39, 66), 2: (39, 66), 3: (39, 66),
+BACK_HAND = {0: (42, 66), 1: (42, 66), 2: (42, 66), 3: (42, 66),
              4: (31, 62), 5: (47, 62), 6: (31, 64), 7: (43, 59),
              8: (29, 58), 9: (46, 56), 10: (29, 52), 11: (46, 54),
              24: (37, 62), 25: (33, 48), 26: (33, 48)}
@@ -186,7 +188,7 @@ def cane_pic(n, name, picture, hand, hits=None):
     if hand == 'block':
         point = wpoint(*GUARD_HAND, GUARD, cover=1)
     else:
-        point = wpoint(*BACK_HAND[picture], CARRY, cover=1)
+        point = wpoint(*BACK_HAND[picture], CARRY)
     return frame(n, name, picture, 0, 0, 0, body=False, hits=hits, extra=point)
 
 
@@ -391,7 +393,9 @@ HAMMER_STRENGTH = """<weapon_strength_list>
 """
 
 
-CARRY_GRIP = (40, 53)                    # make_j4jc3_fx.py picture 36: low on the shaft
+CARRY_TILT = 30                          # make_j4jc3_fx.py picture 36: the hammer tilted back this far
+CARRY_GRIP = (round(32 + 23 * math.sin(math.radians(CARRY_TILT))),    # 23 px below the middle of the
+              round(32 + 23 * math.cos(math.radians(CARRY_TILT))))    # upright shaft: low, by the pommel
 HSCALE = 64 / 48                         # the hammer is drawn a third bigger than the stick
 
 

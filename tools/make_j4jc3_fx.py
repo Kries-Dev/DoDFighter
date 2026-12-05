@@ -75,8 +75,9 @@ def hammer_sheet(path):
         for base in (0, 20):
             i = base + k
             sheet.paste(turned, ((i % 10) * (cw + 1), (i // 10) * (ch + 1)))
-    # 36: carried at his side, tilted back 20 degrees (grip low on the shaft lands at 40,53)
-    cane = up.rotate(20, resample=Image.NEAREST, center=(c, c))
+    # 36: carried at his side in his back fist, tilted back 30 degrees so the shaft clears his
+    # shoulder (make_j4jc3.py CARRY_TILT / CARRY_GRIP must match)
+    cane = up.rotate(30, resample=Image.NEAREST, center=(c, c))
     sheet.paste(cane, ((36 % 10) * (cw + 1), (36 // 10) * (ch + 1)))
     sheet.save(path)
 
