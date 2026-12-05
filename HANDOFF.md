@@ -212,6 +212,10 @@ use 63 for Mathilde.
   engine places it exactly as preview_j4_hold.py predicts (within ~2 px); the problem was cover 1 hiding the lower
   shaft behind his arm. Now cover 0, tilt 30 deg (CARRY_TILT, grip computed in CARRY_GRIP = 23 px below the middle
   of the upright shaft), idle back fist (42,66) measured from the screenshot.
+  **Fourth feedback:** swing replaced by a two-handed slam from existing pictures (SLAM_BACK 76 + hammer 34,
+  SLAM_TOP 28 + 20, SLAM_DOWN 54 + 24, SLAM_HIT 30 + 26 twice; waits 5/5/1/3/8, attacking on down + hit; run 35-37
+  top/down/hit); thrown hammer heavy (weapons.lua: 30% speed, +1.13 gravity a tick while state 1002); Jack summon
+  costs 100 HP (SUMMON_COST 10000).
 
 - **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
   AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and

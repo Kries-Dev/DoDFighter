@@ -138,9 +138,9 @@ rowing_distance 4.500000
 
 # Swinging an item (the hammer above all): a big, slow overhead chop, ~0.8 s
 <frame> 20 normal_weapon_atck
-   pic: 76  state: 3  wait: 6  next: 21  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 76  state: 3  wait: 5  next: 21  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 35  y: 22  weaponact: 33  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 22  weaponact: 34  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -148,9 +148,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 21 normal_weapon_atck
-   pic: 77  state: 3  wait: 5  next: 22  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 28  state: 3  wait: 5  next: 22  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 48  y: 24  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 72  y: 19  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -158,9 +158,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 22 normal_weapon_atck
-   pic: 13  state: 3  wait: 2  next: 23  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   pic: 54  state: 3  wait: 1  next: 23  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 88  y: 44  weaponact: 24  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -168,9 +168,19 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 23 normal_weapon_atck
-   pic: 13  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 30  state: 3  wait: 3  next: 24  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
+   bdy:
+      kind: 0  x: 39  y: 18  w: 42  h: 74
+   bdy_end:
+<frame_end>
+
+<frame> 24 normal_weapon_atck
+   pic: 30  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -178,9 +188,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 25 normal_weapon_atck
-   pic: 76  state: 3  wait: 6  next: 26  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 76  state: 3  wait: 5  next: 26  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 35  y: 22  weaponact: 33  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 22  weaponact: 34  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -188,9 +198,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 26 normal_weapon_atck
-   pic: 77  state: 3  wait: 5  next: 27  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 28  state: 3  wait: 5  next: 27  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 48  y: 24  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 72  y: 19  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -198,9 +208,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 27 normal_weapon_atck
-   pic: 13  state: 3  wait: 2  next: 28  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   pic: 54  state: 3  wait: 1  next: 28  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 88  y: 44  weaponact: 24  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -208,9 +218,19 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 28 normal_weapon_atck
-   pic: 13  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 30  state: 3  wait: 3  next: 29  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 1  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
+   bdy:
+      kind: 0  x: 39  y: 18  w: 42  h: 74
+   bdy_end:
+<frame_end>
+
+<frame> 29 normal_weapon_atck
+   pic: 30  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -220,7 +240,7 @@ rowing_distance 4.500000
 <frame> 30 jump_weapon_atck
    pic: 76  state: 3  wait: 3  next: 31  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 35  y: 22  weaponact: 33  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 22  weaponact: 34  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -228,9 +248,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 31 jump_weapon_atck
-   pic: 77  state: 3  wait: 3  next: 32  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 28  state: 3  wait: 3  next: 32  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 48  y: 24  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 72  y: 19  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -238,9 +258,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 32 jump_weapon_atck
-   pic: 13  state: 3  wait: 2  next: 33  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   pic: 54  state: 3  wait: 1  next: 33  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 2  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 88  y: 44  weaponact: 24  attacking: 2  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -248,9 +268,19 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 33 jump_weapon_atck
-   pic: 13  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 30  state: 3  wait: 2  next: 34  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 2  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
+   bdy:
+      kind: 0  x: 39  y: 18  w: 42  h: 74
+   bdy_end:
+<frame_end>
+
+<frame> 34 jump_weapon_atck
+   pic: 30  state: 3  wait: 4  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -260,7 +290,7 @@ rowing_distance 4.500000
 <frame> 40 dash_weapon_atck
    pic: 76  state: 3  wait: 3  next: 41  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 35  y: 22  weaponact: 33  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 22  weaponact: 34  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -268,9 +298,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 41 dash_weapon_atck
-   pic: 77  state: 3  wait: 3  next: 42  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 28  state: 3  wait: 3  next: 42  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 48  y: 24  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 72  y: 19  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -278,9 +308,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 42 dash_weapon_atck
-   pic: 13  state: 3  wait: 2  next: 43  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   pic: 54  state: 3  wait: 1  next: 43  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 4  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 88  y: 44  weaponact: 24  attacking: 4  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -288,9 +318,19 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 43 dash_weapon_atck
-   pic: 13  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 30  state: 3  wait: 2  next: 44  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 4  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
+   bdy:
+      kind: 0  x: 39  y: 18  w: 42  h: 74
+   bdy_end:
+<frame_end>
+
+<frame> 44 dash_weapon_atck
+   pic: 30  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -298,9 +338,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 35 run_weapon_atck
-   pic: 77  state: 3  wait: 4  next: 36  dvx: 6  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 28  state: 3  wait: 4  next: 36  dvx: 6  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 48  y: 24  weaponact: 33  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 72  y: 19  weaponact: 20  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -308,9 +348,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 36 run_weapon_atck
-   pic: 13  state: 3  wait: 2  next: 37  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   pic: 54  state: 3  wait: 1  next: 37  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 3  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 88  y: 44  weaponact: 24  attacking: 3  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -318,9 +358,9 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 37 run_weapon_atck
-   pic: 13  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 30  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 90  y: 44  weaponact: 25  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 60  weaponact: 26  attacking: 3  cover: 0  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
@@ -1275,7 +1315,7 @@ rowing_distance 4.500000
 
 # DJA  Power charge: ~1 s in a purple aura (50 HP), then Jack (LF2's, 150 HP) joins him.
 <frame> 310 power_charge
-   pic: 80  state: 3  wait: 2  next: 311  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 5000  sound: data\018.wav
+   pic: 80  state: 3  wait: 2  next: 311  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 10000  sound: data\018.wav
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
    bdy_end:

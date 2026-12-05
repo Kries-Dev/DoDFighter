@@ -55,7 +55,7 @@ DUST = 204                               # LF2's henry_wind: Monk's palm dust
 HAMMER, BOLT, FIRE = 89, 90, 91          # his objects (catalog.lua)
 JACK = 33                                # LF2's Jack, the ally
 HEADBUTT_MP, BOLT_MP, SWING_MP, FIRE_MP, HAMMER_MP = 60, 100, 75, 100, 100
-SUMMON_COST = 5000                       # mp field: 5000 = 50 HP, 0 MP (hp_radix 1000, hp_unit 10)
+SUMMON_COST = 10000                      # mp field: 10000 = 100 HP, 0 MP (hp_radix 1000, hp_unit 10)
 HEADBUTT_SPEED = 12
 GRAB_REACH_UP = 160                      # giant swing grab box reaches this high: jumping and launched foes too
 BOLT_AHEAD = 110                         # px in front of him
@@ -181,7 +181,6 @@ BACK_HAND = {0: (42, 66), 1: (42, 66), 2: (42, 66), 3: (42, 66),
              8: (29, 58), 9: (46, 56), 10: (29, 52), 11: (46, 54),
              24: (37, 62), 25: (33, 48), 26: (33, 48)}
 GUARD_HAND = (82, 44)
-SWING_UP, SWING_HIGH, SWING_HIT = (35, 22), (48, 24), (90, 44)   # OVER[0], OVER[1], JAB[1]
 
 
 def cane_pic(n, name, picture, hand, hits=None):
@@ -192,15 +191,31 @@ def cane_pic(n, name, picture, hand, hits=None):
     return frame(n, name, picture, 0, 0, 0, body=False, hits=hits, extra=point)
 
 
+# The two-handed overhead slam: (picture, hand point, hammer frame) per pose. Hammer frames
+# 20 + k are the hammer turned k x 22.5 degrees forward (20 upright, 24 level out front,
+# 26 head down in front, 34 leaning back over his shoulder).
+SLAM_BACK = (OVER[0], (37, 22), 34)       # back fist raised by his head, hammer leaning back
+SLAM_TOP = (STOMP[0], (72, 19), 20)       # both fists over his head, hammer straight up
+SLAM_DOWN = (TOSS[2], (88, 44), 24)       # arms out front, hammer level: coming down
+SLAM_HIT = (STOMP[2], (82, 60), 26)       # squatting, fists low in front, head on the ground
+
+
+def slam_frame(n, name, pose, wait, nxt, attacking=0, **kw):
+    picture, hand, act = pose
+    return frame(n, name, picture, 3, wait, nxt, extra=wpoint(*hand, act, attacking), **kw)
+
+
 def swing(first, name, attacking, waits, end_next=999, run=False):
-    """A slow overhead hammer swing (his own frames): back, up, the chop, a long follow-through.
+    """A slow two-handed overhead slam (his own frames): back, over his head, down, the
+    impact with the head on the ground, a heavy recovery.
     attacking selects the weapon's strength entry (1 normal, 2 jump, 3 run, 4 dash)."""
-    w_back, w_up, w_hit, w_end = waits
+    w_back, w_top, w_down, w_hit, w_end = waits
     return [
-        frame(first, name, OVER[0], 3, w_back, first + 1, dvx=4 if run else 0, extra=wpoint(*SWING_UP, 33)),
-        frame(first + 1, name, OVER[1], 3, w_up, first + 2, extra=wpoint(*SWING_HIGH, 20)),
-        frame(first + 2, name, JAB[1], 3, w_hit, first + 3, sound=SWISH, extra=wpoint(*SWING_HIT, 25, attacking)),
-        frame(first + 3, name, JAB[1], 3, w_end, end_next, extra=wpoint(*SWING_HIT, 25)),
+        slam_frame(first, name, SLAM_BACK, w_back, first + 1, dvx=4 if run else 0),
+        slam_frame(first + 1, name, SLAM_TOP, w_top, first + 2),
+        slam_frame(first + 2, name, SLAM_DOWN, w_down, first + 3, attacking, sound=SWISH),
+        slam_frame(first + 3, name, SLAM_HIT, w_hit, first + 4, attacking),
+        slam_frame(first + 4, name, SLAM_HIT, w_end, end_next),
     ]
 
 
@@ -221,13 +236,13 @@ FRAMES = [
     pic(19, 'heavy_stop_run', SUMMON[0]),
 
     '# Swinging an item (the hammer above all): a big, slow overhead chop, ~0.8 s',
-    *swing(20, 'normal_weapon_atck', 1, (6, 5, 2, 8)),
-    *swing(25, 'normal_weapon_atck', 1, (6, 5, 2, 8)),
-    *swing(30, 'jump_weapon_atck', 2, (3, 3, 2, 6)),
-    *swing(40, 'dash_weapon_atck', 4, (3, 3, 2, 8)),
-    frame(35, 'run_weapon_atck', OVER[1], 3, 4, 36, dvx=6, extra=wpoint(*SWING_HIGH, 33)),
-    frame(36, 'run_weapon_atck', JAB[1], 3, 2, 37, dvx=4, sound=SWISH, extra=wpoint(*SWING_HIT, 25, 3)),
-    frame(37, 'run_weapon_atck', JAB[1], 3, 8, 999, extra=wpoint(*SWING_HIT, 25)),
+    *swing(20, 'normal_weapon_atck', 1, (5, 5, 1, 3, 8)),
+    *swing(25, 'normal_weapon_atck', 1, (5, 5, 1, 3, 8)),
+    *swing(30, 'jump_weapon_atck', 2, (3, 3, 1, 2, 4)),
+    *swing(40, 'dash_weapon_atck', 4, (3, 3, 1, 2, 6)),
+    slam_frame(35, 'run_weapon_atck', SLAM_TOP, 4, 36, dvx=6),
+    slam_frame(36, 'run_weapon_atck', SLAM_DOWN, 1, 37, 3, dvx=4, sound=SWISH),
+    slam_frame(37, 'run_weapon_atck', SLAM_HIT, 8, 999, 3),
     *[pic(n, name, p) for n, name, p in ((45, 'light_weapon_thw', TOSS[0]), (46, 'light_weapon_thw', TOSS[1]),
                                          (47, 'light_weapon_thw', TOSS[2]), (50, 'heavy_weapon_thw', TOSS[0]),
                                          (51, 'heavy_weapon_thw', TOSS[1]), (52, 'sky_lgt_wp_thw', TOSS[0]),
