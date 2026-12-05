@@ -74,7 +74,20 @@ local function darthnox(state, S, T, dx, dz, skill)
         if T.y_int < -20 and dx < 90 and mp >= 100 and chance(4, skill) then start(S, combo.up_attack) end
         return
     end
+    -- In the parry guard: fire the crescent shot (forward + A, physics.lua) at a target
+    -- that keeps its distance; the guard has nothing to catch out there.
+    if f >= 241 and f <= 243 then
+        if dx > 110 and dz < 20 and mp >= 30 and facing_target(S, T) and chance(5, skill) then
+            S.keys[S.facing == FACING_RIGHT and "right" or "left"] = true
+            tap(S, "attack")
+        end
+        return
+    end
     if not ready(S) then return end
+    -- From range: raise the guard just to fire the crescent shot from it (200 + 30 MP).
+    if dz < 15 and dx > 200 and dx < 450 and mp >= 230 and facing_target(S, T) and chance(40, skill) then
+        start(S, combo.jump_attack) return
+    end
     -- Parry an attack about to land.
     if ts == states.attacking and dx < 100 and dz < 15 and mp >= 200 and facing_target(S, T) and chance(10, skill) then
         start(S, combo.jump_attack) return
