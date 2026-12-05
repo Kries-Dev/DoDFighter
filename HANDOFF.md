@@ -176,7 +176,12 @@ use 63 for Mathilde.
   (280-284): 48 crouch -> 55/63/67 (existing poses 13/34 with a baked 180-degree arc, `tools/make_darthnox_fx_frames.py`,
   writes free cells of `darthnox.bmp`, takes two unused palette slots for the glow) -> 34; launches (dvy -14); big
   crescent object 86 `moon.txt`/`moon.bmp` (128x112 cells) spawned above him, dvx 10, absolute dvy 548 (rises 2/tick),
-  TOUGH like 62, x1.10 damage. A real AutoSprite clip "overhead arc slash" was generated (spritesheet
+  TOUGH like 62, x1.10 damage. **Reworked the same evening (user):** the aura/afterimages belong on the DJA
+  counter stab (246-248 now pictures 43/47), not the lunge (back to 46/42; its +20% stays). The crescent is now a
+  "roof": `moon.bmp` is the slash arc of picture 63 drawn alone (same 120x90 cell, centre 71,89, same palette,
+  written by `make_darthnox_fx_frames.py`; `make_moon_crescent.py` removed), spawned on his centre, stays still
+  45 ticks (15 frames x wait 2), state 3006 + no bdy (unbreakable, TOUGH 99), 30 dmg launch every 30 ticks, then
+  fades (frames 50-53). A real AutoSprite clip "overhead arc slash" was generated (spritesheet
   `cmxavdesv002hhm3ftza7xeex`, 5 credits) but autosprite.io downloads are blocked from the cloud session's network;
   swap it in for 55/63/67 when reachable. **Not verified headless** (no Windows engine in that session): check reach,
   launch height and the crescent's rise in a probe.

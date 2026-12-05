@@ -50,16 +50,18 @@ SLASH = 'data\\008.wav'           # LF2's weapon-swing swish (object_data.lua al
 PARRY_FRAMES = (241, 243)         # combat.lua: a hit here starts the counter at 245
 COUNTER_FRAME = 245
 
-# DvA moon slash (2026-12-05): a 180-degree overhead slash that launches, and a big
-# crescent (moon.txt, object 86, drawn by tools/make_moon_crescent.py) that flies
-# forward and a little upward. Pictures 55/63/67: tools/make_darthnox_fx_frames.py.
+# DvA moon slash (2026-12-05, reworked the same evening on the user's notes): a
+# 180-degree overhead slash that launches, leaving its arc hanging over him as a
+# "roof" (moon.txt, object 86) for 1.5 s, then fading. moon.bmp is the very arc of
+# picture 63 drawn alone, same cell size and centre (tools/make_darthnox_fx_frames.py),
+# so spawned on his centre it lies exactly on the slash. It doesn't move, can't be
+# hit (no bdy), pierces (state 3006: it doesn't break on a hit) and hits again
+# after MOON_REST ticks.
 MOON_MP = 75
-MOON_SPEED = 10                   # px per tick forward
-MOON_RISE = 2                     # px per tick upward (absolute dvy, so it doesn't accelerate)
-MOON_DAMAGE = 36
-MOON_DRAIN = 16                   # hp lost per frame, like the small crescent: ~380 px
-MOON_W, MOON_H, MOON_CX, MOON_CY = 128, 112, 45, 108
-MOON_BOX = (30, 8, 64, 100)       # x, y, w, h in the moon cell (the band)
+MOON_TICKS = 45                   # 1.5 s at 30 ticks/s
+MOON_DAMAGE = 30
+MOON_REST = 30                    # a fighter under it is hit at most twice
+MOON_BOXES = ((14, 2, 104, 40), (12, 30, 22, 36))   # x, y, w, h: the roof, and its low end behind him
 
 
 def itr(x, y, w, h, dvx=0, dvy=0, fall=0, vrest=0, arest=0, bdefend=0, injury=0, effect=1, kind=0):
@@ -112,20 +114,20 @@ MOVES = [
     frame(243, 'parry', 77, 3, 9, 244),
     frame(244, 'parry', 76, 3, 3, 999),
     frame(245, 'counter', 40, 3, 1, 246, body=False),
-    frame(246, 'counter', 41, 3, 2, 247, dvx=14, body=False,
+    # the counter stab glows with a blue aura and trails afterimages (pictures 43, 47:
+    # tools/make_darthnox_fx_frames.py)
+    frame(246, 'counter', 43, 3, 2, 247, dvx=14, body=False,
           extra=blade(62, dvx=4, fall=45, vrest=20, bdefend=100, injury=70)),
-    frame(247, 'counter', 41, 3, 6, 248),
-    frame(248, 'counter', 42, 3, 3, 999),
+    frame(247, 'counter', 43, 3, 6, 248),
+    frame(248, 'counter', 47, 3, 3, 999),
 
     '# D>J  Lunge: a travelling stab that hits several times (re-hits every 5 ticks for\n'
     '# 11 damage) with a wide, tall blade box, held long enough to see the afterimages.\n'
     '# Invincible (no bdy) while the afterimages trail him (261-262), like Bat\'s dash.',
     frame(260, 'lunge', 44, 3, 2, 261, mp=75),
     frame(261, 'lunge', 45, 3, LUNGE_TICKS, 262, dvx=LUNGE_SPEED, sound=SWORD, hits=LUNGE_CANCEL, body=False, extra=lunge_blade()),
-    # the strike: the stab picture wrapped in a blue aura (43), then the follow-through
-    # with aura and fading afterimages (47)
-    frame(262, 'lunge', 43, 3, 6, 263, hits=LUNGE_CANCEL, body=False, extra=lunge_blade()),
-    frame(263, 'lunge', 47, 3, 5, 999, hits=LUNGE_CANCEL),
+    frame(262, 'lunge', 46, 3, 6, 263, hits=LUNGE_CANCEL, body=False, extra=lunge_blade()),
+    frame(263, 'lunge', 42, 3, 5, 999, hits=LUNGE_CANCEL),
 
     '# D^A  Rising slash: crouch, launch (no hitbox, invincible, absolute dvy so hit lag\n'
     '# can\'t stack it), two hits, then a plain fall via next: 999.',
@@ -138,14 +140,13 @@ MOVES = [
 
     '# DvA  Moon slash: crouch, then one 180-degree slash from low behind him, over his\n'
     '# head, to high in front. The arc hits above and in front of him and launches\n'
-    '# (anti-air); at the top of the swing a big crescent (object 86) flies off\n'
-    '# forward and a little upward.',
+    '# (anti-air), and stays hanging over him as a roof (object 86) for 1.5 s.',
     frame(280, 'moon_slash', 48, 3, 2, 281, mp=MOON_MP),
     frame(281, 'moon_slash', 55, 3, 1, 282, sound=SLASH,
           extra=itr(CX - 52, CY - 98, 74, 56, dvx=3, dvy=-14, fall=70, vrest=15, bdefend=60, injury=40)),
     frame(282, 'moon_slash', 63, 3, 2, 283, sound=SWORD,
           extra=itr(CX - 22, CY - 98, 78, 74, dvx=4, dvy=-14, fall=70, vrest=15, bdefend=60, injury=40)
-          + f'   opoint:\n      kind: 1  x: {CX + 12}  y: {CY - 40}  action: 0  dvx: 0  dvy: 0  oid: 86  facing: 0\n   opoint_end:\n'),
+          + f'   opoint:\n      kind: 1  x: {CX}  y: {CY}  action: 0  dvx: 0  dvy: 0  oid: 86  facing: 0\n   opoint_end:\n'),
     frame(283, 'moon_slash', 67, 3, 3, 284),
     frame(284, 'moon_slash', 34, 3, 4, 999),
 ]
@@ -291,23 +292,26 @@ def ball():
 
 def moon():
     out = ['<bmp_begin>',
-           f'file(0-7): mods/darthnox/moon.bmp  w: {MOON_W}  h: {MOON_H}  row: 4  col: 2',
+           f'file(0-7): mods/darthnox/moon.bmp  w: 120  h: 90  row: 4  col: 2',
            'weapon_hit_sound: data\\020.wav', 'weapon_drop_sound: data\\020.wav', 'weapon_broken_sound: data\\020.wav',
            '<bmp_end>', '',
-           f'# DarthNox\'s moon crescent (DvA): dvx {MOON_SPEED}, rises {MOON_RISE} px a tick (absolute dvy), knocks down.',
-           f'# hit_a drains {MOON_DRAIN} of its hp per frame.', '']
-    x, y, w, h = MOON_BOX
-    for n in range(4):
-        out.append(f'<frame> {n} flying\n   pic: {n}  state: 3000  wait: 1  next: {n + 1 if n < 3 else 999}  dvx: {MOON_SPEED}'
-                   f'  dvy: {ABSOLUTE - MOON_RISE}  centerx: {MOON_CX}  centery: {MOON_CY}  hit_a: {MOON_DRAIN}  hit_d: 40  hit_j: 0\n'
-                   + itr(x, y, w, h, dvx=8, dvy=-6, fall=70, vrest=12, bdefend=30, injury=MOON_DAMAGE)
-                   + bdy(x, y, w, h) + '<frame_end>\n')
+           f'# DarthNox\'s moon roof (DvA): the slash\'s arc, hanging still over him for {MOON_TICKS} ticks,',
+           '# then fading. State 3006: it goes on through hits; no bdy: nothing can hit it.', '']
+    hits = ''.join(itr(*box, dvx=4, dvy=-10, fall=70, vrest=MOON_REST, bdefend=60, injury=MOON_DAMAGE) for box in MOON_BOXES)
+    hold = MOON_TICKS // 3                       # frames of wait 2 = 3 ticks each
+    for n in range(hold):
+        out.append(f'<frame> {n} hanging\n   pic: {n % 4}  state: 3006  wait: 2  next: {n + 1 if n < hold - 1 else 50}'
+                   f'  dvx: 0  dvy: 0  centerx: {CX}  centery: {CY}  hit_a: 0  hit_d: 0  hit_j: 0\n' + hits + '<frame_end>\n')
+    for i in range(4):
+        out.append(f'<frame> {50 + i} fading\n   pic: {4 + i}  state: 3006  wait: 1  next: {51 + i if i < 3 else 1000}'
+                   f'  dvx: 0  dvy: 0  centerx: {CX}  centery: {CY}  hit_a: 0  hit_d: 0  hit_j: 0\n<frame_end>\n')
+    # the states a ball can be sent to (hit, rebound, vanish) all just fade it
     for base, name, st in ((10, 'hiting', 3001), (20, 'hit', 3002), (30, 'rebounding', 3003), (40, 'disappearing', 3004)):
         for i in range(4 if base < 40 else 3):
             pic = 4 + i if base < 40 else 5 + i
             last = (i == 3) if base < 40 else (i == 2)
             out.append(f'<frame> {base + i} {name}\n   pic: {pic}  state: {st}  wait: 1  next: {1000 if last else base + i + 1}'
-                       f'  dvx: 0  dvy: 0  centerx: {MOON_CX}  centery: {MOON_CY}  hit_a: 0  hit_d: 0  hit_j: 0\n<frame_end>\n')
+                       f'  dvx: 0  dvy: 0  centerx: {CX}  centery: {CY}  hit_a: 0  hit_d: 0  hit_j: 0\n<frame_end>\n')
     return '\n'.join(out)
 
 

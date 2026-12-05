@@ -644,21 +644,21 @@ rowing_distance 4.000000
 <frame_end>
 
 <frame> 246 counter
-   pic: 41  state: 3  wait: 2  next: 247  dvx: 14  dvy: 0  dvz: 0  centerx: 71  centery: 89
+   pic: 43  state: 3  wait: 2  next: 247  dvx: 14  dvy: 0  dvz: 0  centerx: 71  centery: 89
    itr:
       kind: 0  x: 75  y: 31  w: 62  h: 28  dvx: 4  dvy: 0  fall: 45  vrest: 20  arest: 0  bdefend: 100  injury: 70  effect: 1
    itr_end:
 <frame_end>
 
 <frame> 247 counter
-   pic: 41  state: 3  wait: 6  next: 248  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
+   pic: 43  state: 3  wait: 6  next: 248  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72
    bdy_end:
 <frame_end>
 
 <frame> 248 counter
-   pic: 42  state: 3  wait: 3  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
+   pic: 47  state: 3  wait: 3  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72
    bdy_end:
@@ -682,14 +682,14 @@ rowing_distance 4.000000
 <frame_end>
 
 <frame> 262 lunge
-   pic: 43  state: 3  wait: 6  next: 263  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  hit_Ua: 270
+   pic: 46  state: 3  wait: 6  next: 263  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  hit_Ua: 270
    itr:
       kind: 0  x: 65  y: 23  w: 78  h: 46  dvx: 2  dvy: 0  fall: 14  vrest: 4  arest: 0  bdefend: 12  injury: 11  effect: 1
    itr_end:
 <frame_end>
 
 <frame> 263 lunge
-   pic: 47  state: 3  wait: 5  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  hit_Ua: 270
+   pic: 42  state: 3  wait: 5  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  hit_Ua: 270
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72
    bdy_end:
@@ -734,8 +734,7 @@ rowing_distance 4.000000
 
 # DvA  Moon slash: crouch, then one 180-degree slash from low behind him, over his
 # head, to high in front. The arc hits above and in front of him and launches
-# (anti-air); at the top of the swing a big crescent (object 86) flies off
-# forward and a little upward.
+# (anti-air), and stays hanging over him as a roof (object 86) for 1.5 s.
 <frame> 280 moon_slash
    pic: 48  state: 3  wait: 2  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  mp: 75
    bdy:
@@ -759,7 +758,7 @@ rowing_distance 4.000000
       kind: 0  x: 49  y: -9  w: 78  h: 74  dvx: 4  dvy: -14  fall: 70  vrest: 15  arest: 0  bdefend: 60  injury: 40  effect: 1
    itr_end:
    opoint:
-      kind: 1  x: 83  y: 49  action: 0  dvx: 0  dvy: 0  oid: 86  facing: 0
+      kind: 1  x: 71  y: 89  action: 0  dvx: 0  dvy: 0  oid: 86  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72

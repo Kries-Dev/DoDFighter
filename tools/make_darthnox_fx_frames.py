@@ -6,8 +6,8 @@
 Reads source pictures (left untouched) and writes new pictures into cells the
 sheet doesn't use yet, so it can be re-run safely:
 
-  43  lunge stab (46) wrapped in a blue aura           -- D>J strike
-  47  power stab (42) with aura + afterimages           -- D>J strike follow-through
+  43  power stab (41) with aura + afterimages          -- DJA counter stab
+  47  power stab (42) with aura + afterimages           -- DJA counter follow-through
   55  sword overhead (13) with the first half of a 180-degree arc
   63  sword up-forward (34) with the whole 180-degree arc, white-hot
   67  sword up-forward (34) with the arc fading (dithered)
@@ -15,6 +15,7 @@ sheet doesn't use yet, so it can be re-run safely:
 The arc runs from low behind him, over his head, to high in front (the DvA
 "moon slash"). Glows and afterimages are checkerboards (LF2 has no alpha).
 Two palette slots the sheet didn't use become the glow colours.
+Also writes moon.bmp next to the sheet: the arc alone (shimmer 0-3, fading 4-7), the DvA roof.
 Needs Pillow.
 """
 import math, sys
@@ -92,7 +93,7 @@ def afterimages(px, glow, offsets=(14, 28)):
     return out
 
 
-def arc(px, idx, start_deg, end_deg, fade=1.0):
+def arc(px, idx, start_deg, end_deg, fade=1.0, phase=0):
     """A thick slash arc on an ellipse around his shoulders; angles in degrees,
     180 = behind him, 270 = over his head, 360 = in front (screen y points down)."""
     out = [row[:] for row in px]
@@ -123,7 +124,8 @@ def arc(px, idx, start_deg, end_deg, fade=1.0):
                 out[y][x] = idx['arc'][shade]
             elif -0.18 <= depth < 0 and out[y][x] == 0 and fade >= 1:
                 out[y][x] = idx['outline']
-            elif 1 < depth <= 1.6 and out[y][x] == 0 and (x + y) % 2 == 0:
+            elif 1 < depth <= 1.6 and out[y][x] == 0 and (x + y + phase) % 2 == 0 \
+                    and (fade >= 1 or ((x * 5 + y * 11) % 16) / 16 < fade):
                 out[y][x] = idx['glow']
     return out
 
@@ -136,18 +138,30 @@ def main(path):
     idx = {'glow': palette_index(im, GLOW, free), 'hot': palette_index(im, HOT, free),
            'outline': palette_index(im, OUTLINE, free),
            'arc': [palette_index(im, c, []) for c in ARC_COLOURS]}
-    lunge, stab, over, up = get(im, 46), get(im, 42), get(im, 13), get(im, 34)
-    # the lunge picture's own afterimages are dithered pale blues: no glow around those
-    pal = im.getpalette()[:768]
-    pale = {k for k in range(1, 256) if pal[k * 3 + 2] > 200 and pal[k * 3] > 90 and pal[k * 3 + 2] - pal[k * 3] > 40}
-    put(im, 43, aura(lunge, idx['glow'], idx['hot'], skip=pale | {idx['glow'], idx['hot']}))
-    glowing = aura(stab, idx['glow'], idx['hot'], phase=1)
-    put(im, 47, afterimages(glowing, idx['glow'], offsets=(12, 24, 36)))
+    stab, over, up = get(im, 42), get(im, 13), get(im, 34)
+    counter = get(im, 41)
+    put(im, 43, afterimages(aura(counter, idx['glow'], idx['hot']), idx['glow'], offsets=(12, 24, 36)))
+    put(im, 47, afterimages(aura(stab, idx['glow'], idx['hot'], phase=1), idx['glow'], offsets=(12, 24, 36)))
     put(im, 55, arc(over, idx, 150, 280))
     put(im, 63, arc(up, idx, 150, 335))
     put(im, 67, arc(up, idx, 200, 335, fade=0.45))
     im.save(path)
     print('wrote pictures 43, 47, 55, 63, 67 into', path)
+    # The moon "roof" (DvA): exactly the arc of picture 63 without the body, on a sheet with
+    # the fighter's palette and cell size, so with the same centre it lies right on his slash.
+    empty = [[0] * W for _ in range(H)]
+    cells = [arc(empty, idx, 150, 335, phase=p % 2) for p in range(4)]
+    cells += [arc(empty, idx, 150, 335, fade=f, phase=k % 2) for k, f in enumerate((0.75, 0.5, 0.3, 0.12))]
+    moon = Image.new('P', (4 * (W + 1), 2 * (H + 1)), 0)
+    moon.putpalette(im.getpalette())
+    for i, cell in enumerate(cells):
+        x0, y0 = (i % 4) * (W + 1), (i // 4) * (H + 1)
+        for y in range(H):
+            for x in range(W):
+                moon.putpixel((x0 + x, y0 + y), cell[y][x])
+    out = path.replace('darthnox.bmp', 'moon.bmp')
+    moon.save(out)
+    print('wrote', out, f'({W}x{H} cells, row: 4  col: 2, centre {CX},{CY})')
 
 
 if __name__ == '__main__':
