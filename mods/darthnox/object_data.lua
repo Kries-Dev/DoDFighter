@@ -41,7 +41,7 @@ local FIGHTERS = {
 }
 local INPUT_STATES = {[0] = true, [1] = true, [7] = true}   -- standing, walking, defend
 -- Objects that hit harder than written, with their owner (DarthNox's crescent).
-local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10}
+local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10, ["mods/darthnox/moon_shot.txt"] = 1.10}
 
 -- Attack boxes (kind 0) of every frame hit `factor` times as hard. Boxes are copied
 -- first: an inherited frame shares them with the stock fighter's own data.

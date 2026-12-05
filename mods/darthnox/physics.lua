@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- DoD Fighter — moves that keep going through a landing, and Cod1eh's
--- teleport, smoke slow and rope pull.
+-- DoD Fighter — moves that keep going through a landing, Cod1eh's
+-- teleport, smoke slow and rope pull, and DarthNox's parry crescent shot.
 --
 -- When anything airborne touches the ground the engine switches it to the
 -- landing crouch (physics.lua landed(): crouch2, 219) unless it is falling or
@@ -45,6 +45,21 @@ local SMOKE_REACH_X, SMOKE_REACH_Z, SMOKE_LAST_FRAME = 70, 28, 23
 local SLOW_TICKS, SLOW_FACTOR = 15, 0.45     -- slowed while inside and half a second after
 local BEHIND = 48                            -- teleport: this far behind the target
 local CHARACTER = 0
+
+-- DarthNox (61): forward + attack during his parry guard (241-243) fires the crescent
+-- shot (250, which costs its 30 MP on entry; darthnox_moves.py SHOT_*). LF2 frame data
+-- has no plain ">A" input, so it is read here: a fresh A press with forward held.
+local DARTHNOX, PARRY_FIRST, PARRY_LAST, SHOT_FRAME = 61, 241, 243, 250
+local FACING_RIGHT = 0
+local control = require("base/game/control")
+local PRESS_FRAMES = require("base/game/constants").input.press_frames
+
+local function crescent_shot(match, value)
+    if value.frame < PARRY_FIRST or value.frame > PARRY_LAST then return end
+    if value.attack_press ~= PRESS_FRAMES then return end
+    local forward = value.facing == FACING_RIGHT and value.keys.right or value.facing ~= FACING_RIGHT and value.keys.left
+    if forward then control.enter_frame(match, value, SHOT_FRAME) end
+end
 
 local function trunc(x) return x >= 0 and math.floor(x) or math.ceil(x) end
 
@@ -137,6 +152,7 @@ return function(base)
             end
             if value.dod_pull then reel(value) end
         end
+        if value.record.id == DARTHNOX then crescent_shot(match, value) end
         if value.record.id == KUNAI then kunai_fall(value) end
         if value.record.id == ROPE then rope_follow(match, value) end
         if value.record.id == COD1EH then

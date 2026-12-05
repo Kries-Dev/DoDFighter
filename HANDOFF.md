@@ -181,7 +181,11 @@ use 63 for Mathilde.
   "roof": `moon.bmp` is the slash arc of picture 63 drawn alone (same 120x90 cell, centre 71,89, same palette,
   written by `make_darthnox_fx_frames.py`; `make_moon_crescent.py` removed), spawned on his centre, stays still
   45 ticks (15 frames x wait 2), state 3006 + no bdy (unbreakable, TOUGH 99), 30 dmg launch every 30 ticks, then
-  fades (frames 50-53). A real AutoSprite clip "overhead arc slash" was generated (spritesheet
+  fades (frames 50-53). Then (user, it plays well): DvA damage halved (slash 40 -> 20, roof 30 -> 15), and a new
+  **parry crescent shot**: >A during the guard 241-243 (`physics.lua` crescent_shot: fresh A press + forward held ->
+  `control.enter_frame` 250, whose `mp: 30` is charged by enter_frame) fires object 87 `moon_shot.txt`/`.bmp` (the
+  first, flying crescent art, `tools/make_moon_shot.py`): dvx 12, 50 dmg x1.10, big box, TOUGH 1. Not seen in game.
+  A real AutoSprite clip "overhead arc slash" was generated (spritesheet
   `cmxavdesv002hhm3ftza7xeex`, 5 credits) but autosprite.io downloads are blocked from the cloud session's network;
   swap it in for 55/63/67 when reachable. **Not verified headless** (no Windows engine in that session): check reach,
   launch height and the crescent's rise in a probe.

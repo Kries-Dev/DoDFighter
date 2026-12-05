@@ -639,6 +639,38 @@ rowing_distance 4.000000
    bdy_end:
 <frame_end>
 
+# parry + >A (physics.lua sends him here; entering 250 pays SHOT_MP): the crescent shot
+<frame> 250 crescent_shot
+   pic: 33  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  mp: 30
+   bdy:
+      kind: 0  x: 54  y: 17  w: 34  h: 72
+   bdy_end:
+<frame_end>
+
+<frame> 251 crescent_shot
+   pic: 34  state: 3  wait: 1  next: 252  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  sound: data\054.wav
+   opoint:
+      kind: 1  x: 105  y: 45  action: 0  dvx: 0  dvy: 0  oid: 87  facing: 0
+   opoint_end:
+   bdy:
+      kind: 0  x: 54  y: 17  w: 34  h: 72
+   bdy_end:
+<frame_end>
+
+<frame> 252 crescent_shot
+   pic: 34  state: 3  wait: 6  next: 253  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
+   bdy:
+      kind: 0  x: 54  y: 17  w: 34  h: 72
+   bdy_end:
+<frame_end>
+
+<frame> 253 crescent_shot
+   pic: 42  state: 3  wait: 3  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
+   bdy:
+      kind: 0  x: 54  y: 17  w: 34  h: 72
+   bdy_end:
+<frame_end>
+
 <frame> 245 counter
    pic: 40  state: 3  wait: 1  next: 246  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89
 <frame_end>
@@ -745,7 +777,7 @@ rowing_distance 4.000000
 <frame> 281 moon_slash
    pic: 55  state: 3  wait: 1  next: 282  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  sound: data\008.wav
    itr:
-      kind: 0  x: 19  y: -9  w: 74  h: 56  dvx: 3  dvy: -14  fall: 70  vrest: 15  arest: 0  bdefend: 60  injury: 40  effect: 1
+      kind: 0  x: 19  y: -9  w: 74  h: 56  dvx: 3  dvy: -14  fall: 70  vrest: 15  arest: 0  bdefend: 60  injury: 20  effect: 1
    itr_end:
    bdy:
       kind: 0  x: 54  y: 17  w: 34  h: 72
@@ -755,7 +787,7 @@ rowing_distance 4.000000
 <frame> 282 moon_slash
    pic: 63  state: 3  wait: 2  next: 283  dvx: 0  dvy: 0  dvz: 0  centerx: 71  centery: 89  sound: data\054.wav
    itr:
-      kind: 0  x: 49  y: -9  w: 78  h: 74  dvx: 4  dvy: -14  fall: 70  vrest: 15  arest: 0  bdefend: 60  injury: 40  effect: 1
+      kind: 0  x: 49  y: -9  w: 78  h: 74  dvx: 4  dvy: -14  fall: 70  vrest: 15  arest: 0  bdefend: 60  injury: 20  effect: 1
    itr_end:
    opoint:
       kind: 1  x: 71  y: 89  action: 0  dvx: 0  dvy: 0  oid: 86  facing: 0

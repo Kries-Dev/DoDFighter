@@ -28,7 +28,7 @@ return function(base)
     local kinds = require("base/game/constants").attack_kinds
     local parryable = {[kinds.plain] = true, [kinds.thrown_body] = true, [kinds.held_item] = true}
     local COD1EH, ROPE_FIRST, ROPE_LAST, REEL_FRAME = 68, 271, 274, 277
-    local TOUGH = {[62] = 1, [64] = 1, [86] = 99}   -- 86: the DvA roof outlasts any clash   -- projectile id -> opponents it shrugs off
+    local TOUGH = {[62] = 1, [64] = 1, [86] = 99, [87] = 1}   -- projectile id -> opponents it shrugs off (86, the DvA roof: any number)
     local states = require("base/game/constants").frame_states
     local FLYING, STRONG = states.flying_ball, {[states.vanishing_ball] = true, [states.flying_missile] = true}
 

@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
 -- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
--- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-86) and our stages without editing base scripts.
+-- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87) and our stages without editing base scripts.
 
 return function(base)
     -- Our fighters (object type 0) and the objects their frames spawn (opoint
@@ -36,7 +36,8 @@ return function(base)
         {id = 82, kind = 3, path = "mods/darthnox/bw_ball.txt"},    -- BenniWr's ball (Clide's)
         {id = 84, kind = 1, path = "mods/darthnox/eiso_knife.txt"}, -- Eisomarto's shy knife (Leo's leo_weapon, a light weapon)
         {id = 85, kind = 3, path = "mods/darthnox/eiso_ball.txt"},  -- Eisomarto's bullets / bullet storm / double knife (Leo's leo_ball)
-        {id = 86, kind = 3, path = "mods/darthnox/moon.txt"},       -- DarthNox's moon crescent (DvA)
+        {id = 86, kind = 3, path = "mods/darthnox/moon.txt"},       -- DarthNox's moon roof (DvA)
+        {id = 87, kind = 3, path = "mods/darthnox/moon_shot.txt"},  -- DarthNox's crescent shot (parry + >A)
     }
     -- Our stages (bg ids must not clash with the stock list; see docs/STAGES.md).
     local stages_added = {
