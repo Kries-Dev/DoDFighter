@@ -12,19 +12,27 @@ START
   If Windows shows "Windows protected your PC": click "More info", then
   "Run anyway" (the launcher isn't signed).
 
-PLAY ONLINE TOGETHER
-  Both players must have this exact same folder (same version of the game
-  and the mod), otherwise the game says "mod profile mismatch".
+PLAY ONLINE TOGETHER (2 to 8 PCs)
+  Everyone must have this exact same folder (same version of the game and
+  the mod), otherwise the relay says "Your game differs from the others'".
 
-  1. Get on the same network. Easiest over the internet: both install a free
-     virtual LAN such as Radmin VPN, ZeroTier or Tailscale and join the same
-     network. It gives each PC an IP address the other one can reach.
-     (Or: the host forwards TCP port 12345 on their router to their PC.)
-  2. The host starts the game, picks "Network Game" and hosts.
-     Windows may ask to allow openlf2.exe through the firewall: allow it.
-  3. The other player picks "Network Game", joins, and types the host's IP
-     (the virtual LAN IP from step 1, or the host's internet IP when
-     port-forwarding).
+  1. Get on the same network: everyone installs Tailscale (free,
+     tailscale.com) and joins the host's network. (Radmin VPN or ZeroTier
+     work too.)
+  2. The HOST double-clicks "DoD Relay.exe" and keeps that window open.
+     It lists this PC's addresses; the Tailscale one (starts with 100.)
+     is the one to give your friends. Windows may ask to allow it through
+     the firewall: allow it (private networks).
+  3. The host starts the game: Network Game -> Host a game -> address
+     127.0.0.1 -> Connect.
+  4. Friends: Network Game -> Join a game -> the host's address -> Connect.
+  5. When everyone shows in the lobby, the host clicks Start. Then pick
+     Versus, Stage, Battle... as usual. The 8 fighter slots are shared out
+     between the PCs (2 PCs: 4 each, 8 PCs: 1 each); on each PC, key set 1
+     drives that PC's first slot, key set 2 the next, and so on.
+
+  Quit (or Escape) on the title menu leaves the online game and goes back
+  to the first menu. If anyone leaves, the game ends for everyone.
 
 SETTINGS
   Controls and options are saved in the "config" folder next to the game,

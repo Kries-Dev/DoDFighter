@@ -9,7 +9,8 @@
 # The mod comes from this repo (mods\darthnox), not from the install. Not copied:
 # the uninstaller, Play-DarthNox.bat, other mods. The LF2 installer is not bundled:
 # OpenLF2 offers to download it into .\config on the first start.
-# Online play needs both players on exactly the same package (mod profile check).
+# Online play needs every player on exactly the same package (mod profile check).
+# "DoD Relay.exe" (tools\relay\relay.exe) is included for online games of 2-8 PCs.
 param(
     [string]$Game = "$env:LOCALAPPDATA\Programs\OpenLF2",
     [string]$Out = "$env:USERPROFILE\Downloads"
@@ -39,6 +40,8 @@ $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
     "$PSScriptRoot\launcher\DoDFighter.cs"
 if ($LASTEXITCODE -ne 0) { throw 'launcher build failed' }
 Copy-Item "$PSScriptRoot\launcher\READ ME - DoD Fighter.txt" -Destination $dest
+# the online relay (tools\relay, prebuilt): the host double-clicks it before hosting
+Copy-Item "$PSScriptRoot\relay\relay.exe" -Destination (Join-Path $dest 'DoD Relay.exe')
 
 if (Test-Path $zip) { Remove-Item -Force $zip }
 Compress-Archive -Path $dest -DestinationPath $zip -CompressionLevel Optimal

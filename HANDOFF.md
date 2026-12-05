@@ -170,6 +170,25 @@ use 63 for Mathilde.
 
 ## Where it stands / next
 
+- **2026-12-05, online play for 2-8 PCs (DoD relay):** OpenLF2's own network game links exactly two PCs with
+  zero input delay (every frame waits a full round trip), which barely works over the internet. Replaced:
+  - `tools/relay/` (Go, `main.go`; prebuilt `relay.exe`, rebuild with
+    `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o relay.exe .`): one room, host + up to 7
+    players, lobby, profile check (same engine/scripts/mod/data checksum), lockstep frame merge, a leaver
+    ends the game for all. Runs on the host's PC (friends reach it over Tailscale) or on any server
+    (Hetzner ~EUR 7/month, Oracle Always Free); same program, only the address changes.
+  - `net_relay.lua` **replaces** `base/game/network`: 3 frames input delay, slots split between PCs in
+    lobby order (`slots(index, count)`: 2 PCs 0-3/4-7, 8 PCs one each), each PC's key sets drive its own
+    slots, HP-sum desync check every frame, function keys: host vs everyone else.
+  - `net_screen.lua` **replaces** `base/ui/network`: Host / Join, relay address (saved as `dod_relay` in the
+    settings), lobby list, host's Start. Plain text UI, not yet seen in the real game.
+  - `make_package.ps1` copies `relay.exe` as `DoD Relay.exe`; the READ ME explains the steps.
+  - Tested here (no Windows/game): relay + real `net_relay.lua` in LuaJIT with stub engine I/O
+    (`/home/claude/tests/net_test.py` in that session): 2/3/8 PCs, 300 identical frames, mismatch refused,
+    desync detected, late joiner refused, leaver ends game; screen flow host/join/start -> `network_ready`.
+- **2026-12-05, menu_back.lua** (extends `base/ui/flow`): Quit and Escape on the title menu go back to the
+  launch screen (was: close the game). In a network game Quit ends the session on both sides.
+
 - **2026-11-18:**
   - **Item poses** for DarthNox, Mathilde and Cod1eh: drink (55-58), pick up (115-117), carry overhead (12-19), from new AutoSprite clips (Mathilde's carry walk starts from her saved "Arms Up" pose `cmwl1grfg003v2yqa4vu2uip1`; prompts that name a box make AutoSprite paint one). Each fighter has a second sheet `<key>_it.bmp` (`file(...)` line 2) with its own registration; `object_data.lua` lets a picture-only frame keep its own centre and an authored `wpoint` x/y (the base fighter's weaponact/attacking/cover stay). DarthNox's bat swings use his slash/thrust pictures. Verified headless: pickup, drink loop, crate lift and carry all use the new pictures.
   - **Item hand points re-measured** (user: DarthNox's crate and bottle heights made no sense): the crate's anchor is its bottom centre, so a carry wpoint must sit at the top of the raised hands (DarthNox y 17, not 5); the drink pictures' anchor is 14 px right of / 6 px above the bottle's mouth, so drink wpoint = mouth + (14, -6). Preview what the game draws with the item sprites from `lf2-items/` before guessing again.
