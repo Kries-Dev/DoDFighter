@@ -1,8 +1,45 @@
-# DoD Fighter: handover (updated 2026-11-17)
+# DoD Fighter: handover (updated 2026-12-06)
 
 Start a new chat with: *"Continue DoD Fighter. Read HANDOFF.md in
 github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 `STYLE.md`, `mods/darthnox/README.md` and `docs/roster.md`.
+
+## Start here (state at 2026-12-06, end of the J4Jc3 session)
+
+**How the last sessions worked (cloud chat linked to the user's PC):**
+- Work in a cloud workspace: `git clone --depth=1 https://github.com/Kries-Dev/DoDFighter.git`, commit as
+  Kries-Dev, push to `main` with that exact URL (lowercase URL gives a "moved" notice), check with
+  `git fetch --depth=1 && git status -sb`. Shallow: no HEAD~1, so don't count on history.
+- **The game the user plays is `C:\Users\Chris\OneDrive\Bureaublad\DoD Fighter`** (mod at `mods\darthnox\`, data
+  files in `mods\darthnox\assets\`). Install = copy changed files into `/mnt/user-data/outputs/...`, then
+  `device_commit_files` (stagedPath -> devicePath, `force: true`). No device_bash: no relaunch from here; the user
+  restarts the game. Read access also to `C:\Users\Chris\Downloads` and `...\Bureaublad\DoDfighter`.
+- LF2 data: extract `LF2_v2.0a.exe` (user's `config` folder upload, or ask) with `tools_local/lf2_installer.py`
+  (own installer format, overlay `wwgT)H`), decrypt .dat (key `SiuHungIsAGoodBearBecauseHeIsVeryGood`, skip 123)
+  into `lf2txt/` (text) and keep `lf2x/` (sprites). Generators take these as arguments:
+  `python3 tools/make_j4jc3.py mods/darthnox/assets LF2TXT`, `python3 tools/make_j4jc3_fx.py mods/darthnox/assets LF2X`.
+- OpenLF2 engine source: clone `github.com/OpenLF2/OpenLF2` and read `scripts/base/game/*.lua` before guessing.
+- **AutoSprite** (autosprite.io is blocked from the cloud): the built-in browser fetches signed URLs from
+  `list_spritesheets`, a canvas packs frames into a webp, a javascript_tool result padded with `'x'.repeat(120000)`
+  spills to `/tmp/claude-tool-results/*.txt`, Python decodes the base64 between BEGIN/END. ~2,900 credits left.
+  J4Jc3 character `cmxayfidt00xehm3fijjps6hl`, Idle Lock pose `cmxaygxkp00ugz2shluridasp`.
+- Nothing can be run in the engine here: every change is untested until the user plays. Send a preview PNG
+  (`tools/preview_j4_hold.py OUT.png FRAMES...` places a held weapon with the engine's exact math).
+
+**Done recently (all pushed and installed):** online play over a relay for 2-8 PCs via Radmin VPN
+(`tools/relay`, `net_relay.lua`, `net_screen.lua`, `menu_back.lua`); balance passes on Mathilde and DarthNox
+(moon-slash roof DvA, parry -> crescent shot); new fighter **J4Jc3 (88)** with four rounds of playtest fixes (see the
+J4Jc3 entries below and `mods/darthnox/README.md`).
+
+**J4Jc3 open points to check with the user:**
+- Hammer strike = two-handed slam built from existing poses (76/28/54/30). If it still looks stiff, generate a real
+  two-handed slam clip in AutoSprite (poses with empty gripping hands; place the hammer with wpoints).
+- Hammer carry: back fist, tilt 30 deg, drawn in front (cover 0); block holds it upright (cover 1).
+- Thrown hammer: 30% speed + full gravity (`weapons.lua`). One hammer per J4Jc3 (`control.lua` + `objects.lua`).
+- Jack summon (DJA) now 100 HP. Fire breath half damage. Jump kick dvy -15. Grab reaches air (160 px up) and
+  falling/dizzy foes, not lying ones (no bdy). Headbutt spawns Monk's dust (henry_wind 204, action 20).
+- Slow swing frames apply to every weapon he holds; other fighters use the hammer like a bat.
+- Friends online need the identical build: rebuild/zip the folder for them after changes.
 
 ## What this is
 
