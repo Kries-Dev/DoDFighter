@@ -14,7 +14,7 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
   files in `mods\darthnox\assets\`). Install = copy changed files into `/mnt/user-data/outputs/...`, then
   `device_commit_files` (stagedPath -> devicePath, `force: true`). No device_bash: no relaunch from here; the user
   restarts the game. Read access also to `C:\Users\Chris\Downloads` and `...\Bureaublad\DoDfighter`.
-- LF2 data: extract `LF2_v2.0a.exe` (user's `config` folder upload, or ask) with `tools_local/lf2_installer.py`
+- LF2 data: extract `LF2_v2.0a.exe` (user's `config` folder upload, or ask) with `tools/lf2_installer.py`
   (own installer format, overlay `wwgT)H`), decrypt .dat (key `SiuHungIsAGoodBearBecauseHeIsVeryGood`, skip 123)
   into `lf2txt/` (text) and keep `lf2x/` (sprites). Generators take these as arguments:
   `python3 tools/make_j4jc3.py mods/darthnox/assets LF2TXT`, `python3 tools/make_j4jc3_fx.py mods/darthnox/assets LF2X`.
