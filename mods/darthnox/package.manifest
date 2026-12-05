@@ -14,6 +14,7 @@ extend=base/game/combat|combat.lua
 extend=base/game/music|music.lua
 extend=base/game/objects|objects.lua
 extend=base/game/physics|physics.lua
+extend=base/game/control|control.lua
 extend=base/game/ai|ai.lua
 extend=base/game/weapons|weapons.lua
 replace=base/game/stage|stage_mode.lua

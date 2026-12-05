@@ -255,6 +255,13 @@ end
 -- J4Jc3: headbutt at mid range, lightning on a target 70-170 px ahead, the giant swing
 -- up close, fire breath close to mid range, the hammer when empty-handed, and his ally
 -- Jack now and then while he has HP to spare.
+local function own_hammer(state, S)       -- one at a time: control.lua refuses a second
+    for _, item in pairs(state.items) do
+        if item and item.record.id == 89 and item.dod_maker == S then return true end
+    end
+    return false
+end
+
 local function j4jc3(state, S, T, dx, dz, skill)
     local mp = S.mp
     if not ready(S) then return end
@@ -263,7 +270,9 @@ local function j4jc3(state, S, T, dx, dz, skill)
     if dz < 25 and dx > 70 and dx < 170 and mp >= 100 and ahead and chance(25, skill) then start(S, combo.down_attack) return end   -- lightning
     if dz < 12 and dx > 60 and dx < 160 and mp >= 60 and chance(22, skill) then forward(S, T, true) return end           -- headbutt dash
     if dz < 15 and dx > 40 and dx < 150 and mp >= 100 and ahead and chance(30, skill) then forward(S, T, false) return end  -- fire breath
-    if S.weapon == 0 and dx > 160 and mp >= 100 and chance(50, skill) then start(S, combo.down_jump) return end           -- pimp hammer
+    if S.weapon == 0 and dx > 160 and mp >= 100 and not own_hammer(state, S) and chance(50, skill) then             -- pimp hammer
+        start(S, combo.down_jump) return
+    end
     if not S.dod_ally_called and S.hp > 200 and dx > 150 and chance(80, skill) then
         S.dod_ally_called = true
         start(S, combo.jump_attack) return                                                                                   -- Jack

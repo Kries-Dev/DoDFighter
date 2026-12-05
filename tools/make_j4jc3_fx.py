@@ -75,9 +75,8 @@ def hammer_sheet(path):
         for base in (0, 20):
             i = base + k
             sheet.paste(turned, ((i % 10) * (cw + 1), (i // 10) * (ch + 1)))
-    # 36: the "cane" picture, held mid-shaft while he stands and walks, leaning 15 degrees
-    # out so the head sits beside him rather than over his chest
-    cane = up.rotate(-15, resample=Image.NEAREST, center=(c, c))
+    # 36: carried at his side, tilted back 20 degrees (grip low on the shaft lands at 40,53)
+    cane = up.rotate(20, resample=Image.NEAREST, center=(c, c))
     sheet.paste(cane, ((36 % 10) * (cw + 1), (36 // 10) * (ch + 1)))
     sheet.save(path)
 

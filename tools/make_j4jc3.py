@@ -50,11 +50,13 @@ AURA, ICE, BURN = (84, 85, 86, 87), (88, 89), (92, 93, 94)
 KICK = (96, 97, 98)                     # jump kick (AutoSprite "jump kick" 5/8/12)
 PUNCH_DAMAGE = 0.5                       # the punch combo was too strong (user, 2026-12-05)
 
+DUST = 204                               # LF2's henry_wind: Monk's palm dust
 HAMMER, BOLT, FIRE = 89, 90, 91          # his objects (catalog.lua)
 JACK = 33                                # LF2's Jack, the ally
 HEADBUTT_MP, BOLT_MP, SWING_MP, FIRE_MP, HAMMER_MP = 60, 100, 75, 100, 100
 SUMMON_COST = 5000                       # mp field: 5000 = 50 HP, 0 MP (hp_radix 1000, hp_unit 10)
 HEADBUTT_SPEED = 12
+GRAB_REACH_UP = 160                      # giant swing grab box reaches this high: jumping and launched foes too
 BOLT_AHEAD = 110                         # px in front of him
 
 THUD = 'data\\010.wav'                   # the stone's thud
@@ -104,12 +106,20 @@ def pic(n, name, picture, hits=None):
     return frame(n, name, picture, 0, 0, 0, body=False, hits=hits)
 
 
+def dust():
+    """Monk's shockwave-palm dust (stock henry_wind, action 20: the sandy burst, no hit box),
+    kicked up behind his feet and drifting back, as Monk spawns it."""
+    return opoint(DUST, CX - 16, CY - 36, action=20, facing=1).replace('dvx: 0', 'dvx: -3')
+
+
 def opoint(oid, x, y, action=0, kind=1, facing=0):
     return f'   opoint:\n      kind: {kind}  x: {x}  y: {y}  action: {action}  dvx: 0  dvy: 0  oid: {oid}  facing: {facing}\n   opoint_end:\n'
 
 
 def catch(x, y, w, h, catching, caught):
-    return (f'   itr:\n      kind: 3  x: {x}  y: {y}  w: {w}  h: {h}  dvx: 0  dvy: 0  fall: 0  vrest: 7  arest: 0'
+    # fall 70: the engine skips weak attacks (fall < 41) on victims who are falling, so a
+    # fall-0 grab could never take someone knocked into the air
+    return (f'   itr:\n      kind: 3  x: {x}  y: {y}  w: {w}  h: {h}  dvx: 0  dvy: 0  fall: 70  vrest: 7  arest: 0'
             f'  bdefend: 0  injury: 0  effect: 0  catchingact: {catching} {catching}  caughtact: {caught} {caught}\n   itr_end:\n')
 
 
@@ -145,20 +155,39 @@ def mark_frame(n, picture, injury=1.0):
     return f'<frame> {n} {name}\n' + '\n'.join(lines) + '\n<frame_end>\n'
 
 
-def wpoint(x, y, act, attacking=0):
-    return (f'   wpoint:\n      kind: 1  x: {x}  y: {y}  weaponact: {act}  attacking: {attacking}  cover: 0  dvx: 0  dvy: 0  dvz: 0\n'
+KICK_LAUNCH = -15                        # Mark's jump kick lifts by dvy -9: his launches higher
+
+
+def kick(n, picture):
+    """Mark's jump kick frame n with our picture, launching higher."""
+    return re.sub(r'dvy: -9 ', f'dvy: {KICK_LAUNCH} ', mark_frame(n, picture))
+
+
+def wpoint(x, y, act, attacking=0, cover=0):
+    return (f'   wpoint:\n      kind: 1  x: {x}  y: {y}  weaponact: {act}  attacking: {attacking}  cover: {cover}  dvx: 0  dvy: 0  dvz: 0\n'
             '   wpoint_end:\n')
 
 
-# Where his front fist is, per picture group (cell coordinates), and the hammer's "cane"
-# frame (j4_hammer.txt 36: upright, held mid-shaft) for standing, walking and so on.
-CANE = 36
-HAND = {'idle': (76, 66), 'walk': (72, 64), 'run': (80, 54), 'jump': (84, 52), 'block': (82, 46)}
+# How he carries the hammer between swings. j4_hammer.txt 36 is the hammer tilted back 20
+# degrees, gripped low on the shaft, drawn behind him (cover 1): his back fist holds it at his
+# hip and the head stands up behind his back shoulder, clear of his face and chest.
+# BACK_HAND is that fist per sheet picture (cell coordinates, he faces right on the sheet).
+# Blocking he raises it in front of him in both fists (37: upright, gripped mid-shaft).
+CARRY, GUARD = 36, 37
+BACK_HAND = {0: (39, 66), 1: (39, 66), 2: (39, 66), 3: (39, 66),
+             4: (31, 62), 5: (47, 62), 6: (31, 64), 7: (43, 59),
+             8: (29, 58), 9: (46, 56), 10: (29, 52), 11: (46, 54),
+             24: (37, 62), 25: (33, 48), 26: (33, 48)}
+GUARD_HAND = (82, 44)
 SWING_UP, SWING_HIGH, SWING_HIT = (35, 22), (48, 24), (90, 44)   # OVER[0], OVER[1], JAB[1]
 
 
 def cane_pic(n, name, picture, hand, hits=None):
-    return frame(n, name, picture, 0, 0, 0, body=False, hits=hits, extra=wpoint(*HAND[hand], CANE))
+    if hand == 'block':
+        point = wpoint(*GUARD_HAND, GUARD, cover=1)
+    else:
+        point = wpoint(*BACK_HAND[picture], CARRY, cover=1)
+    return frame(n, name, picture, 0, 0, 0, body=False, hits=hits, extra=point)
 
 
 def swing(first, name, attacking, waits, end_next=999, run=False):
@@ -210,7 +239,7 @@ FRAMES = [
     mark_frame(70, UPPER[0], PUNCH_DAMAGE), mark_frame(71, UPPER[1], PUNCH_DAMAGE),
     mark_frame(72, UPPER[2], PUNCH_DAMAGE), mark_frame(73, UPPER[2], PUNCH_DAMAGE), mark_frame(74, IDLE[0], PUNCH_DAMAGE),
     *[mark_frame(n, p, PUNCH_DAMAGE) for n, p in zip(range(85, 90), (HEAD[0], HEAD[1], HEAD[2], HEAD[2], HEAD[0]))],
-    pic(80, 'jump_attack', KICK[0]), pic(81, 'jump_attack', KICK[1]), pic(82, 'jump_attack', KICK[2]),
+    mark_frame(80, KICK[0]), kick(81, KICK[1]), kick(82, KICK[2]),
     pic(90, 'dash_attack', KICK[1]), pic(91, 'dash_attack', KICK[2]),
 
     '# Roll, block, picking up, grab and jab, throws, being held',
@@ -236,10 +265,10 @@ FRAMES = [
 
     '# D>A  Headbutt dash: head lowered, he charges ~145 px; the head hits and knocks down.',
     frame(235, 'headbutt', HEAD[0], 3, 2, 236, mp=HEADBUTT_MP),
-    frame(236, 'headbutt', HEAD[1], 3, 2, 237, dvx=HEADBUTT_SPEED, sound='data\\003.wav', extra=head_box()),
-    frame(237, 'headbutt', HEAD[2], 3, 2, 238, dvx=HEADBUTT_SPEED, extra=head_box()),
-    frame(238, 'headbutt', HEAD[1], 3, 2, 239, dvx=HEADBUTT_SPEED, sound='data\\004.wav', extra=head_box()),
-    frame(239, 'headbutt', HEAD[2], 3, 2, 240, dvx=HEADBUTT_SPEED, extra=head_box()),
+    frame(236, 'headbutt', HEAD[1], 3, 2, 237, dvx=HEADBUTT_SPEED, sound='data\\003.wav', extra=head_box() + dust()),
+    frame(237, 'headbutt', HEAD[2], 3, 2, 238, dvx=HEADBUTT_SPEED, extra=head_box() + dust()),
+    frame(238, 'headbutt', HEAD[1], 3, 2, 239, dvx=HEADBUTT_SPEED, sound='data\\004.wav', extra=head_box() + dust()),
+    frame(239, 'headbutt', HEAD[2], 3, 2, 240, dvx=HEADBUTT_SPEED, extra=head_box() + dust()),
     frame(240, 'headbutt', HEAD[0], 3, 5, 999),
 
     '# DvA  Lightning: fist up, then he points down; the bolt (object 90) lands BOLT_AHEAD\n'
@@ -251,7 +280,7 @@ FRAMES = [
 
     '# D^A  Giant swing: a command grab; two turns with them, then a hurl.',
     frame(270, 'giant_swing', GRAB[0], 3, 2, 271, mp=SWING_MP),
-    frame(271, 'giant_swing', GRAB[1], 3, 2, 272, extra=catch(CX + 4, CY - 70, 48, 66, 273, 132)),
+    frame(271, 'giant_swing', GRAB[1], 3, 2, 272, extra=catch(CX + 4, CY - GRAB_REACH_UP, 52, GRAB_REACH_UP - 4, 273, 132)),
     frame(272, 'giant_swing', GRAB[0], 3, 5, 999),
     *[frame(273 + k, 'giant_swing', SWING[k % 3], 9, 2, 274 + k, sound=SWISH if k % 4 == 0 else None,
             extra=cpoint(SPIN[k % 4][0], SPIN[k % 4][1], SPIN[k % 4][2], cover=SPIN[k % 4][3])) for k in range(8)],
@@ -362,6 +391,7 @@ HAMMER_STRENGTH = """<weapon_strength_list>
 """
 
 
+CARRY_GRIP = (40, 53)                    # make_j4jc3_fx.py picture 36: low on the shaft
 HSCALE = 64 / 48                         # the hammer is drawn a third bigger than the stick
 
 
@@ -373,13 +403,15 @@ def hammer_object(lf2):
     text = open(os.path.join(lf2, 'weapon0.txt'), encoding='latin-1').read()
     body = text.split('<bmp_end>', 1)[1]
     body = '\n'.join(hscale(l) for l in body.splitlines())
-    # 36: the cane, his idle/walking grip: upright, held mid-shaft (the picture's grip point)
+    # 36: carried at his side, tilted back, gripped low; 37: raised upright to guard, gripped mid-shaft
     f20 = re.search(r'<frame> 20 on_hand.*?<frame_end>', body, flags=re.S).group(0)
-    cane = re.sub(r'<frame> 20 ', '<frame> 36 ', f20)
-    cane = re.sub(r'pic: \d+', 'pic: 36', cane)
-    cane = re.sub(r'centerx: \d+  centery: \d+', 'centerx: 32  centery: 37', cane)
-    cane = re.sub(r'(kind: 2  x: )\d+(  y: )\d+', r'\g<1>32\g<2>37', cane)
-    body = body.rstrip() + '\n' + cane + '\n'
+
+    def held(n, pic, x, y):
+        f = re.sub(r'<frame> 20 ', f'<frame> {n} ', f20)
+        f = re.sub(r'pic: \d+', f'pic: {pic}', f)
+        f = re.sub(r'centerx: \d+  centery: \d+', f'centerx: {x}  centery: {y}', f)
+        return re.sub(r'(kind: 2  x: )\d+(  y: )\d+', rf'\g<1>{x}\g<2>{y}', f)
+    body = body.rstrip() + '\n' + held(36, 36, *CARRY_GRIP) + '\n' + held(37, 20, 32, 38) + '\n'
     body = re.sub(r'<weapon_strength_list>.*?<weapon_strength_list_end>\n?', HAMMER_STRENGTH, body, flags=re.S)
     body = body.replace('data\\011.wav', THUD)
     head = obj_header("J4Jc3's pimp hammer (DvJ): LF2's stick frames, heavy knockdown hits, the stone's thud.",

@@ -30,77 +30,77 @@ rowing_distance 4.500000
 <frame> 0 standing
    pic: 0  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 76  y: 66  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 39  y: 66  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 1 standing
    pic: 1  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 76  y: 66  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 39  y: 66  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 2 standing
    pic: 2  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 76  y: 66  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 39  y: 66  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 3 standing
    pic: 3  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 76  y: 66  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 39  y: 66  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 5 walking
    pic: 4  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 72  y: 64  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 31  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 6 walking
    pic: 5  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 72  y: 64  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 47  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 7 walking
    pic: 6  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 72  y: 64  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 31  y: 64  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 8 walking
    pic: 7  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 72  y: 64  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 43  y: 59  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 9 running
    pic: 8  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 80  y: 54  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 29  y: 58  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 10 running
    pic: 9  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 80  y: 54  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 46  y: 56  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 11 running
    pic: 10  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 80  y: 54  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 29  y: 52  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
@@ -572,15 +572,37 @@ rowing_distance 4.500000
 <frame_end>
 
 <frame> 80 jump_attack
-   pic: 96  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 96  state: 3  wait: 1  next: 81  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+  sound: data\007.wav 
+   bdy:
+      kind: 0  x: 41  y: 36  w: 34  h: 61
+   bdy_end:
 <frame_end>
 
 <frame> 81 jump_attack
-   pic: 97  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 97  state: 3  wait: 1  next: 82  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   itr:
+      kind: 0  x: 58  y: 60  w: 36  h: 37  dvx: 9  dvy: -15  fall: 70  vrest: 15  bdefend: 60  injury: 50  
+   itr_end:
+   bdy:
+      kind: 0  x: 50  y: 37  w: 32  h: 60
+   bdy_end:
+   bdy:
+      kind: 0  x: 48  y: 26  w: 23  h: 20
+   bdy_end:
 <frame_end>
 
 <frame> 82 jump_attack
-   pic: 98  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 98  state: 3  wait: 16  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   itr:
+      kind: 0  x: 58  y: 47  w: 51  h: 40  dvx: 9  dvy: -15  fall: 70  vrest: 15  bdefend: 60  injury: 50  
+   itr_end:
+   bdy:
+      kind: 0  x: 55  y: 37  w: 32  h: 60
+   bdy_end:
+   bdy:
+      kind: 0  x: 50  y: 25  w: 28  h: 24
+   bdy_end:
 <frame_end>
 
 <frame> 90 dash_attack
@@ -635,14 +657,14 @@ rowing_distance 4.500000
 <frame> 110 defend
    pic: 41  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 82  y: 46  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 44  weaponact: 37  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 111 defend
    pic: 42  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 270  hit_Da: 260  hit_Fj: 290  hit_Uj: 0  hit_Dj: 300  hit_ja: 310
    wpoint:
-      kind: 1  x: 82  y: 46  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 82  y: 44  weaponact: 37  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
@@ -898,56 +920,56 @@ rowing_distance 4.500000
 <frame> 210 jump
    pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 211 jump
    pic: 25  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 33  y: 48  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 212 jump
    pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 33  y: 48  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 213 dash
    pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 33  y: 48  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 214 dash
    pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 33  y: 48  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 215 crouch
    pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 218 stop_running
    pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
 <frame> 219 crouch2
    pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    wpoint:
-      kind: 1  x: 84  y: 52  weaponact: 36  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+      kind: 1  x: 37  y: 62  weaponact: 36  attacking: 0  cover: 1  dvx: 0  dvy: 0  dvz: 0
    wpoint_end:
 <frame_end>
 
@@ -964,6 +986,9 @@ rowing_distance 4.500000
    itr:
       kind: 0  x: 62  y: 12  w: 46  h: 56  dvx: 14  dvy: -6  fall: 70  vrest: 20  arest: 0  bdefend: 60  injury: 60  effect: 0
    itr_end:
+   opoint:
+      kind: 1  x: 44  y: 56  action: 20  dvx: -3  dvy: 0  oid: 204  facing: 1
+   opoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
    bdy_end:
@@ -974,6 +999,9 @@ rowing_distance 4.500000
    itr:
       kind: 0  x: 62  y: 12  w: 46  h: 56  dvx: 14  dvy: -6  fall: 70  vrest: 20  arest: 0  bdefend: 60  injury: 60  effect: 0
    itr_end:
+   opoint:
+      kind: 1  x: 44  y: 56  action: 20  dvx: -3  dvy: 0  oid: 204  facing: 1
+   opoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
    bdy_end:
@@ -984,6 +1012,9 @@ rowing_distance 4.500000
    itr:
       kind: 0  x: 62  y: 12  w: 46  h: 56  dvx: 14  dvy: -6  fall: 70  vrest: 20  arest: 0  bdefend: 60  injury: 60  effect: 0
    itr_end:
+   opoint:
+      kind: 1  x: 44  y: 56  action: 20  dvx: -3  dvy: 0  oid: 204  facing: 1
+   opoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
    bdy_end:
@@ -994,6 +1025,9 @@ rowing_distance 4.500000
    itr:
       kind: 0  x: 62  y: 12  w: 46  h: 56  dvx: 14  dvy: -6  fall: 70  vrest: 20  arest: 0  bdefend: 60  injury: 60  effect: 0
    itr_end:
+   opoint:
+      kind: 1  x: 44  y: 56  action: 20  dvx: -3  dvy: 0  oid: 204  facing: 1
+   opoint_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74
    bdy_end:
@@ -1050,7 +1084,7 @@ rowing_distance 4.500000
 <frame> 271 giant_swing
    pic: 49  state: 3  wait: 2  next: 272  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    itr:
-      kind: 3  x: 64  y: 22  w: 48  h: 66  dvx: 0  dvy: 0  fall: 0  vrest: 7  arest: 0  bdefend: 0  injury: 0  effect: 0  catchingact: 273 273  caughtact: 132 132
+      kind: 3  x: 64  y: -68  w: 52  h: 156  dvx: 0  dvy: 0  fall: 70  vrest: 7  arest: 0  bdefend: 0  injury: 0  effect: 0  catchingact: 273 273  caughtact: 132 132
    itr_end:
    bdy:
       kind: 0  x: 39  y: 18  w: 42  h: 74

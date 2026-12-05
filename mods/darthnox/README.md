@@ -311,14 +311,14 @@ doesn't change size.
 ## J4Jc3 (record ID 88)
 
 A **short, bulky pimp brawler**: bald, gold-framed purple sunglasses, purple suit with a fur collar.
-Slow (walk 3.6, run 7.6), hits 15% harder, takes 15% less damage; his punch combo does half of Mark's (x1.15). Jump attack: a flying kick. Mechanics from Mark (32); data
+Slow (walk 3.6, run 7.6), hits 15% harder, takes 15% less damage; his punch combo does half of Mark's (x1.15). Jump attack: a flying kick that launches higher than Mark's (dvy -15). Mechanics from Mark (32); data
 generated whole by `tools/make_j4jc3.py`, sheet by `tools/make_j4jc3_sheet.py`, effects by `tools/make_j4jc3_fx.py`.
 
 | Input | Move | Frames | MP | What it does |
 |---|---|---|---|---|
-| D>A | Headbutt dash | 235-240 | 60 | charges ~145 px head first; the head knocks down (60) |
+| D>A | Headbutt dash | 235-240 | 60 | charges ~145 px head first, kicking up Monk's palm dust (LF2's `henry_wind` 204, action 20) behind him; the head knocks down (60) |
 | DvA | Lightning | 260-263 | 100 | slow start (fist up, points down), then he is free at once: a bolt (`j4_bolt.txt`, object 90) crackles on the ground 110 px ahead and strikes ~220 px wide, launching everyone there (60, depth too), so he can combo into it |
-| D^A | Giant swing | 270-282 | 75 | command grab, two turns, then hurls them away (50 on landing; they hit whoever they land on) |
-| D>J | Fire breath | 290-295 | 100 | one big breath: Firen's flames 35% larger (`j4_fire.txt`, object 91, two of them) |
-| DvJ | Pimp hammer | 300-303 | 100 | conjures the big hammer into his hand (`j4_hammer.txt`, object 89): a light weapon like the bat, 200 hp; he carries it like a cane and swings it in a slow overhead chop, heavy knockdown hits (70-90) with the stone's thud (`combat.lua`) |
+| D^A | Giant swing | 270-282 | 75 | command grab that takes anyone standing, blocking, dizzy, jumping or knocked into the air (reaches 160 px up), two turns, then hurls them away (50 on landing; they hit whoever they land on) |
+| D>J | Fire breath | 290-295 | 100 | one big breath: Firen's flames 35% larger at half Firen's damage (`j4_fire.txt`, object 91, two of them) |
+| DvJ | Pimp hammer | 300-303 | 100 | conjures the big hammer into his hand (`j4_hammer.txt`, object 89): a light weapon like the bat, 200 hp; one at a time (while his hammer is still in play DvJ does nothing and costs nothing, `control.lua`); he carries it at his side, gripped low in his back fist with the head up behind his shoulder (behind him), raises it in both fists to block, and swings it in a slow overhead chop, heavy knockdown hits (70-90) with the stone's thud (`combat.lua`) |
 | DJA | Power charge | 310-318 | 50 HP | ~1 s in a purple aura, then LF2's Jack joins his team with 150 HP (`objects.lua`) |

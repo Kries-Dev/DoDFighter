@@ -45,7 +45,7 @@ local FIGHTERS = {
 local INPUT_STATES = {[0] = true, [1] = true, [7] = true}   -- standing, walking, defend
 -- Objects that hit harder than written, with their owner (DarthNox's crescent).
 local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10, ["mods/darthnox/moon_shot.txt"] = 1.10,
-    ["mods/darthnox/j4_bolt.txt"] = 1.15, ["mods/darthnox/j4_fire.txt"] = 1.15}
+    ["mods/darthnox/j4_bolt.txt"] = 1.15, ["mods/darthnox/j4_fire.txt"] = 0.575}   -- fire breath: half of Firen x 1.15
 
 -- Attack boxes (kind 0) of every frame hit `factor` times as hard. Boxes are copied
 -- first: an inherited frame shares them with the stock fighter's own data.
@@ -185,13 +185,15 @@ return function(base)
                 if own_centre then own.dod_center = {mine.center_x, mine.center_y} end
                 -- An authored wpoint moves the held item to our hand; the base frame's
                 -- weaponact, attacking and cover stay, unless it names its own weaponact
-                -- (J4Jc3 carries his hammer upright like a cane: weaponact 36).
+                -- and cover (J4Jc3 carries his hammer at his side, behind him: weaponact 36, cover 1).
                 if mine and mine.wpoint and mine.wpoint.kind ~= 0 then
                     local point = {}
                     for key, value in pairs(own.wpoint or mine.wpoint) do point[key] = value end
                     if (own.wpoint and own.wpoint.kind or 0) == 0 then point = mine.wpoint end
                     point.x, point.y = mine.wpoint.x, mine.wpoint.y
-                    if (mine.wpoint.weaponact or 0) ~= 0 then point.weaponact = mine.wpoint.weaponact end
+                    if (mine.wpoint.weaponact or 0) ~= 0 then
+                        point.weaponact, point.cover = mine.wpoint.weaponact, mine.wpoint.cover or 0
+                    end
                     own.wpoint = point
                 end
                 local swap = fighter.sounds

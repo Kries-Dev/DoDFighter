@@ -198,6 +198,16 @@ use 63 for Mathilde.
   breath (two flames, 100 MP); lightning has a longer start (4+8 ticks) but recovers after 1 tick, AOE 220 px wide,
   zwidth 40, bolt cell 180 wide; jump/dash attack pictures = new AutoSprite "jump kick" (sheet
   `cmxazjx5a001ovr9nkn19yy3j`, frames 5/8/12 -> pictures 96-98, row 24, `make_j4jc3_sheet.py ... KICK.png`).
+  **Second feedback (2026-12-06), fixed:** fire breath half damage (OBJECT_DAMAGE j4_fire 0.575); hammer carry
+  redone: hammer picture 36 tilted back 20 deg, gripped low (40,53), held in the BACK fist per picture (BACK_HAND)
+  and drawn behind him (wpoint cover 1; object_data.lua takes cover with an authored weaponact); defend uses hammer
+  frame 37 (upright pic 20, grip mid-shaft) in both fists, cover 1. `tools/preview_j4_hold.py OUT.png [frames]`
+  composes him + hammer with weapons.lua's exact placement math (use it for any hold change). Jump kick 81/82 =
+  Mark's frames with dvy -15 (KICK_LAUNCH). Giant swing grab: box reaches 160 px up (GRAB_REACH_UP) and fall 70 so
+  falling victims are not skipped (the engine skips fall<41 itrs on state 12); lying victims have no bdy, so no.
+  Headbutt 236-239 spawn henry_wind (204) action 20 dvx -3 facing 1 like Monk's palm. One hammer: objects.lua marks
+  the hammer with `dod_maker`, new `control.lua` (extends base/game/control) refuses enter_frame 300 while it exists;
+  ai.lua checks too.
 
 - **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
   AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and
