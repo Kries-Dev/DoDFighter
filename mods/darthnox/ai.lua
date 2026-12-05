@@ -69,11 +69,6 @@ end
 
 local function darthnox(state, S, T, dx, dz, skill)
     local mp, f, ts = S.mp, S.frame, state_of(T)
-    -- Flurry: mash A for more rounds while the target is still in front.
-    if (f >= 281 and f <= 287) or (f >= 290 and f <= 294) then
-        if dx < 70 and dz < 10 and mp >= 20 and chance(3, skill) then tap(S, "attack") end
-        return
-    end
     -- Lunge into the rising slash when the target ends up in the air.
     if f >= 261 and f <= 263 then
         if T.y_int < -20 and dx < 90 and mp >= 100 and chance(4, skill) then start(S, combo.up_attack) end
@@ -84,8 +79,10 @@ local function darthnox(state, S, T, dx, dz, skill)
     if ts == states.attacking and dx < 100 and dz < 15 and mp >= 200 and facing_target(S, T) and chance(10, skill) then
         start(S, combo.jump_attack) return
     end
-    if dz < 10 and dx < 70 and mp >= 50 and facing_target(S, T) and (hurt(T) and chance(6, skill) or chance(60, skill)) then
-        start(S, combo.down_attack) return                                  -- flurry
+    -- Moon slash: anti-air when the target is above/near, sometimes as a poke from mid range
+    -- (the big crescent flies on, rising a little).
+    if dz < 15 and dx < 110 and mp >= 75 and facing_target(S, T) and (T.y_int < -20 and chance(3, skill) or chance(50, skill)) then
+        start(S, combo.down_attack) return                                  -- moon slash
     end
     if dz < 10 and dx < 90 and mp >= 100 and facing_target(S, T) and (T.y_int < -20 and chance(4, skill) or chance(35, skill)) then
         start(S, combo.up_attack) return                                    -- rising slash
@@ -126,7 +123,7 @@ local function mathilde(state, S, T, dx, dz, skill)
     if dz < 20 and dx > 60 and dx < 220 and mp >= 200 and ahead and chance(40, skill) then
         start(S, combo.up_jump) return                                      -- tornado
     end
-    if dx > 200 and dz < 80 and mp >= 75 and ahead and chance(45, skill) then
+    if dx > 200 and dz < 80 and mp >= 158 and ahead and chance(45, skill) then
         start(S, combo.up_attack) return                                    -- homing staff
     end
     if not S.dod_clone and mp >= 300 and dx > 100 and chance(60, skill) then

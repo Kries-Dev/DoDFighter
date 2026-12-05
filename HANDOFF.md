@@ -170,6 +170,17 @@ use 63 for Mathilde.
 
 ## Where it stands / next
 
+- **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
+  AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and
+  follow-through now glow (pictures 43/47); D>A crescent damage 25 -> 38. **DvA flurry replaced by the moon slash**
+  (280-284): 48 crouch -> 55/63/67 (existing poses 13/34 with a baked 180-degree arc, `tools/make_darthnox_fx_frames.py`,
+  writes free cells of `darthnox.bmp`, takes two unused palette slots for the glow) -> 34; launches (dvy -14); big
+  crescent object 86 `moon.txt`/`moon.bmp` (128x112 cells) spawned above him, dvx 10, absolute dvy 548 (rises 2/tick),
+  TOUGH like 62, x1.10 damage. A real AutoSprite clip "overhead arc slash" was generated (spritesheet
+  `cmxavdesv002hhm3ftza7xeex`, 5 credits) but autosprite.io downloads are blocked from the cloud session's network;
+  swap it in for 55/63/67 when reachable. **Not verified headless** (no Windows engine in that session): check reach,
+  launch height and the crescent's rise in a probe.
+
 - **2026-12-05, online play for 2-8 PCs (DoD relay):** OpenLF2's own network game links exactly two PCs with
   zero input delay (every frame waits a full round trip), which barely works over the internet. Replaced:
   - `tools/relay/` (Go, `main.go`; prebuilt `relay.exe`, rebuild with

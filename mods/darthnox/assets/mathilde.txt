@@ -1082,7 +1082,7 @@ rowing_distance 5.000000
 # D^A  Homing staff: a throwing motion that sends a spinning copy of the staff
 # (m_staff.txt, object 64) after the nearest enemy, like John's disc.
 <frame> 245 staff_throw
-   pic: 84  state: 3  wait: 2  next: 246  dvx: 0  dvy: 0  dvz: 0  centerx: 44  centery: 89  mp: 75
+   pic: 84  state: 3  wait: 2  next: 246  dvx: 0  dvy: 0  dvz: 0  centerx: 44  centery: 89  mp: 158
    bdy:
       kind: 0  x: 29  y: 17  w: 30  h: 72
    bdy_end:

@@ -71,6 +71,7 @@ TORNADO_SPEED = 4                 # it drifts forward ~130 px while it lifts
 POLE_REACH = 170                  # D>A: the staff shoots out to 200 px (Wukong-style), m_pole.txt
 POLE_SPAWN = (40, -41)            # where it leaves her staff, rel. to her feet (measured: staff tip +44, -41)
 DIAG_SPAWN = (33, -18)            # the same tip on the DIVE pictures (rotated 35 deg about her waist)
+HOMING_MP = 158                   # D^A homing staff (was 75; +110% on request, 2026-12-05)
 DIAG_JUMP = 15                    # DJA air extension: jump speed, ~80-100 px up before the staff shoots out
 DIAG_REACH = (70, 140, 200)       # its staff length per frame: the tip reaches the ground from up there
 COMBO_SCALE = 0.24                 # DvA after the vault: Louis EX's DvA hits at 40%, more of them
@@ -314,7 +315,7 @@ FRAMES = [
 
     '# D^A  Homing staff: a throwing motion that sends a spinning copy of the staff\n'
     '# (m_staff.txt, object 64) after the nearest enemy, like John\'s disc.',
-    frame(245, 'staff_throw', CAST[0], 3, 2, 246, mp=75),
+    frame(245, 'staff_throw', CAST[0], 3, 2, 246, mp=HOMING_MP),
     frame(246, 'staff_throw', CAST[1], 3, 2, 247),
     frame(247, 'staff_throw', CAST[2], 3, 1, 248, sound=STAFF_SND, extra=opoint(64, CX + 28, CY - 48, action=STAFF_LAUNCH)),
     frame(248, 'staff_throw', CAST[2], 3, 5, 999),
