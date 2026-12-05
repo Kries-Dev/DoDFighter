@@ -18,7 +18,7 @@ local complete = constants.combo_states.complete
 local kinds = constants.record_kinds
 local states = constants.frame_states
 
-local DARTHNOX, MATHILDE, COD1EH, IRONHIDE, URRBOT, DSS, BENNIWR, EISOMARTO = 61, 63, 68, 74, 76, 80, 81, 83
+local DARTHNOX, MATHILDE, COD1EH, IRONHIDE, URRBOT, DSS, BENNIWR, EISOMARTO, J4JC3 = 61, 63, 68, 74, 76, 80, 81, 83, 88
 local FACING_RIGHT = 0
 
 local function random(range) return engine.random(range) end
@@ -252,6 +252,24 @@ local function eisomarto(state, S, T, dx, dz, skill)
     elseif S.weapon == 0 and dx > 220 and mp >= 75 and chance(60, skill) then start(S, combo.down_jump) end
 end
 
+-- J4Jc3: headbutt at mid range, lightning on a target 70-170 px ahead, the giant swing
+-- up close, fire breath close to mid range, the hammer when empty-handed, and his ally
+-- Jack now and then while he has HP to spare.
+local function j4jc3(state, S, T, dx, dz, skill)
+    local mp = S.mp
+    if not ready(S) then return end
+    local ahead = facing_target(S, T)
+    if dz < 10 and dx < 45 and mp >= 75 and ahead and chance(12, skill) then start(S, combo.up_attack) return end          -- giant swing
+    if dz < 25 and dx > 70 and dx < 170 and mp >= 100 and ahead and chance(25, skill) then start(S, combo.down_attack) return end   -- lightning
+    if dz < 12 and dx > 60 and dx < 160 and mp >= 60 and chance(22, skill) then forward(S, T, true) return end           -- headbutt dash
+    if dz < 15 and dx > 40 and dx < 150 and mp >= 150 and ahead and chance(30, skill) then forward(S, T, false) return end  -- fire breath
+    if S.weapon == 0 and dx > 160 and mp >= 100 and chance(50, skill) then start(S, combo.down_jump) return end           -- pimp hammer
+    if not S.dod_ally_called and S.hp > 200 and dx > 150 and chance(80, skill) then
+        S.dod_ally_called = true
+        start(S, combo.jump_attack) return                                                                                   -- Jack
+    end
+end
+
 return function(base)
     local control = base.control
 
@@ -259,7 +277,7 @@ return function(base)
         local result = control(state, index, mode, context)
         local S = state.items[index]
         local id = S and S.record.id
-        if (id == DARTHNOX or id == MATHILDE or id == COD1EH or id == IRONHIDE or id == URRBOT or id == DSS or id == BENNIWR or id == EISOMARTO) and S.hp > 0 and not S.human then
+        if (id == DARTHNOX or id == MATHILDE or id == COD1EH or id == IRONHIDE or id == URRBOT or id == DSS or id == BENNIWR or id == EISOMARTO or id == J4JC3) and S.hp > 0 and not S.human then
             local T = nearest_enemy(state, S)
             if T then
                 local dx, dz = math.abs(T.x_int - S.x_int), math.abs(T.z_int - S.z_int)
@@ -271,6 +289,7 @@ return function(base)
                 elseif id == DSS then dss(state, S, T, dx, dz, skill)
                 elseif id == BENNIWR then benniwr(state, S, T, dx, dz, skill)
                 elseif id == EISOMARTO then eisomarto(state, S, T, dx, dz, skill)
+                elseif id == J4JC3 then j4jc3(state, S, T, dx, dz, skill)
                 else cod1eh(state, S, T, dx, dz, skill) end
             end
         end

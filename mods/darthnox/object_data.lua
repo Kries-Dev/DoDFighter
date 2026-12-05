@@ -38,10 +38,14 @@ local FIGHTERS = {
     -- standing/walking/defend frames replace Rudolf's special-move inputs even
     -- where they are all 0, so he doesn't inherit transform, vanish or clone.
     ["mods/darthnox/cod1eh.txt"] = {base = 5, sounds = SWORD_SOUNDS, own_inputs = true},
+    -- J4Jc3 over Mark: slow and heavy, every attack box +15% (the user, 2026-12-05); his own
+    -- inputs only (Mark's D>J charge is not his)
+    ["mods/darthnox/j4jc3.txt"] = {base = 32, own_inputs = true, damage = 1.15},
 }
 local INPUT_STATES = {[0] = true, [1] = true, [7] = true}   -- standing, walking, defend
 -- Objects that hit harder than written, with their owner (DarthNox's crescent).
-local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10, ["mods/darthnox/moon_shot.txt"] = 1.10}
+local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10, ["mods/darthnox/moon_shot.txt"] = 1.10,
+    ["mods/darthnox/j4_bolt.txt"] = 1.15, ["mods/darthnox/j4_fire.txt"] = 1.15}
 
 -- Attack boxes (kind 0) of every frame hit `factor` times as hard. Boxes are copied
 -- first: an inherited frame shares them with the stock fighter's own data.

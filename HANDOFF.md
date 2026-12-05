@@ -170,6 +170,26 @@ use 63 for Mathilde.
 
 ## Where it stands / next
 
+- **2026-12-05, new fighter J4Jc3 (88)** (the user's design: short bulky bald man, purple pimp suit, sunglasses):
+  slower (walk 3.6 / run 7.6), +15% damage (`object_data.lua` damage 1.15, also his bolt/fire), takes 15% less
+  (`match.lua` DEFENCE 1.176). Mechanics over **Mark (32)**, `own_inputs`. All data from `tools/make_j4jc3.py`
+  (needs decrypted LF2 txt: weapon0, firen_flame). Specials: D>A headbutt dash 235-240 (60), DvA lightning 260-263
+  -> bolt object 90 `j4_bolt` 110 px ahead, 12-tick crackle then an AOE launch (60, zwidth 32), D^A giant swing
+  270-282 (command grab, 8 spin frames with cpoints around him, hurl throwvx 20 / 50), D>J fire breath 290-299 =
+  Firen's DvJ loop with `j4_fire` (object 91: firen_flame frames x1.35 incl. boxes), DvJ pimp hammer 300-303
+  (opoint kind 2 = into his hand; object 89 `j4_hammer`: LF2 stick frames, hp 200, 70-90 knockdown, stone thud 010),
+  DJA power charge 310-318 (mp 5000 = 50 HP, ~1 s purple aura, spawns LF2 Jack 33 at 150 HP via `objects.lua`).
+  CPU routine in `ai.lua`. Art: AutoSprite "J4Jc3" `cmxayfidt00xehm3fijjps6hl`, Idle Lock `cmxaygxkp00ugz2shluridasp`,
+  21 clips (105 credits). autosprite.io is blocked from the cloud workspace, so the frames were cut, scaled (0.311,
+  feet at 60,92 in 120x96 cells) and packed in the user's built-in browser (fetch with the signed sheet URLs), sent
+  back as one webp through an oversized javascript_tool result (spills to a file), then `tools/make_j4jc3_sheet.py`
+  (aura/ice/burn rows, 255-colour quantise). Frame picks per clip are in that script's ROWS comment of this entry:
+  idle 0/4/8/12, walk 3/6/9/12, run 3/5/7/9, jab 4/7/11, hook 4/7/10, upper 8/11/14, jump 4/9/11g, stomp 6/8/11,
+  hurt 5/7/10, fall 3/5/8/12g, block 4/8/12, roll 7/9/10/12g, grab 4/6/9/12, throw 4/5+hook 7, headbutt 6/8/11,
+  lightning 5/7/12, swing 3/5/10/15g, breath 3/8/13, summon 4/10/13, overhead 6/7/11, charge 4/8/12.
+  Effects: `tools/make_j4jc3_fx.py`. **Not verified headless or in game.** Known gap: DvJ while already holding
+  an item replaces the held item without dropping it.
+
 - **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
   AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and
   follow-through now glow (pictures 43/47); D>A crescent damage 25 -> 38. **DvA flurry replaced by the moon slash**

@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
--- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87) and our stages without editing base scripts.
+-- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68, J4Jc3 88; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
+-- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87, 89-91) and our stages without editing base scripts.
 
 return function(base)
     -- Our fighters (object type 0) and the objects their frames spawn (opoint
@@ -19,6 +19,7 @@ return function(base)
         {id = 80, path = "mods/darthnox/dss.txt", hidden = true},       -- DSS: Jack's data, the user's sprites, double flip, DvA kicks
         {id = 81, path = "mods/darthnox/benniwr.txt", hidden = true},   -- BenniWr: Clide (YinYin Falcon) with the user's sprites
         {id = 83, path = "mods/darthnox/eisomarto.txt", hidden = true}, -- Eisomarto: Leo with the user's sprites
+        {id = 88, path = "mods/darthnox/j4jc3.txt"},                    -- J4Jc3: pimp brawler over Mark's mechanics
     }
     local spawned = {
         {id = 62, kind = 3, path = "mods/darthnox/crescent.txt"},   -- DarthNox's crescent
@@ -38,6 +39,9 @@ return function(base)
         {id = 85, kind = 3, path = "mods/darthnox/eiso_ball.txt"},  -- Eisomarto's bullets / bullet storm / double knife (Leo's leo_ball)
         {id = 86, kind = 3, path = "mods/darthnox/moon.txt"},       -- DarthNox's moon roof (DvA)
         {id = 87, kind = 3, path = "mods/darthnox/moon_shot.txt"},  -- DarthNox's crescent shot (parry + >A)
+        {id = 89, kind = 1, path = "mods/darthnox/j4_hammer.txt"},  -- J4Jc3's pimp hammer (DvJ, a light weapon)
+        {id = 90, kind = 3, path = "mods/darthnox/j4_bolt.txt"},    -- J4Jc3's lightning bolt (DvA)
+        {id = 91, kind = 3, path = "mods/darthnox/j4_fire.txt"},    -- J4Jc3's fire breath (D>J)
     }
     -- Our stages (bg ids must not clash with the stock list; see docs/STAGES.md).
     local stages_added = {
