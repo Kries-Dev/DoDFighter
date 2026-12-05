@@ -187,8 +187,17 @@ use 63 for Mathilde.
   idle 0/4/8/12, walk 3/6/9/12, run 3/5/7/9, jab 4/7/11, hook 4/7/10, upper 8/11/14, jump 4/9/11g, stomp 6/8/11,
   hurt 5/7/10, fall 3/5/8/12g, block 4/8/12, roll 7/9/10/12g, grab 4/6/9/12, throw 4/5+hook 7, headbutt 6/8/11,
   lightning 5/7/12, swing 3/5/10/15g, breath 3/8/13, summon 4/10/13, overhead 6/7/11, charge 4/8/12.
-  Effects: `tools/make_j4jc3_fx.py`. **Not verified headless or in game.** Known gap: DvJ while already holding
-  an item replaces the held item without dropping it.
+  Effects: `tools/make_j4jc3_fx.py`. Known gap: DvJ while already holding an item replaces it without dropping it.
+  **First in-game feedback (same night), fixed:** punch combo + run attack are Mark's own frames copied by
+  `mark_frame()` (boxes moved to our centre) at PUNCH_DAMAGE 0.5; hammer redrawn 64 px (stick data x4/3) with a
+  "cane" frame 36 (leaning 15 deg, gripped mid-shaft) that his standing/walking/running/jump/defend frames select
+  through an authored wpoint **weaponact** (object_data.lua now lets an authored wpoint set weaponact; DarthNox's
+  and Cod1eh's authored wpoints use 0 = keep the base's); weapon swings are his own slow frames (back, up, chop,
+  follow-through ~0.8 s; hand points per picture in HAND/SWING_*); the stone thud plays from `combat.lua` when the
+  hammer object (89) lands a hit (the engine gives weapon hits on fighters only the punch sound); fire breath is one
+  breath (two flames, 100 MP); lightning has a longer start (4+8 ticks) but recovers after 1 tick, AOE 220 px wide,
+  zwidth 40, bolt cell 180 wide; jump/dash attack pictures = new AutoSprite "jump kick" (sheet
+  `cmxazjx5a001ovr9nkn19yy3j`, frames 5/8/12 -> pictures 96-98, row 24, `make_j4jc3_sheet.py ... KICK.png`).
 
 - **2026-12-05 balance + DarthNox DvA (user):** Mathilde D^A homing staff 75 -> 158 MP (`mathilde_moves.py` HOMING_MP,
   AI threshold too). DarthNox: D>J lunge ~20% further (driving frame 261 wait 4 -> 6 at speed 14), its strike and

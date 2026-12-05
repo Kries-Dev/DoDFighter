@@ -5,13 +5,14 @@
 
 LF2_DIR is an unpacked LF2 v2.0a (sprite/sys/firen_flame.bmp is read from it).
 
-  j4_hammer.bmp  the pimp hammer, 10x4 cells of 48x48 laid out like LF2's stick
+  j4_hammer.bmp  the pimp hammer, 10x4 cells of 64x64 laid out like LF2's stick (scaled 4/3)
                  (weapon0.bmp): pictures 0-15 and 20-35 are the hammer turned in
                  22.5-degree steps clockwise from upright, so the stick's frame
-                 data (grips, hit boxes per angle) fits it unchanged
-  j4_bolt.bmp    the DvA lightning bolt, 4x3 cells of 120x380: 0-3 a crackle on the
+                 data (grips, hit boxes per angle) fits it scaled by 4/3; picture 36 the
+                 upright 'cane' he carries while standing and walking
+  j4_bolt.bmp    the DvA lightning bolt, 4x3 cells of 180x380: 0-3 a crackle on the
                  ground (the warning), 4-7 the bolt striking with a ground burst,
-                 8-10 fading. Centre: bottom middle (60, 372)
+                 8-10 fading. Centre: bottom middle (90, 372)
   j4_fire.bmp    Firen's breath flames (firen_flame.bmp pictures 0-17) at FIRE_SCALE
 Needs Pillow.
 """
@@ -21,55 +22,63 @@ from PIL import Image, ImageDraw
 FIRE_SCALE = 1.35
 
 # ---------------------------------------------------------------- hammer --
+HSIZE = 64                # hammer cells (the stick's are 48: a big pimp hammer)
 HPAL = [(0, 0, 0), (34, 22, 44), (236, 190, 60), (170, 118, 30), (110, 72, 18), (205, 205, 220),
         (140, 140, 160), (84, 84, 104), (255, 90, 210), (160, 70, 235), (255, 255, 255), (60, 40, 70)]
 OUT, GOLD, GOLD2, GOLD3, SILVER, SILVER2, SILVER3, GEM, VIOLET, WHITE, SHAFT = range(1, 12)
 
 
-def hammer_upright(size=48):
-    """The hammer standing up, grip at the bottom (like stick picture 0), drawn 4x then reduced."""
-    s = 4
-    im = Image.new('P', (size * s, size * s), 0)
+def hammer_upright(size=HSIZE):
+    """The hammer standing up, grip at the bottom (like stick picture 0), drawn 4x then reduced.
+    Designed on a 48 px grid and scaled to `size`."""
+    s = 4 * size / 48
+    S = lambda v: round(v * s)
+    im = Image.new('P', (size * 4, size * 4), 0)
     im.putpalette(sum(HPAL, ()) + (0, 0, 0) * (256 - len(HPAL)))
     d = ImageDraw.Draw(im)
-    cx = size * s // 2
-    # shaft: twisted gold and dark bands, grip end at y 45
-    top, bottom = 15 * s, 45 * s
-    d.rectangle((cx - 2 * s - s, top, cx + 2 * s + s, bottom), fill=OUT)
-    d.rectangle((cx - 2 * s, top, cx + 2 * s, bottom - s), fill=GOLD2)
-    for y in range(top, bottom - s, 4 * s):
-        d.polygon([(cx - 2 * s, y), (cx + 2 * s, y + 2 * s), (cx + 2 * s, y + 3 * s), (cx - 2 * s, y + s)], fill=GOLD)
-    d.rectangle((cx - 3 * s, bottom - 3 * s, cx + 3 * s, bottom), fill=GOLD3)      # pommel
+    cx = size * 2
+    # shaft: twisted gold and dark bands, grip end at the bottom
+    top, bottom = S(15), S(46)
+    d.rectangle((cx - S(3), top, cx + S(3), bottom), fill=OUT)
+    d.rectangle((cx - S(2), top, cx + S(2), bottom - S(1)), fill=GOLD2)
+    step = S(4)
+    for y in range(top, bottom - S(1), step):
+        d.polygon([(cx - S(2), y), (cx + S(2), y + S(2)), (cx + S(2), y + S(3)), (cx - S(2), y + S(1))], fill=GOLD)
+    d.rectangle((cx - S(3), bottom - S(3), cx + S(3), bottom), fill=GOLD3)      # pommel
     # head: an ornate dark-silver block with gold bands and a pink gem
-    hx0, hx1, hy0, hy1 = cx - 12 * s, cx + 12 * s, 3 * s, 16 * s
-    d.rectangle((hx0 - s, hy0 - s, hx1 + s, hy1 + s), fill=OUT)
+    hx0, hx1, hy0, hy1 = cx - S(12), cx + S(12), S(3), S(16)
+    d.rectangle((hx0 - S(1), hy0 - S(1), hx1 + S(1), hy1 + S(1)), fill=OUT)
     d.rectangle((hx0, hy0, hx1, hy1), fill=SILVER2)
-    d.rectangle((hx0, hy0, hx1, hy0 + 3 * s), fill=SILVER)
-    d.rectangle((hx0, hy1 - 2 * s, hx1, hy1), fill=SILVER3)
-    for x in (hx0 + 2 * s, hx1 - 4 * s):
-        d.rectangle((x, hy0, x + 2 * s, hy1), fill=GOLD)
-    d.rectangle((hx0, hy0, hx0 + s, hy1), fill=SILVER3)
-    d.rectangle((hx1 - s, hy0, hx1, hy1), fill=SILVER3)
-    d.ellipse((cx - 3 * s, hy0 + 3 * s, cx + 3 * s, hy0 + 9 * s), fill=OUT)
-    d.ellipse((cx - 2 * s, hy0 + 4 * s, cx + 2 * s, hy0 + 8 * s), fill=GEM)
-    d.point((cx - s, hy0 + 5 * s), fill=WHITE)
-    # a couple of violet sparks off the head
-    for (x, y) in ((hx1 + 2 * s, hy0 + s), (hx0 - 3 * s, hy0 + 6 * s)):
-        d.line((x - 2 * s, y, x + 2 * s, y), fill=VIOLET, width=s)
-        d.line((x, y - 2 * s, x, y + 2 * s), fill=VIOLET, width=s)
+    d.rectangle((hx0, hy0, hx1, hy0 + S(3)), fill=SILVER)
+    d.rectangle((hx0, hy1 - S(2), hx1, hy1), fill=SILVER3)
+    for x in (hx0 + S(2), hx1 - S(4)):
+        d.rectangle((x, hy0, x + S(2), hy1), fill=GOLD)
+    d.rectangle((hx0, hy0, hx0 + S(1), hy1), fill=SILVER3)
+    d.rectangle((hx1 - S(1), hy0, hx1, hy1), fill=SILVER3)
+    d.ellipse((cx - S(3), hy0 + S(3), cx + S(3), hy0 + S(9)), fill=OUT)
+    d.ellipse((cx - S(2), hy0 + S(4), cx + S(2), hy0 + S(8)), fill=GEM)
+    d.point((cx - S(1), hy0 + S(5)), fill=WHITE)
+    for (x, y) in ((hx1 + S(2), hy0 + S(1)), (hx0 - S(3), hy0 + S(6))):
+        d.line((x - S(2), y, x + S(2), y), fill=VIOLET, width=S(1))
+        d.line((x, y - S(2), x, y + S(2)), fill=VIOLET, width=S(1))
     return im.resize((size, size), Image.NEAREST)
 
 
 def hammer_sheet(path):
-    cw = ch = 48
+    cw = ch = HSIZE
     sheet = Image.new('P', (10 * (cw + 1), 4 * (ch + 1)), 0)
     sheet.putpalette(sum(HPAL, ()) + (0, 0, 0) * (256 - len(HPAL)))
     up = hammer_upright(cw)
+    c = cw // 2
     for k in range(16):
-        turned = up.rotate(-22.5 * k, resample=Image.NEAREST, center=(24, 24))
+        turned = up.rotate(-22.5 * k, resample=Image.NEAREST, center=(c, c))
         for base in (0, 20):
             i = base + k
             sheet.paste(turned, ((i % 10) * (cw + 1), (i // 10) * (ch + 1)))
+    # 36: the "cane" picture, held mid-shaft while he stands and walks, leaning 15 degrees
+    # out so the head sits beside him rather than over his chest
+    cane = up.rotate(-15, resample=Image.NEAREST, center=(c, c))
+    sheet.paste(cane, ((36 % 10) * (cw + 1), (36 // 10) * (ch + 1)))
     sheet.save(path)
 
 
@@ -77,8 +86,8 @@ def hammer_sheet(path):
 BPAL = [(0, 0, 0), (60, 20, 110), (120, 50, 210), (175, 110, 255), (220, 190, 255), (255, 255, 255),
         (255, 240, 150), (90, 40, 150)]
 B_DARK, B_VIOLET, B_LILAC, B_PALE, B_WHITE, B_GOLD, B_DEEP = range(1, 8)
-BW, BH = 120, 380
-BOLT_CENTER = (60, 372)
+BW, BH = 180, 380
+BOLT_CENTER = (90, 372)
 
 
 def bolt_path(seed, x0, top, bottom, spread=18):
@@ -135,7 +144,7 @@ def bolt_cell(kind, phase):
         d.line(branch, fill=B_WHITE, width=1)
     # the ground burst
     if not fade:
-        rx = 46 + phase * 4
+        rx = 70 + phase * 4
         d.ellipse((gx - rx, gy - 16, gx + rx, gy + 6), fill=B_VIOLET)
         d.ellipse((gx - rx + 12, gy - 12, gx + rx - 12, gy + 4), fill=B_PALE)
         d.ellipse((gx - 18, gy - 9, gx + 18, gy + 3), fill=B_WHITE)
@@ -180,7 +189,7 @@ def main(assets, lf2):
     hammer_sheet(os.path.join(assets, 'j4_hammer.bmp'))
     bolt_sheet(os.path.join(assets, 'j4_bolt.bmp'))
     W, H = fire_sheet(os.path.join(assets, 'j4_fire.bmp'), lf2)
-    print(f'wrote j4_hammer.bmp (48x48), j4_bolt.bmp ({BW}x{BH}), j4_fire.bmp ({W}x{H})')
+    print(f'wrote j4_hammer.bmp ({HSIZE}x{HSIZE}), j4_bolt.bmp ({BW}x{BH}), j4_fire.bmp ({W}x{H})')
 
 
 if __name__ == '__main__':

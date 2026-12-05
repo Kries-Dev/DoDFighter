@@ -28,6 +28,8 @@ return function(base)
     local kinds = require("base/game/constants").attack_kinds
     local parryable = {[kinds.plain] = true, [kinds.thrown_body] = true, [kinds.held_item] = true}
     local COD1EH, ROPE_FIRST, ROPE_LAST, REEL_FRAME = 68, 271, 274, 277
+    local HAMMER, THUD = 89, "data\\010.wav"
+    local sounds = require("base/game/sounds")
     local TOUGH = {[62] = 1, [64] = 1, [86] = 99, [87] = 3}   -- projectile id -> opponents it shrugs off (86, the DvA roof: any number)
     local states = require("base/game/constants").frame_states
     local FLYING, STRONG = states.flying_ball, {[states.vanishing_ball] = true, [states.flying_missile] = true}
@@ -124,7 +126,20 @@ return function(base)
                 if victim and victim.record.kind == 0 then hp_before[victim] = victim.hp end
             end
         end
+        -- J4Jc3's pimp hammer (object 89): a swing that lands thuds like a dropped stone.
+        -- (A weapon hitting a fighter only gets the plain punch sound from the engine.)
+        local hammer = attacker and attacker.record.id == HAMMER
+        local hammer_hp = {}
+        if hammer then
+            for position = 1, attacker.hit_list_count do
+                local victim = objects.lookup(state, attacker.hit_list[position])
+                if victim and victim.record.kind == 0 then hammer_hp[victim] = victim.hp end
+            end
+        end
         local result = apply(state, p)
+        for victim, hp in pairs(hammer_hp) do
+            if victim.hp < hp then sounds.item(state, victim.x_int, THUD) break end
+        end
         if rope then
             for victim, hp in pairs(hp_before) do
                 local s = state_of(victim)

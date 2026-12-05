@@ -184,12 +184,14 @@ return function(base)
                 rebase(own, frame, own_centre and mine.center_x, own_centre and mine.center_y)
                 if own_centre then own.dod_center = {mine.center_x, mine.center_y} end
                 -- An authored wpoint moves the held item to our hand; the base frame's
-                -- weaponact, attacking and cover stay.
+                -- weaponact, attacking and cover stay, unless it names its own weaponact
+                -- (J4Jc3 carries his hammer upright like a cane: weaponact 36).
                 if mine and mine.wpoint and mine.wpoint.kind ~= 0 then
                     local point = {}
                     for key, value in pairs(own.wpoint or mine.wpoint) do point[key] = value end
                     if (own.wpoint and own.wpoint.kind or 0) == 0 then point = mine.wpoint end
                     point.x, point.y = mine.wpoint.x, mine.wpoint.y
+                    if (mine.wpoint.weaponact or 0) ~= 0 then point.weaponact = mine.wpoint.weaponact end
                     own.wpoint = point
                 end
                 local swap = fighter.sounds

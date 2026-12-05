@@ -16,8 +16,7 @@ sunglasses. Slower than everyone, hits harder (+15%, object_data.lua) and takes
        around the impact (zwidth: depth too)
   D^A  giant swing: a command grab (catches anyone, even blocking); he spins
        them around twice and hurls them away (they hit whoever they land on)
-  D>J  fire breath: Firen's breath (DvJ) with his flames 35% larger (object 91);
-       holds while MP lasts, D or J stops it
+  D>J  fire breath: one big breath (Firen's flames, 35% larger, object 91)
   DvJ  pimp hammer: conjures his hammer into his hand (object 89, a light weapon
        built on LF2's stick: same 200 hp, but heavy hits that knock down, with the
        stone's thud)
@@ -31,9 +30,12 @@ Edit the tables and re-run; the whole of j4jc3.txt is generated.
 """
 import os, re, sys
 
+if __name__ == '__main__' and len(sys.argv) != 3:
+    sys.exit(__doc__)
+
 ABSOLUTE = 550
 CX, CY = 60, 92
-CELL = (120, 96, 24)
+CELL = (120, 96, 25)
 BODY = (CX - 21, CY - 74, 42, 74)
 
 # Sheet pictures (row * 4 + column), see make_j4jc3_sheet.py
@@ -45,10 +47,12 @@ GRAB, TOSS, HEAD = (48, 49, 50, 51), (52, 53, 54), (56, 57, 58)
 LIGHT, SWING, BREATH = (60, 61, 62), (64, 65, 66, 67), (68, 69, 70)
 SUMMON, OVER, CHARGE = (72, 73, 74), (76, 77, 78), (80, 81, 82)
 AURA, ICE, BURN = (84, 85, 86, 87), (88, 89), (92, 93, 94)
+KICK = (96, 97, 98)                     # jump kick (AutoSprite "jump kick" 5/8/12)
+PUNCH_DAMAGE = 0.5                       # the punch combo was too strong (user, 2026-12-05)
 
 HAMMER, BOLT, FIRE = 89, 90, 91          # his objects (catalog.lua)
 JACK = 33                                # LF2's Jack, the ally
-HEADBUTT_MP, BOLT_MP, SWING_MP, FIRE_MP, HAMMER_MP = 60, 100, 75, 150, 100
+HEADBUTT_MP, BOLT_MP, SWING_MP, FIRE_MP, HAMMER_MP = 60, 100, 75, 100, 100
 SUMMON_COST = 5000                       # mp field: 5000 = 50 HP, 0 MP (hp_radix 1000, hp_unit 10)
 HEADBUTT_SPEED = 12
 BOLT_AHEAD = 110                         # px in front of him
@@ -115,6 +119,60 @@ def cpoint(x, y, vaction, injury=0, throwvx=0, throwvy=0, throwinjury=0, cover=1
             f'  decrease: 0  dircontrol: 0  cover: {cover}\n   cpoint_end:\n')
 
 
+MARK_TXT = None                         # set in main(): decrypted mark.txt
+COORD = re.compile(r'\b(x|y): (-?\d+)')
+
+
+def mark_frame(n, picture, injury=1.0):
+    """Mark's frame n whole (boxes, points, timing), with our picture and centre: boxes and
+    points move by the difference of the centres; attack boxes do `injury` times the damage."""
+    global MARK_TXT
+    if MARK_TXT is None:   # FRAMES is built on import: the LF2 text folder is the 2nd argument
+        MARK_TXT = open(os.path.join(sys.argv[2], 'mark.txt'), encoding='latin-1').read()
+    m = re.search(rf'<frame> {n} (\S+)\n(.*?)<frame_end>', MARK_TXT, flags=re.S)
+    name, body = m.group(1), m.group(2)
+    mcx, mcy = map(int, re.search(r'centerx: (\d+)  centery: (\d+)', body).groups())
+    dx, dy = CX - mcx, CY - mcy
+    lines = []
+    for line in body.splitlines():
+        if line.lstrip().startswith('pic:'):
+            line = re.sub(r'pic: \d+', f'pic: {picture}', line)
+            line = re.sub(r'centerx: \d+  centery: \d+', f'centerx: {CX}  centery: {CY}', line)
+        elif 'x:' in line and 'y:' in line:
+            line = COORD.sub(lambda c: f'{c.group(1)}: {int(c.group(2)) + (dx if c.group(1) == "x" else dy)}', line)
+            line = re.sub(r'injury: (\d+)', lambda i: f'injury: {round(int(i.group(1)) * injury)}', line)
+        lines.append(line)
+    return f'<frame> {n} {name}\n' + '\n'.join(lines) + '\n<frame_end>\n'
+
+
+def wpoint(x, y, act, attacking=0):
+    return (f'   wpoint:\n      kind: 1  x: {x}  y: {y}  weaponact: {act}  attacking: {attacking}  cover: 0  dvx: 0  dvy: 0  dvz: 0\n'
+            '   wpoint_end:\n')
+
+
+# Where his front fist is, per picture group (cell coordinates), and the hammer's "cane"
+# frame (j4_hammer.txt 36: upright, held mid-shaft) for standing, walking and so on.
+CANE = 36
+HAND = {'idle': (76, 66), 'walk': (72, 64), 'run': (80, 54), 'jump': (84, 52), 'block': (82, 46)}
+SWING_UP, SWING_HIGH, SWING_HIT = (35, 22), (48, 24), (90, 44)   # OVER[0], OVER[1], JAB[1]
+
+
+def cane_pic(n, name, picture, hand, hits=None):
+    return frame(n, name, picture, 0, 0, 0, body=False, hits=hits, extra=wpoint(*HAND[hand], CANE))
+
+
+def swing(first, name, attacking, waits, end_next=999, run=False):
+    """A slow overhead hammer swing (his own frames): back, up, the chop, a long follow-through.
+    attacking selects the weapon's strength entry (1 normal, 2 jump, 3 run, 4 dash)."""
+    w_back, w_up, w_hit, w_end = waits
+    return [
+        frame(first, name, OVER[0], 3, w_back, first + 1, dvx=4 if run else 0, extra=wpoint(*SWING_UP, 33)),
+        frame(first + 1, name, OVER[1], 3, w_up, first + 2, extra=wpoint(*SWING_HIGH, 20)),
+        frame(first + 2, name, JAB[1], 3, w_hit, first + 3, sound=SWISH, extra=wpoint(*SWING_HIT, 25, attacking)),
+        frame(first + 3, name, JAB[1], 3, w_end, end_next, extra=wpoint(*SWING_HIT, 25)),
+    ]
+
+
 def head_box():   # the bald head out front, chest high
     return itr(CX + 2, CY - 80, 46, 56, dvx=14, dvy=-6, fall=70, vrest=20, bdefend=60, injury=60)
 
@@ -124,36 +182,41 @@ SPIN = [(CX + 40, CY - 34, 134, 10), (CX + 12, CY - 52, 136, 11), (CX - 40, CY -
 
 FRAMES = [
     '# Standing, walking, running (inputs live on standing, walking and defend)',
-    *[pic(n, 'standing', IDLE[n], HITS) for n in range(4)],
-    *[pic(5 + i, 'walking', WALK[i], HITS) for i in range(4)],
-    pic(9, 'running', RUN[0]), pic(10, 'running', RUN[1]), pic(11, 'running', RUN[2]),
+    *[cane_pic(n, 'standing', IDLE[n], 'idle', HITS) for n in range(4)],
+    *[cane_pic(5 + i, 'walking', WALK[i], 'walk', HITS) for i in range(4)],
+    cane_pic(9, 'running', RUN[0], 'run'), cane_pic(10, 'running', RUN[1], 'run'), cane_pic(11, 'running', RUN[2], 'run'),
     *[pic(n, 'heavy_obj_walk', SUMMON[0]) for n in (12, 13, 14, 15)],
     *[pic(n, 'heavy_obj_run', SUMMON[0]) for n in (16, 17, 18)],
     pic(19, 'heavy_stop_run', SUMMON[0]),
 
-    '# Holding an item (the hammer too): his overhead chop',
-    *[pic(n, 'normal_weapon_atck', p) for n, p in zip((20, 21, 22, 23, 25, 26, 27, 28), OVER + (OVER[2],) + OVER + (OVER[2],))],
-    *[pic(n, 'jump_weapon_atck', p) for n, p in zip((30, 31, 32, 33), OVER + (OVER[2],))],
-    *[pic(n, 'run_weapon_atck', p) for n, p in zip((35, 36, 37), OVER)],
-    *[pic(n, 'dash_weapon_atck', p) for n, p in zip((40, 41, 42, 43), OVER + (OVER[2],))],
+    '# Swinging an item (the hammer above all): a big, slow overhead chop, ~0.8 s',
+    *swing(20, 'normal_weapon_atck', 1, (6, 5, 2, 8)),
+    *swing(25, 'normal_weapon_atck', 1, (6, 5, 2, 8)),
+    *swing(30, 'jump_weapon_atck', 2, (3, 3, 2, 6)),
+    *swing(40, 'dash_weapon_atck', 4, (3, 3, 2, 8)),
+    frame(35, 'run_weapon_atck', OVER[1], 3, 4, 36, dvx=6, extra=wpoint(*SWING_HIGH, 33)),
+    frame(36, 'run_weapon_atck', JAB[1], 3, 2, 37, dvx=4, sound=SWISH, extra=wpoint(*SWING_HIT, 25, 3)),
+    frame(37, 'run_weapon_atck', JAB[1], 3, 8, 999, extra=wpoint(*SWING_HIT, 25)),
     *[pic(n, name, p) for n, name, p in ((45, 'light_weapon_thw', TOSS[0]), (46, 'light_weapon_thw', TOSS[1]),
                                          (47, 'light_weapon_thw', TOSS[2]), (50, 'heavy_weapon_thw', TOSS[0]),
                                          (51, 'heavy_weapon_thw', TOSS[1]), (52, 'sky_lgt_wp_thw', TOSS[0]),
                                          (53, 'sky_lgt_wp_thw', TOSS[1]), (54, 'sky_lgt_wp_thw', TOSS[2]))],
     *[pic(n, 'weapon_drink', p) for n, p in zip((55, 56, 57, 58), (JAB[0], JAB[1], JAB[1], JAB[0]))],
 
-    '# Punches (Mark\'s), super punch = uppercut, jump attack = double-fist smash',
-    pic(60, 'punch', JAB[0]), pic(61, 'punch', JAB[1]), pic(65, 'punch', HOOK[0]), pic(66, 'punch', HOOK[1]),
-    pic(70, 'super_punch', UPPER[0]), pic(71, 'super_punch', UPPER[1]),
-    pic(72, 'run_attack', UPPER[2]), pic(73, 'run_attack', UPPER[2]), pic(74, 'run_attack', IDLE[0]),
-    pic(80, 'jump_attack', STOMP[0]), pic(81, 'jump_attack', STOMP[1]), pic(82, 'jump_attack', STOMP[2]),
-    *[pic(n, 'run_attack', p) for n, p in zip(range(85, 90), (HEAD[0], HEAD[1], HEAD[2], HEAD[2], HEAD[0]))],
-    pic(90, 'dash_attack', STOMP[1]), pic(91, 'dash_attack', STOMP[2]),
+    '# Punch combo and run attack: Mark\'s own frames at PUNCH_DAMAGE (the +15% still applies),\n'
+    '# the third hit (super punch) is his uppercut; jump/dash attack = Mark\'s kick.',
+    mark_frame(60, JAB[0], PUNCH_DAMAGE), mark_frame(61, JAB[1], PUNCH_DAMAGE),
+    mark_frame(65, HOOK[0], PUNCH_DAMAGE), mark_frame(66, HOOK[1], PUNCH_DAMAGE),
+    mark_frame(70, UPPER[0], PUNCH_DAMAGE), mark_frame(71, UPPER[1], PUNCH_DAMAGE),
+    mark_frame(72, UPPER[2], PUNCH_DAMAGE), mark_frame(73, UPPER[2], PUNCH_DAMAGE), mark_frame(74, IDLE[0], PUNCH_DAMAGE),
+    *[mark_frame(n, p, PUNCH_DAMAGE) for n, p in zip(range(85, 90), (HEAD[0], HEAD[1], HEAD[2], HEAD[2], HEAD[0]))],
+    pic(80, 'jump_attack', KICK[0]), pic(81, 'jump_attack', KICK[1]), pic(82, 'jump_attack', KICK[2]),
+    pic(90, 'dash_attack', KICK[1]), pic(91, 'dash_attack', KICK[2]),
 
     '# Roll, block, picking up, grab and jab, throws, being held',
     *[pic(n, 'rowing', p) for n, p in zip(range(100, 110), (ROLL[1], ROLL[2], ROLL[0], ROLL[1], ROLL[2], ROLL[3],
                                                             ROLL[0], ROLL[3], ROLL[1], ROLL[3]))],
-    pic(110, 'defend', BLOCK[1], HITS), pic(111, 'defend', BLOCK[2], HITS), pic(95, 'dash_defend', BLOCK[1]),
+    cane_pic(110, 'defend', BLOCK[1], 'block', HITS), cane_pic(111, 'defend', BLOCK[2], 'block', HITS), pic(95, 'dash_defend', BLOCK[1]),
     pic(112, 'broken_defend', BLOCK[0]), pic(113, 'broken_defend', HURT[1]), pic(114, 'broken_defend', BLOCK[0]),
     pic(115, 'picking_light', JUMP[0]), pic(116, 'picking_heavy', JUMP[0]), pic(117, 'picking_heavy', SUMMON[0]),
     *[pic(120 + i, 'catching', p) for i, p in enumerate(GRAB + (GRAB[3],))],
@@ -167,9 +230,9 @@ FRAMES = [
     pic(207, 'tired', HURT[2]),
     *[pic(n, 'injured', p) for n, p in zip(range(220, 230), (32, 33, 33, 32, 32, 33, 32, 34, 33, 34))],
     pic(230, 'lying', FALL[3]), pic(231, 'lying', FALL[3]),
-    pic(210, 'jump', JUMP[0]), pic(211, 'jump', JUMP[1]), pic(212, 'jump', JUMP[2]),
-    pic(213, 'dash', JUMP[2]), pic(214, 'dash', JUMP[2]),
-    pic(215, 'crouch', JUMP[0]), pic(218, 'stop_running', JUMP[0]), pic(219, 'crouch2', JUMP[0]),
+    cane_pic(210, 'jump', JUMP[0], 'jump'), cane_pic(211, 'jump', JUMP[1], 'jump'), cane_pic(212, 'jump', JUMP[2], 'jump'),
+    cane_pic(213, 'dash', JUMP[2], 'jump'), cane_pic(214, 'dash', JUMP[2], 'jump'),
+    cane_pic(215, 'crouch', JUMP[0], 'jump'), cane_pic(218, 'stop_running', JUMP[0], 'jump'), cane_pic(219, 'crouch2', JUMP[0], 'jump'),
 
     '# D>A  Headbutt dash: head lowered, he charges ~145 px; the head hits and knocks down.',
     frame(235, 'headbutt', HEAD[0], 3, 2, 236, mp=HEADBUTT_MP),
@@ -180,11 +243,11 @@ FRAMES = [
     frame(240, 'headbutt', HEAD[0], 3, 5, 999),
 
     '# DvA  Lightning: fist up, then he points down; the bolt (object 90) lands BOLT_AHEAD\n'
-    '# in front of him after a ~12-tick crackle on the spot.',
-    frame(260, 'lightning', LIGHT[0], 3, 3, 261, mp=BOLT_MP),
-    frame(261, 'lightning', LIGHT[1], 3, 4, 262, sound=CHARGE_SND),
+    '# in front of him after a ~12-tick crackle on the spot. Slow start, but he recovers at once.',
+    frame(260, 'lightning', LIGHT[0], 3, 4, 261, mp=BOLT_MP),
+    frame(261, 'lightning', LIGHT[1], 3, 8, 262, sound=CHARGE_SND),
     frame(262, 'lightning', LIGHT[2], 3, 2, 263, extra=opoint(BOLT, CX + BOLT_AHEAD, CY)),
-    frame(263, 'lightning', LIGHT[2], 3, 12, 999),
+    frame(263, 'lightning', LIGHT[2], 3, 1, 999),   # he is free again while the bolt comes down: combo it
 
     '# D^A  Giant swing: a command grab; two turns with them, then a hurl.',
     frame(270, 'giant_swing', GRAB[0], 3, 2, 271, mp=SWING_MP),
@@ -196,18 +259,13 @@ FRAMES = [
           extra=cpoint(CX + 40, CY - 40, 181, throwvx=20, throwvy=-8, throwinjury=50)),
     frame(282, 'giant_swing', SWING[3], 3, 6, 999, body=False),
 
-    '# D>J  Fire breath (Firen\'s DvJ): his flames are 35% larger (object 91). Each pass\n'
-    '# of the loop costs MP; D or J stops it.',
-    frame(290, 'fire_breath', BREATH[0], 3, 2, 291, mp=FIRE_MP),
-    frame(291, 'fire_breath', BREATH[0], 3, 1, 292),
-    frame(292, 'fire_breath', BREATH[1], 3, 1, 293, sound='data\\070.wav'),
-    frame(293, 'fire_breath', BREATH[2], 3, 1, 294),
-    frame(294, 'fire_breath', BREATH[1], 3, 1, 295, sound='data\\071.wav', extra=opoint(FIRE, CX + 18, CY - 56)),
-    frame(295, 'fire_breath', BREATH[2], 3, 1, 296, mp=-8, hits={'d': 299, 'j': 299}),
-    frame(296, 'fire_breath', BREATH[1], 3, 1, 297, mp=-8, hits={'d': 299, 'j': 299}),
-    frame(297, 'fire_breath', BREATH[2], 3, 1, 298, mp=-8, hits={'d': 299, 'j': 299}, extra=opoint(FIRE, CX + 18, CY - 56)),
-    frame(298, 'fire_breath', BREATH[1], 3, 1, 293, mp=-8, hits={'d': 299, 'j': 299}),
-    frame(299, 'fire_breath', BREATH[0], 3, 3, 999),
+    '# D>J  Fire breath: one big breath like Firen\'s, flames 35% larger (object 91, two of them).',
+    frame(290, 'fire_breath', BREATH[0], 3, 3, 291, mp=FIRE_MP),
+    frame(291, 'fire_breath', BREATH[1], 3, 2, 292, sound='data\\070.wav'),
+    frame(292, 'fire_breath', BREATH[2], 3, 2, 293, sound='data\\071.wav', extra=opoint(FIRE, CX + 18, CY - 56)),
+    frame(293, 'fire_breath', BREATH[1], 3, 2, 294),
+    frame(294, 'fire_breath', BREATH[2], 3, 3, 295, extra=opoint(FIRE, CX + 18, CY - 56)),
+    frame(295, 'fire_breath', BREATH[0], 3, 6, 999),
 
     '# DvJ  Pimp hammer: hand up, a fist closes on the handle (opoint kind 2 = into his hand).',
     frame(300, 'pimp_hammer', SUMMON[0], 3, 2, 301, mp=HAMMER_MP, sound=HAMMER_SND),
@@ -238,13 +296,13 @@ def obj_header(name, files, sounds=('data\\020.wav',) * 3, extra=''):
                      ['<bmp_end>', '', f'# {name}', '# Generated by tools/make_j4jc3.py.', ''])
 
 
-BOLT_C = (60, 372)
-BOLT_AOE = itr(-14, 284, 148, 100, dvx=3, dvy=-18, fall=70, vrest=40, bdefend=100, injury=60, zwidth=32)
+BOLT_C = (90, 372)
+BOLT_AOE = itr(-20, 284, 220, 100, dvx=3, dvy=-18, fall=70, vrest=40, bdefend=100, injury=60, zwidth=40)
 
 
 def bolt_object():
     out = [obj_header("J4Jc3's lightning bolt (DvA): a crackle on the ground, then the strike.",
-                      ['file(0-11): mods/darthnox/j4_bolt.bmp  w: 120  h: 380  row: 4  col: 3'])]
+                      ['file(0-11): mods/darthnox/j4_bolt.bmp  w: 180  h: 380  row: 4  col: 3'])]
 
     def f(n, name, picture, wait, nxt, extra='', sound=None):
         s = f'  sound: {sound}' if sound else ''
@@ -304,13 +362,28 @@ HAMMER_STRENGTH = """<weapon_strength_list>
 """
 
 
+HSCALE = 64 / 48                         # the hammer is drawn a third bigger than the stick
+
+
+def hscale(line):
+    return re.sub(r'\b(x|y|w|h|centerx|centery): (-?\d+)', lambda m: f'{m.group(1)}: {round(int(m.group(2)) * HSCALE)}', line)
+
+
 def hammer_object(lf2):
     text = open(os.path.join(lf2, 'weapon0.txt'), encoding='latin-1').read()
     body = text.split('<bmp_end>', 1)[1]
+    body = '\n'.join(hscale(l) for l in body.splitlines())
+    # 36: the cane, his idle/walking grip: upright, held mid-shaft (the picture's grip point)
+    f20 = re.search(r'<frame> 20 on_hand.*?<frame_end>', body, flags=re.S).group(0)
+    cane = re.sub(r'<frame> 20 ', '<frame> 36 ', f20)
+    cane = re.sub(r'pic: \d+', 'pic: 36', cane)
+    cane = re.sub(r'centerx: \d+  centery: \d+', 'centerx: 32  centery: 37', cane)
+    cane = re.sub(r'(kind: 2  x: )\d+(  y: )\d+', r'\g<1>32\g<2>37', cane)
+    body = body.rstrip() + '\n' + cane + '\n'
     body = re.sub(r'<weapon_strength_list>.*?<weapon_strength_list_end>\n?', HAMMER_STRENGTH, body, flags=re.S)
     body = body.replace('data\\011.wav', THUD)
     head = obj_header("J4Jc3's pimp hammer (DvJ): LF2's stick frames, heavy knockdown hits, the stone's thud.",
-                      ['file(0-39): mods/darthnox/j4_hammer.bmp  w: 48  h: 48  row: 10  col: 4', 'weapon_hp: 200',
+                      ['file(0-39): mods/darthnox/j4_hammer.bmp  w: 64  h: 64  row: 10  col: 4', 'weapon_hp: 200',
                        'weapon_drop_hurt: 45'], sounds=(THUD, THUD, 'data\\094.wav'))
     return head + body.lstrip('\n')
 
@@ -325,6 +398,4 @@ def main(assets, lf2):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
     main(sys.argv[1], sys.argv[2])

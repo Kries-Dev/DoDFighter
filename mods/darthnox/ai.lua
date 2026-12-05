@@ -262,7 +262,7 @@ local function j4jc3(state, S, T, dx, dz, skill)
     if dz < 10 and dx < 45 and mp >= 75 and ahead and chance(12, skill) then start(S, combo.up_attack) return end          -- giant swing
     if dz < 25 and dx > 70 and dx < 170 and mp >= 100 and ahead and chance(25, skill) then start(S, combo.down_attack) return end   -- lightning
     if dz < 12 and dx > 60 and dx < 160 and mp >= 60 and chance(22, skill) then forward(S, T, true) return end           -- headbutt dash
-    if dz < 15 and dx > 40 and dx < 150 and mp >= 150 and ahead and chance(30, skill) then forward(S, T, false) return end  -- fire breath
+    if dz < 15 and dx > 40 and dx < 150 and mp >= 100 and ahead and chance(30, skill) then forward(S, T, false) return end  -- fire breath
     if S.weapon == 0 and dx > 160 and mp >= 100 and chance(50, skill) then start(S, combo.down_jump) return end           -- pimp hammer
     if not S.dod_ally_called and S.hp > 200 and dx > 150 and chance(80, skill) then
         S.dod_ally_called = true

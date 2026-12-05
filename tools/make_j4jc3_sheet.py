@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build J4Jc3's 8-bit LF2 sheet (j4jc3.bmp) from the packed RGBA frames.
 
-    python tools/make_j4jc3_sheet.py PACK.png mods/darthnox/assets
+    python tools/make_j4jc3_sheet.py PACK.png mods/darthnox/assets [KICK.png]
 
 PACK.png holds 21 rows x 4 cells of 120x96, already scaled (0.311 of AutoSprite's
 256 px frames, ~74 px tall) and registered: feet at (60, 92) on each clip's foot
@@ -10,7 +10,8 @@ character "J4Jc3" (cmxayfidt00xehm3fijjps6hl) in the built-in browser; the
 frame picks are ROWS in make_j4jc3.py's docstring and in git history.
 
 Added here: row 21 the power-charge frames in a purple lightning aura, row 22 the
-hurt frames frozen, row 23 the knockdown frames burning. Palette index 0 is the
+hurt frames frozen, row 23 the knockdown frames burning; row 24 (pictures 96-98) the
+jump kick from KICK.png (one row, same cell layout: "jump kick" clip frames 5/8/12). Palette index 0 is the
 transparent black; no opaque pixel is pure black.
 """
 import os, sys
@@ -86,13 +87,16 @@ def recolour(img, kind):
     return out
 
 
-def main(pack_path, assets):
+def main(pack_path, assets, kick_path=None):
     pack = Image.open(pack_path).convert('RGBA')
     rows = cells(pack)
     charge = rows[20]
     rows.append([aura(charge[i % 3], i) for i in range(4)])                 # 84-87 aura
     rows.append([recolour(rows[8][i], 'ice') for i in range(2)])            # 88-89 frozen
     rows.append([recolour(rows[9][i], 'burn') for i in range(3)])           # 92-94 burning
+    if kick_path:                                                           # 96-98 jump kick
+        kick = Image.open(kick_path).convert('RGBA')
+        rows.append([kick.crop((c * W, 0, c * W + W, H)) for c in range(3)])
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):
@@ -120,6 +124,6 @@ def main(pack_path, assets):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])
