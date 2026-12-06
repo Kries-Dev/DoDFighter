@@ -39,6 +39,16 @@ Art: 19 AutoSprite clips (95 credits, ~2,800 left) packed in the browser at 96 p
 of 240k base64 chars (the device bridge truncates results above ~260k chars). Untested in game: check the shadow
 persists, the swap, the mirrored effects, the run-frame afterimages (object_data opoint change).
 
+**HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
+`apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from
+github.com/libsdl-org/SDL (release-3.2.x, cmake+ninja, install), then in the OpenLF2 clone
+`cmake --preset release && cmake --build --preset release`. Copy `mods/darthnox` to a scratch dir, add
+`tools/ktest/ktest.lua` and the line `extend=base/ui/flow|ktest.lua` to its manifest, then run
+`build/release/openlf2 --headless --installer LF2_v2.0a.exe --config-dir /tmp/c --mod DIR --scripts scripts --input-trace ",,,,"`.
+ktest.lua plays scripted matches (cases at its top: enter frames, hold keys, CPU vs CPU) and dumps fighter
+and object state; mods have no print, so the dump comes out as the error message in the log (grep KTEST).
+This found every Kries bug of the first version (no shadow, slides, no burst, no run afterimages).
+
 **J4Jc3 open points to check with the user:**
 - Hammer strike = two-handed slam built from existing poses (76/28/54/30). If it still looks stiff, generate a real
   two-handed slam clip in AutoSprite (poses with empty gripping hands; place the hammer with wpoints).

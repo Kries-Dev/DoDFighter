@@ -45,7 +45,7 @@ return function(base)
         {id = 91, kind = 3, path = "mods/darthnox/j4_fire.txt"},    -- J4Jc3's fire breath (D>J)
         {id = 93, kind = 3, path = "mods/darthnox/k_shadow.txt"},   -- Kries's shadow (objects.lua keeps one)
         {id = 94, kind = 3, path = "mods/darthnox/k_wave.txt"},     -- Kries's Draw Cut wave (D>A)
-        {id = 95, kind = 3, path = "mods/darthnox/k_eclipse.txt"},  -- Kries's Rising Eclipse crescent (D^A)
+        {id = 95, kind = 3, path = "mods/darthnox/k_burst.txt"},    -- Kries's Void Surge burst (D^A)
         {id = 96, kind = 3, path = "mods/darthnox/k_sphere.txt"},   -- Kries's Severed Space (DvA)
         {id = 97, kind = 3, path = "mods/darthnox/k_blade.txt"},    -- Kries's phantom blade (DvJ)
         {id = 98, kind = 3, path = "mods/darthnox/k_ghost.txt"},    -- Kries's afterimages

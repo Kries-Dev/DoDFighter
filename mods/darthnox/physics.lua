@@ -61,6 +61,47 @@ local function crescent_shot(match, value)
     if forward then control.enter_frame(match, value, SHOT_FRAME) end
 end
 
+-- Kries (92) D^A Void Surge: kneeling over the blade (frames 247-252: level 1, 2, 3) he charges
+-- while A is held; letting go sets off the burst of that level (253, 254, 255). Level 3 holds
+-- at most 60 ticks. A computer player charges to a level it picked at the start.
+local KRIES, CHARGE_FIRST, CHARGE_LAST, BURST_FRAME, MAX_HOLD = 92, 247, 252, 253, 60
+
+local function void_surge(match, value)
+    if value.frame < CHARGE_FIRST or value.frame > CHARGE_LAST then
+        value.dod_hold = nil
+        return
+    end
+    local level = math.floor((value.frame - CHARGE_FIRST) / 2)          -- 0, 1, 2
+    value.dod_hold = (value.dod_hold or 0) + 1
+    local release
+    if value.human then
+        release = not value.keys.attack
+    else
+        value.dod_ai_level = value.dod_ai_level or engine.random(3)
+        release = level >= value.dod_ai_level
+    end
+    if release or (level == 2 and value.dod_hold > 24 + MAX_HOLD) then
+        value.dod_hold, value.dod_ai_level = nil, nil
+        control.enter_frame(match, value, BURST_FRAME + level)
+    end
+end
+
+-- His running and dash-start frames are set by the controls, not reached by 'next', so their
+-- opoints (afterimages, the gust) would never fire: spawn them here.
+local CONTROL_SET = {[9] = true, [10] = true, [11] = true, [213] = true}
+local objects = require("base/game/objects")
+
+local function kries_trail(match, value)
+    if not CONTROL_SET[value.frame] or value.wait_counter ~= 0 or value.dod_trail == value.frame then
+        if not CONTROL_SET[value.frame] then value.dod_trail = nil end
+        return
+    end
+    value.dod_trail = value.frame
+    for index = 0, 399 do
+        if match.items[index] == value then objects.spawn_from_frame(match, index, value) return end
+    end
+end
+
 local function trunc(x) return x >= 0 and math.floor(x) or math.ceil(x) end
 
 local function in_smoke(match, value)
@@ -153,6 +194,7 @@ return function(base)
             if value.dod_pull then reel(value) end
         end
         if value.record.id == DARTHNOX then crescent_shot(match, value) end
+        if value.record.id == KRIES then void_surge(match, value) kries_trail(match, value) end
         if value.record.id == KUNAI then kunai_fall(value) end
         if value.record.id == ROPE then rope_follow(match, value) end
         if value.record.id == COD1EH then

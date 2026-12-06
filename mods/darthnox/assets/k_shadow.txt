@@ -21,19 +21,19 @@ weapon_broken_sound: data\062.wav
 <frame_end>
 
 <frame> 3 shadow
-   pic: 3  state: 3005  wait: 3  next: 0  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   pic: 3  state: 3005  wait: 3  next: 1  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
 <frame_end>
 
 <frame> 50 shadow_act
-   pic: 4  state: 3005  wait: 14  next: 0  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   pic: 4  state: 3005  wait: 14  next: 1  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
 <frame_end>
 
 <frame> 60 shadow_act
-   pic: 5  state: 3005  wait: 14  next: 0  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   pic: 5  state: 3005  wait: 14  next: 1  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
 <frame_end>
 
 <frame> 70 shadow_act
-   pic: 6  state: 3005  wait: 14  next: 0  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   pic: 6  state: 3005  wait: 14  next: 1  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
 <frame_end>
 
 <frame> 80 shadow_gone

@@ -50,6 +50,55 @@ ROWS = [
 ]
 
 
+# art/kries/pack2.webp (2 rows): the later clips
+CLIP2 = dict(skick=0, stab=1)
+ROWS2 = [
+    [('skick', 3, 'g'), ('skick', 4, 'g'), ('skick', 9, 'g'), ('skick', 12)],      # 88 SKICK (Firzen-style run attack)
+    [('stab', 8), ('stab', 10), ('stab', 13)],                                     # 92 STAB (charge: blade in the ground)
+]
+AURA_LEVELS = (7, 13, 22)    # flame height per charge level: pictures 96-97, 98-99, 100-101
+
+
+def aura(img, level, phase):
+    """Dark power rising off him: void-blue flames from his outline, sparks, a ground glow."""
+    import math
+    tall = AURA_LEVELS[level]
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    a = img.getchannel('A').load()
+    px = out.load()
+    cols = {}
+    for x in range(W):
+        top = next((y for y in range(H) if a[x, y] >= 128), None)
+        if top is not None:
+            cols[x] = top
+    for x, top in cols.items():
+        wob = 0.6 + 0.4 * math.sin(x * 0.7 + phase * 2.1) + 0.3 * math.sin(x * 1.9 - phase)
+        hgt = int(tall * wob)
+        for k in range(1, hgt + 1):
+            y = top - k
+            if 0 <= y < H and ((x + k + phase) % 2 == 0 or k < hgt * 0.5):
+                f = k / max(1, hgt)
+                px[x, y] = (150, 210, 255, 255) if f < 0.2 else (60, 120, 235, 255) if f < 0.55 else (34, 44, 96, 255)
+    for y in range(H):                                     # side flames along his outline
+        for x in range(1, W - 1):
+            if a[x, y] < 128 and (a[x - 1, y] >= 128 or a[x + 1, y] >= 128) and (x * 3 + y + phase) % 3:
+                px[x, y] = (60, 120, 235, 255)
+    for j in range(6 + 5 * level):                         # sparks
+        x = int(W / 2 + math.sin(j * 2.4 + phase) * (18 + 9 * level))
+        y = int(H - 10 - (j * 7 + phase * 5) % (30 + 18 * level))
+        if 0 <= x < W - 1 and 0 <= y < H:
+            px[x, y] = (245, 250, 255, 255)
+            px[x + 1, y] = (150, 210, 255, 255)
+    for x in range(W):                                     # glow on the ground
+        r = abs(x - CX) / (22 + 10 * level)
+        if r < 1:
+            for y in range(CY - 2, min(H, CY + 3)):
+                if (x + y + phase) % 2 == 0 and px[x, y][3] == 0:
+                    px[x, y] = (60, 120, 235, 255) if r < 0.6 else (34, 44, 96, 255)
+    out.alpha_composite(img)
+    return out
+
+
 def scale_of(pack):
     a = pack.crop((0, CLIP['idle'] * F, F, CLIP['idle'] * F + F)).getchannel('A')
     box = a.point(lambda v: 255 if v >= 128 else 0).getbbox()
@@ -150,11 +199,25 @@ def main(pack_path, assets):
             ground = len(item) > 2
             row.append(place(frame_img(pack, clip, k), s, None if ground else refs[clip]))
         rows.append(row)
+    pack2 = Image.open(pack_path.replace('pack.webp', 'pack2.webp')).convert('RGBA')
+    refs2 = {clip: pivot(pack2.crop((0, r * F, F, r * F + F))) for clip, r in CLIP2.items()}
+    extra = []
+    for spec in ROWS2:
+        row = []
+        for item in spec:
+            clip, k = item[0], item[1]
+            img = pack2.crop((k * F, CLIP2[clip] * F, k * F + F, CLIP2[clip] * F + F))
+            row.append(place(img, s, None if len(item) > 2 else refs2[clip]))
+        extra.append(row)
     hurt, fall, crouch, dash = rows[8], rows[9], rows[17], rows[11]
     rows.append([recolour(hurt[0], 'ice'), recolour(hurt[1], 'ice')])                       # 76 ICE
     rows.append([recolour(fall[i], 'burn') for i in range(3)])                               # 80 BURN
     rows.append([vanish(crouch[0], 0.25, 1), vanish(dash[1], 0.55, 2),                       # 84 VANISH
                  vanish(crouch[1], 0.8, 3), vanish(crouch[1], 0.97, 4)])
+    rows += extra                                                                           # 88 SKICK, 92 STAB
+    kneel = extra[1][2]
+    rows.append([aura(kneel, 0, 0), aura(kneel, 0, 1), aura(kneel, 1, 0), aura(kneel, 1, 1)])    # 96 AURA 1, 2
+    rows.append([aura(kneel, 2, 0), aura(kneel, 2, 1)])                                     # 100 AURA 3
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):

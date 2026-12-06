@@ -2,8 +2,8 @@
 name: Kries
 head: mods/darthnox/kries_f.bmp
 small: mods/darthnox/kries_s.bmp
-file(0-87): mods/darthnox/kries.bmp
-w: 120  h: 96  row: 4  col: 22
+file(0-103): mods/darthnox/kries.bmp
+w: 120  h: 96  row: 4  col: 26
 walking_frame_rate 3
 walking_speed 6.000000
 walking_speedz 2.500000
@@ -352,9 +352,9 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 85 run_attack
-   pic: 28  state: 3  wait: 1  next: 86  dvx: 9  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 88  state: 3  wait: 1  next: 86  dvx: 9  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 12  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 60  y: 92  action: 27  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -362,29 +362,29 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 86 run_attack
-   pic: 28  state: 3  wait: 1  next: 87  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 89  state: 3  wait: 1  next: 87  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   opoint:
+      kind: 1  x: 60  y: 92  action: 30  dvx: 0  dvy: 0  oid: 98  facing: 0
+   opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 87 run_attack
-   pic: 29  state: 3  wait: 1  next: 88  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\007.wav
-   opoint:
-      kind: 1  x: 60  y: 92  action: 48  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
+   pic: 89  state: 3  wait: 1  next: 88  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\007.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 88 run_attack
-   pic: 30  state: 3  wait: 2  next: 89  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 90  state: 3  wait: 2  next: 89  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 51  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 60  y: 92  action: 33  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
    itr:
-      kind: 0  x: 31  y: 27  w: 72  h: 26  dvx: 13  dvy: -6  fall: 70  vrest: 10  arest: 0  bdefend: 60  injury: 80  effect: 0
+      kind: 0  x: 31  y: 27  w: 72  h: 26  dvx: 13  dvy: -6  fall: 70  vrest: 10  arest: 0  bdefend: 60  injury: 55  effect: 0
    itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -392,14 +392,14 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 89 run_attack
-   pic: 30  state: 3  wait: 2  next: 94  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 90  state: 3  wait: 2  next: 94  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 94 run_attack
-   pic: 68  state: 3  wait: 2  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\012.wav
+   pic: 91  state: 3  wait: 2  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\012.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -433,27 +433,24 @@ rowing_distance 5.000000
 
 <frame> 102 rowing
    pic: 84  state: 6  wait: 1  next: 103  dvx: 16  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\062.wav
-   opoint:
-      kind: 1  x: 60  y: 92  action: 0  dvx: 0  dvy: 0  oid: 93  facing: 0
-   opoint_end:
 <frame_end>
 
 <frame> 103 rowing
    pic: 85  state: 6  wait: 1  next: 104  dvx: 16  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 50  y: 92  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
+      kind: 1  x: 44  y: 92  action: 0  dvx: 0  dvy: 0  oid: 93  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 104 rowing
    pic: 85  state: 6  wait: 2  next: 105  dvx: 16  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 45  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 50  y: 92  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 105 rowing
-   pic: 45  state: 6  wait: 1  next: 106  dvx: 8  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 45  state: 6  wait: 1  next: 106  dvx: 550  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
       kind: 1  x: 60  y: 92  action: 15  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -823,60 +820,125 @@ rowing_distance 5.000000
    bdy_end:
 <frame_end>
 
-# D^A  Rising Eclipse: a crouch, then a leaping upward cut inside a crescent (95) that
-# launches; the shadow cuts with him (objects.lua).
-<frame> 245 rising_eclipse
-   pic: 68  state: 3  wait: 2  next: 246  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 75
+# D^A  Void Surge: he drives the blade into the ground and kneels over it, power rising.
+# Hold A to charge (physics.lua): three levels, each a bigger, harder burst (95); let go
+# (or after ~2 s at level 3) and it goes off. The shadow bursts with him (objects.lua).
+<frame> 245 void_surge
+   pic: 92  state: 3  wait: 2  next: 246  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 75  sound: data\028.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 246 void_surge
+   pic: 93  state: 3  wait: 2  next: 247  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\066.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 247 void_surge
+   pic: 96  state: 3  wait: 4  next: 248  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 248 void_surge
+   pic: 97  state: 3  wait: 4  next: 249  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 249 void_surge
+   pic: 98  state: 3  wait: 4  next: 250  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\066.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 250 void_surge
+   pic: 99  state: 3  wait: 4  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 251 void_surge
+   pic: 100  state: 3  wait: 3  next: 252  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\066.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 252 void_surge
+   pic: 101  state: 3  wait: 3  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 253 surge_burst
+   pic: 93  state: 3  wait: 0  next: 240  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\027.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 254 surge_burst
+   pic: 93  state: 3  wait: 0  next: 241  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\027.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 255 surge_burst
+   pic: 93  state: 3  wait: 0  next: 242  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\027.wav
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 240 surge_burst
+   pic: 93  state: 3  wait: 2  next: 256  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 84  y: 92  action: 0  dvx: 0  dvy: 0  oid: 95  facing: 0
+      kind: 1  x: 70  y: 92  action: 0  dvx: 0  dvy: 0  oid: 95  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 246 rising_eclipse
-   pic: 52  state: 3  wait: 1  next: 247  dvx: 4  dvy: -15  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
+<frame> 241 surge_burst
+   pic: 93  state: 3  wait: 2  next: 256  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 33  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 70  y: 92  action: 50  dvx: 0  dvy: 0  oid: 95  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 247 rising_eclipse
-   pic: 53  state: 3  wait: 2  next: 248  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+<frame> 242 surge_burst
+   pic: 93  state: 3  wait: 2  next: 256  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 36  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 70  y: 92  action: 100  dvx: 0  dvy: 0  oid: 95  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 248 rising_eclipse
-   pic: 54  state: 3  wait: 2  next: 249  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 60  y: 92  action: 39  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
+<frame> 256 surge_burst
+   pic: 94  state: 3  wait: 6  next: 257  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 249 rising_eclipse
-   pic: 55  state: 3  wait: 4  next: 250  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 60  y: 92  action: 42  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
-   bdy:
-      kind: 0  x: 42  y: 16  w: 36  h: 76
-   bdy_end:
-<frame_end>
-
-<frame> 250 rising_eclipse
-   pic: 26  state: 3  wait: 2  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+<frame> 257 surge_burst
+   pic: 69  state: 3  wait: 3  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -894,7 +956,7 @@ rowing_distance 5.000000
 <frame> 261 severed_space
    pic: 50  state: 3  wait: 1  next: 262  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
    opoint:
-      kind: 1  x: 60  y: 92  action: 33  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 60  y: 92  action: 21  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -932,106 +994,72 @@ rowing_distance 5.000000
    bdy_end:
 <frame_end>
 
-# D>J  Shadow Rush: Rudolf's jump sword, twice as far; the shadow stays where he started.
-<frame> 273 jump_sword
-   pic: 64  state: 3  wait: 1  next: 274  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 75
+# D>J  Shadow Rush: a long ground dash that cuts through at the end (Rudolf's sword sounds);
+# the shadow stays where he started.
+<frame> 273 shadow_rush
+   pic: 44  state: 3  wait: 1  next: 274  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 75  sound: data\017.wav
    bdy:
-      kind: 0  x: 44  y: 44  w: 52  h: 46
+      kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
+<frame_end>
+
+<frame> 274 shadow_rush
+   pic: 45  state: 3  wait: 1  next: 275  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
       kind: 1  x: 60  y: 92  action: 0  dvx: 0  dvy: 0  oid: 93  facing: 0
    opoint_end:
 <frame_end>
 
-<frame> 274 jump_sword
-   pic: 65  state: 3  wait: 1  next: 275  dvx: 26  dvy: -7  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-  sound: data\017.wav 
-   bdy:
-      kind: 0  x: 43  y: 40  w: 44  h: 57
-   bdy_end:
+<frame> 275 shadow_rush
+   pic: 45  state: 3  wait: 1  next: 276  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 40  y: 72  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
+      kind: 1  x: 40  y: 82  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
-<frame_end>
-
-<frame> 275 jump_sword
-   pic: 65  state: 3  wait: 2  next: 276  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-   bdy:
-      kind: 0  x: 43  y: 42  w: 43  h: 56
-   bdy_end:
-   opoint:
-      kind: 1  x: 60  y: 92  action: 24  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
-<frame_end>
-
-<frame> 276 jump_sword
-   pic: 66  state: 3  wait: 1  next: 277  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-  sound: data\028.wav 
    itr:
-      kind: 0  x: 77  y: 54  w: 55  h: 44  dvx: 2  fall: 60  vrest: 15  bdefend: 16  injury: 35  
-      effect: 1  
+      kind: 0  x: 20  y: 18  w: 100  h: 70  dvx: 10  dvy: -5  fall: 70  vrest: 0  arest: 15  bdefend: 10  injury: 45  effect: 0
+   itr_end:
+<frame_end>
+
+<frame> 276 shadow_rush
+   pic: 46  state: 3  wait: 1  next: 277  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   opoint:
+      kind: 1  x: 60  y: 92  action: 18  dvx: 0  dvy: 0  oid: 98  facing: 0
+   opoint_end:
+   itr:
+      kind: 0  x: 20  y: 18  w: 100  h: 70  dvx: 10  dvy: -5  fall: 70  vrest: 0  arest: 15  bdefend: 10  injury: 45  effect: 0
    itr_end:
    bdy:
-      kind: 0  x: 42  y: 38  w: 61  h: 56
+      kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
-   opoint:
-      kind: 1  x: 60  y: 92  action: 27  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
 <frame_end>
 
-<frame> 277 jump_sword
-   pic: 67  state: 3  wait: 1  next: 278  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-   itr:
-      kind: 0  x: 70  y: 36  w: 49  h: 38  dvx: 2  fall: 60  vrest: 15  bdefend: 16  injury: 35  
-      effect: 1  
-   itr_end:
-   bdy:
-      kind: 0  x: 42  y: 43  w: 56  h: 53
-   bdy_end:
-   opoint:
-      kind: 1  x: 60  y: 92  action: 30  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
-<frame_end>
-
-<frame> 278 jump_sword
-   pic: 64  state: 3  wait: 1  next: 279  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-   itr:
-      kind: 0  x: 29  y: 40  w: 54  h: 24  dvx: 2  fall: 60  vrest: 15  bdefend: 16  injury: 35  
-      effect: 1  
-   itr_end:
-   bdy:
-      kind: 0  x: 41  y: 42  w: 51  h: 56
-   bdy_end:
+<frame> 277 shadow_rush
+   pic: 50  state: 3  wait: 2  next: 278  dvx: 8  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
    opoint:
       kind: 1  x: 60  y: 92  action: 21  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
+   itr:
+      kind: 0  x: 40  y: 18  w: 90  h: 70  dvx: 10  dvy: -5  fall: 70  vrest: 0  arest: 15  bdefend: 10  injury: 45  effect: 0
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
 <frame_end>
 
-<frame> 279 jump_sword
-   pic: 65  state: 3  wait: 1  next: 280  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-   bdy:
-      kind: 0  x: 42  y: 43  w: 50  h: 59
-   bdy_end:
+<frame> 278 shadow_rush
+   pic: 51  state: 3  wait: 2  next: 279  dvx: 550  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
       kind: 1  x: 60  y: 92  action: 24  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
-<frame_end>
-
-<frame> 280 jump_sword
-   pic: 66  state: 3  wait: 1  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
    bdy:
-      kind: 0  x: 43  y: 48  w: 47  h: 56
+      kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
-   opoint:
-      kind: 1  x: 60  y: 92  action: 27  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
 <frame_end>
 
-<frame> 281 jump_sword
-   pic: 26  state: 3  wait: 7  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
-  sound: data\027.wav 
+<frame> 279 shadow_rush
+   pic: 51  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
-      kind: 0  x: 39  y: 44  w: 49  h: 57
+      kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 

@@ -41,7 +41,8 @@ def rim(mask, x, y):
 
 
 def silhouette(img, phase):
-    """The shadow: his shape in blue-black, a cold blue rim, smoke curling off the top and feet."""
+    """The shadow: a static clone of him, darkened and tinted blue, a cold blue rim, smoke
+    curling off the top and pooling at his feet."""
     m = solid(img)
     src, ma = img.load(), m.load()
     out = Image.new('RGBA', img.size, (0, 0, 0, 0))
@@ -49,9 +50,8 @@ def silhouette(img, phase):
     for y in range(H):
         for x in range(W):
             if ma[x, y] >= 128:
-                r, g, b, _ = src[x, y]
-                l = (r * 30 + g * 59 + b * 11) // 100
-                px[x, y] = (8 + l // 10, 10 + l // 9, 26 + l // 6, 255)
+                r, g, b, _ = src[x, y]          # his own picture, darkened and cold: a static clone
+                px[x, y] = (r * 2 // 5 + 6, g * 2 // 5 + 10, min(255, b // 2 + 34), 255)
             elif rim(m, x, y) and h(x, y, phase) < 0.85:
                 px[x, y] = BLUE + (255,) if h(x, y, phase + 9) < 0.6 else ICE + (255,)
     for k in range(14):                                  # wisps rising off him
@@ -186,7 +186,7 @@ def sheet(path, cells, cw, ch, cols):
 # ------------------------------------------------------------------------------------------
 def shadow_cells(cell):
     idle = [silhouette(cell(p), k) for k, p in enumerate(K.IDLE)]
-    acts = [silhouette(cell(K.RISE[3]), 7), silhouette(cell(K.SHEATHE[3]), 8), silhouette(cell(K.SUMMON[1]), 9)]
+    acts = [silhouette(cell(K.STAB[2]), 7), silhouette(cell(K.SHEATHE[3]), 8), silhouette(cell(K.SUMMON[1]), 9)]
     gone = [fade(silhouette(cell(K.IDLE[0]), 10 + k), keep, k) for k, keep in enumerate((0.6, 0.3, 0.1))]
     return idle + acts + gone
 
@@ -243,14 +243,14 @@ def gust_cells():
 
 
 def wave_cells():
-    cw, ch = 200, 120
+    cw, ch = 200, 120                                    # half the first version (the user, 2026-12-06)
     out = []
     for k in range(4):                                   # 0-3 the slash opening out
         g = 0.55 + 0.15 * k
-        out.append(crescent(cw, ch, 60, 60, 110 * g + 20, 54 * g, 20 + 14 * g, sparkle=4 * k))
+        out.append(crescent(cw, ch, 60, 60, (110 * g + 20) / 2, 27 * g, (20 + 14 * g) / 2, sparkle=2 * k))
     full = out[3]
     for k in range(4):                                   # 4-7 hanging: flicker and sparks
-        img = crescent(cw, ch, 60 + (k % 2), 60, 130, 54, 34, sparkle=14)
+        img = crescent(cw, ch, 60 + (k % 2), 60, 65, 27, 17, sparkle=8)
         out.append(fade(img, 0.9 if k % 2 else 1.0, k))
     for k, keep in enumerate((0.6, 0.35, 0.15)):         # 8-10 fading
         out.append(fade(full, keep, 30 + k))
@@ -258,15 +258,49 @@ def wave_cells():
     return out
 
 
-def eclipse_cells():
-    cw, ch = 140, 200
-    cx, cy, a, b, t = 40, 104, 80, 92, 34
+def burst_cells():
+    """Void Surge: a flattened ring on the ground (it is seen from above at an angle) bursting
+    out from the blade: void inside, blue and white at the edge, shards of light rising."""
+    cw, ch, cx, cy = 320, 220, 160, 170
     out = []
-    for k, top in enumerate((60, 20, -20, -60, -90)):    # sweeps from low in front up overhead
-        out.append(crescent(cw, ch, cx, cy, a, b, t, reveal=(top, 95), sparkle=6 + 2 * k))
-    out.append(fade(out[4], 0.7, 5))
-    out.append(fade(out[4], 0.4, 6))
-    out.append(fade(out[4], 0.15, 7))
+    for lv, R in enumerate((55, 95, 150)):
+        for k in range(6):
+            img = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+            px = img.load()
+            grow = (0.35, 0.75, 1.0, 1.05, 1.08, 1.1)[k]
+            r = R * grow
+            ry = r * 0.36
+            keep = (1, 1, 1, 0.8, 0.45, 0.2)[k]
+            for y in range(int(cy - ry - 2), int(cy + ry + 3)):
+                for x in range(int(cx - r - 2), int(cx + r + 3)):
+                    if not (0 <= x < cw and 0 <= y < ch):
+                        continue
+                    d = math.hypot((x - cx) / r, (y - cy) / ry)
+                    if d > 1 or h(x, y, lv * 9 + k) > keep:
+                        continue
+                    if d > 0.9:
+                        c = WHITE if h(x, y, 2) < 0.5 else ICE
+                    elif d > 0.78:
+                        c = BLUE
+                    elif h(x, y, k) < 0.55 * d + 0.1:
+                        c = VOID if h(x, y, 5) < 0.6 else VIOLET
+                    else:
+                        continue
+                    px[x, y] = c + (255,)
+            d = ImageDraw.Draw(img)
+            n = 8 + 6 * lv
+            for j in range(n):                       # pillars of light rising off the ring
+                a = 2 * math.pi * j / n + lv
+                x = cx + math.cos(a) * r * 0.95
+                y = cy + math.sin(a) * ry * 0.95
+                tall = (18 + 22 * lv) * (0.6 + 0.6 * h(j, lv, 3)) * (1.0 if k < 3 else 0.6)
+                if h(j, k, 4) < keep:
+                    d.line([(x, y), (x, y - tall)], fill=ICE, width=2 if lv else 1)
+                    d.line([(x, y - tall * 0.3), (x, y - tall)], fill=WHITE, width=1)
+            if k < 2:                                # the flash at the blade
+                d.polygon([(cx, cy - 30 - 30 * lv), (cx + 5 + 2 * lv, cy - 8), (cx, cy + 4), (cx - 5 - 2 * lv, cy - 8)],
+                          fill=WHITE)
+            out.append(img)
     return out
 
 
@@ -376,7 +410,7 @@ def main(assets):
     made['k_ghost'] = sheet(os.path.join(assets, 'k_ghost.bmp'), ghost_cells(cell), 120, 96, 9)
     made['k_gust'] = sheet(os.path.join(assets, 'k_gust.bmp'), gust_cells(), 160, 100, 5)
     made['k_wave'] = sheet(os.path.join(assets, 'k_wave.bmp'), wave_cells(), 200, 120, 4)
-    made['k_eclipse'] = sheet(os.path.join(assets, 'k_eclipse.bmp'), eclipse_cells(), 140, 200, 4)
+    made['k_burst'] = sheet(os.path.join(assets, 'k_burst.bmp'), burst_cells(), 320, 220, 3)
     made['k_sphere'] = sheet(os.path.join(assets, 'k_sphere.bmp'), sphere_cells(), 160, 160, 4)
     made['k_blade'] = sheet(os.path.join(assets, 'k_blade.bmp'), blade_cells(), 96, 32, 3)
     for name, img in made.items():
