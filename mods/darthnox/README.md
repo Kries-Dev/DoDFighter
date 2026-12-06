@@ -336,23 +336,24 @@ Everything is generated: `tools/make_kries.py` (data), `make_kries_sheet.py` (kr
 
 | Input | Move | Frames | Cost | What it does |
 |---|---|---|---|---|
-| A combo | jab, straight, roundhouse | 60-74 | — | unarmed; the roundhouse knocks down |
-| run + A | Firzen's spin kick | 85-89, 94 | — | Firzen's run attack (hop, turn, leg out, land; his timing, box and knockback) at 75% damage (55 x 1.10) |
+| A combo | jab, straight, sword finisher | 60-79 | — | two punches, then Rudolf's sword finisher frame for frame (a light cut, the knockdown cut) and a re-sheathe |
+| jump + A | roundhouse | 80-82 | — | the spinning roundhouse kick |
+| run + A | Firzen's run kick | 85-89, 94 | — | Firzen's run attack data (timing, box, knockback) at 75% damage, roundhouse pictures until the user's own Firzen-style sprites arrive (he has `firzen_run_attack.zip`) |
 | roll | Shadow Step | 102-107 | — | no roll: he flickers forward (invulnerable) and leaves the shadow |
 | D>A | Draw Cut | 235-239 | 50 MP | lightning draw; a small slash wave (94) flies ~100 px, stops, hangs 1 s, cuts every 7 ticks, never knocks down |
 | D^A | Void Surge | 245-257, 240-242 | 75 MP | blade into the ground; hold A to charge (physics.lua): level 1/2/3 bursts (95) of radius 55/95/150 px, 35/55/85 damage, all knock down; level 3 holds ~2 s max; the shadow bursts too |
 | DvA | Severed Space | 260-265 | 150 MP | blade flash, slow sheathe; on the click a sphere of 8 cuts + a knockdown cut (96) opens on the nearest enemy ahead (450 px), and at the shadow |
-| D>J | Shadow Rush | 273-279 | 75 MP | a ~260 px ground dash (Rudolf's sword sounds) cutting through everything on the way, then a dead stop; the shadow stays at the start |
+| D>J | Shadow Rush | 273-279 | 75 MP | a ~260 px ground dash (Rudolf's sword sounds) cutting through everything on the way, then a dead stop; a hairline hangs along the path and tears open into a rift of void (k_gust action 40, `k_rift.bmp`) that cuts everyone on it (50, knockdown); the shadow stays at the start |
 | DvJ | Phantom Blades | 290-296 | 100 MP | five spectral swords (97) hover, then fire one after another (~600 px); the shadow sends five more |
 | DJA | Swap | 300-304 | 25 MP | he and the shadow trade places in a dark flash; refused without a shadow (`control.lua`) |
 
-The shadow is a static, darkened copy of him with a blue rim and smoke.
+The shadow is a static copy of him in flat black (three tones), a black pool at its feet; it lives 2 s (15 frames x 4 ticks), then thins away. All Kries effects are drawn clean: flat colour bands, fades by thinning (erosion) instead of dithered dots.
 **Engine facts learned the hard way (headless tests, `tools/ktest/`):** an opoint on the first
 frame of a move never fires (moves are entered by input; only frames reached by `next` spawn),
 so every spawn sits on the second frame or later; running/dash-start frames are set by the
 controls, so their afterimages are spawned from `physics.lua`; for objects `next: 0` means
 "stay on this frame"; `dvx: 550` stops a character or object dead.
 
-Running, dashing, the rush, the step and the run attack leave blue afterimages (98); dashes and
+Dashing, the rush, the step and the run attack leave flat blue afterimages (98; plain running does not); dashes and
 the rush a wind gust (99). `object_data.lua` now keeps an authored opoint/sound on a
 picture-only frame (that is how the running frames spawn afterimages).

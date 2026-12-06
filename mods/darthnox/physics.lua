@@ -88,7 +88,7 @@ end
 
 -- His running and dash-start frames are set by the controls, not reached by 'next', so their
 -- opoints (afterimages, the gust) would never fire: spawn them here.
-local CONTROL_SET = {[9] = true, [10] = true, [11] = true, [213] = true}
+local CONTROL_SET = {[213] = true}          -- the dash start (plain running has no afterimages: the user)
 local objects = require("base/game/objects")
 
 local function kries_trail(match, value)

@@ -55,9 +55,11 @@ AURA = ((96, 97), (98, 99), (100, 101))            # kneeling over the blade, ch
 # Objects (catalog.lua)
 SHADOW, WAVE, BURST, SPHERE, BLADE, GHOST, GUST = 93, 94, 95, 96, 97, 98, 99
 # Afterimage sources: each one is a ghost action (3 fading frames) in k_ghost.txt
-GHOST_SRC = RUN + DASH + IAIDO[2:] + SKICK[:3] + (VANISH[1],) + JKICK[1:]
+GHOST_SRC = DASH + IAIDO[2:] + KICK[:3] + (VANISH[1],) + JKICK[1:]
 GHOST_ACT = {p: i * 3 for i, p in enumerate(GHOST_SRC)}
 FLASH = 20                              # k_gust action: the dark flash of a swap
+RIFT = 40                               # k_gust action: Shadow Rush's delayed cut along the path
+RIFT_C = (150, 30)
 BURST_LEVEL = (0, 50, 100)              # k_burst actions: Void Surge level 1, 2, 3
 
 DRAW_MP, SURGE_MP, SPACE_MP, RUSH_MP, BLADES_MP, SWAP_MP = 50, 75, 150, 75, 100, 25
@@ -166,7 +168,7 @@ FRAMES = [
     '# Standing, walking, running (afterimages), item carrying',
     *[pic(n, 'standing', IDLE[n], HITS) for n in range(4)],
     *[pic(5 + i, 'walking', WALK[i], HITS) for i in range(4)],
-    *[pic(9 + i, 'running', RUN[i], extra=ghost(RUN[i])) for i in range(3)],
+    *[pic(9 + i, 'running', RUN[i]) for i in range(3)],             # plain run: no afterimages
     *[pic(n, 'heavy_obj_walk', WALK[i]) for i, n in enumerate((12, 13, 14, 15))],
     *[pic(n, 'heavy_obj_run', RUN[i]) for i, n in enumerate((16, 17, 18))],
     pic(19, 'heavy_stop_run', CROUCH[0]),
@@ -189,23 +191,24 @@ FRAMES = [
     frame(65, 'punch', STRAIGHT[0], 3, 1, 66, dvx=3),
     frame(66, 'punch', STRAIGHT[1], 3, 2, 67, extra=punch(CX + 6, GUARD + 12, 44, 26, 26)),
     frame(67, 'punch', STRAIGHT[2], 3, 2, 999),
-    frame(70, 'super_punch', KICK[0], 3, 2, 71, dvx=3),
-    frame(71, 'super_punch', KICK[1], 3, 1, 72, dvx=5, sound=SWISH),
-    frame(72, 'super_punch', KICK[2], 3, 2, 73, extra=punch(CX + 4, GUARD + 2, 52, 40, 42, dvx=8, dvy=-6, fall=70, arest=12)),
-    frame(73, 'super_punch', KICK[3], 3, 3, 74),
-    frame(74, 'super_punch', IDLE[0], 3, 2, 999),
-    frame(80, 'jump_attack', JKICK[0], 3, 1, 81, body=False, extra=bdy(*BODY)),
-    frame(81, 'jump_attack', JKICK[1], 3, 2, 82, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
-    frame(82, 'jump_attack', JKICK[2], 3, 12, 999, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
+    # third hit: Rudolf's sword combo finisher, frame for frame (a light cut, the knockdown cut),
+    # then he sheathes the katana with the click
+    rudolf_frame(70, IAIDO[0]), rudolf_frame(71, IAIDO[1]), rudolf_frame(72, IAIDO[2]),
+    rudolf_frame(73, IAIDO[1]), rudolf_frame(74, IAIDO[2]), rudolf_frame(75, IAIDO[3]),
+    rudolf_frame(76, IAIDO[3]), rudolf_frame(77, SHEATHE[2]), rudolf_frame(78, SHEATHE[3]),
+    rudolf_frame(79, IDLE[0]),
+    frame(80, 'jump_attack', KICK[1], 3, 1, 81, body=False, extra=bdy(*BODY)),
+    frame(81, 'jump_attack', KICK[2], 3, 2, 82, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
+    frame(82, 'jump_attack', KICK[3], 3, 12, 999, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
     # run attack: Firzen's flying spin kick (firzen.dat 85, 71-75): his timing, speeds, box and
     # knockback; the hop, the turn, the leg out, the landing; damage 75% of Firzen's (55 x 1.10)
-    frame(85, 'run_attack', SKICK[0], 3, 1, 86, dvx=9, extra=ghost(SKICK[0])),
-    frame(86, 'run_attack', SKICK[1], 3, 1, 87, dvx=7, extra=ghost(SKICK[1])),
-    frame(87, 'run_attack', SKICK[1], 3, 1, 88, dvx=7, sound='data\\007.wav'),
-    frame(88, 'run_attack', SKICK[2], 3, 2, 89, dvx=7, extra=ghost(SKICK[2]) +
+    frame(85, 'run_attack', KICK[0], 3, 1, 86, dvx=9, extra=ghost(KICK[0])),
+    frame(86, 'run_attack', KICK[1], 3, 1, 87, dvx=7, extra=ghost(KICK[1])),
+    frame(87, 'run_attack', KICK[1], 3, 1, 88, dvx=7, sound='data\\007.wav'),
+    frame(88, 'run_attack', KICK[2], 3, 2, 89, dvx=7, extra=ghost(KICK[2]) +
           itr(CX - 29, CY - 65, 72, 26, dvx=13, dvy=-6, fall=70, vrest=10, bdefend=60, injury=55)),
-    frame(89, 'run_attack', SKICK[2], 3, 2, 94, dvx=7),
-    frame(94, 'run_attack', SKICK[3], 3, 2, 999, sound='data\\012.wav'),
+    frame(89, 'run_attack', KICK[2], 3, 2, 94, dvx=7),
+    frame(94, 'run_attack', KICK[3], 3, 2, 999, sound='data\\012.wav'),
     frame(90, 'dash_attack', JKICK[1], 3, 1, 91),
     frame(91, 'dash_attack', JKICK[2], 3, 18, 999, extra=punch(CX + 4, GUARD + 30, 50, 34, 60, dvx=10, fall=70, arest=20)),
 
@@ -287,7 +290,7 @@ FRAMES = [
     frame(277, 'shadow_rush', IAIDO[2], 3, 2, 278, dvx=8, sound=DRAW_SND, extra=ghost(IAIDO[2]) +
           punch(CX - 20, GUARD, 90, 70, 45, dvx=10, dvy=-5, fall=70, arest=15)),
     frame(278, 'shadow_rush', IAIDO[3], 3, 2, 279, dvx=STOP, extra=ghost(IAIDO[3])),
-    frame(279, 'shadow_rush', IAIDO[3], 3, 6, 999),
+    frame(279, 'shadow_rush', IAIDO[3], 3, 9, 999, extra=opoint(GUST, CX - 150, CY - 30, action=RIFT)),
 
     '# DvJ  Phantom Blades: hand out; five spectral swords (97) appear around him, each hovers\n'
     '# a moment, then flies, one after another. The shadow summons its own.',
@@ -336,15 +339,18 @@ def gone_frames(picture, c):
 # pictures (make_kries_fx.py): 0-3 idle smoke, 4 blade in the ground, 5 sheathe, 6 summon, 7-9 fading
 SHADOW_C = (CX, CY)
 SHADOW_IDLE, SHADOW_STAB, SHADOW_SHEATHE, SHADOW_SUMMON, SHADOW_GONE = 0, 50, 60, 70, 80
+SHADOW_LIFE = 15                         # x 4 ticks = 2 s (the user, 2026-12-06)
 
 
 def shadow_object():
-    out = [obj_header("Kries's shadow: stays until he makes a new one or swaps with it (objects.lua).",
+    out = [obj_header("Kries's shadow: lives 2 s, or until he makes a new one (objects.lua).",
                       ['file(0-11): mods/darthnox/k_shadow.bmp  w: 120  h: 96  row: 4  col: 3'], sound=CLONE_SND)]
-    # (next 0 means 'stay': the idle smoke loops 1-3, the poses return to 1)
-    out += [obj_frame(k, 'shadow', k, 3005, 3, k + 1 if k < 3 else 1, SHADOW_C) for k in range(4)]
+    # lives 2 s: 15 frames of 4 ticks (the smoke cycling 1-3), then fades; a pose (when it copies
+    # a move) holds 15 ticks and fades too
+    out += [obj_frame(k, 'shadow', k if k < 4 else 1 + (k - 4) % 3, 3005, 3, k + 1 if k < SHADOW_LIFE - 1 else SHADOW_GONE,
+                      SHADOW_C) for k in range(SHADOW_LIFE)]
     for base, p in ((SHADOW_STAB, 4), (SHADOW_SHEATHE, 5), (SHADOW_SUMMON, 6)):
-        out += [obj_frame(base, 'shadow_act', p, 3005, 14, 1, SHADOW_C)]
+        out += [obj_frame(base, 'shadow_act', p, 3005, 14, SHADOW_GONE, SHADOW_C)]
     out += [obj_frame(SHADOW_GONE + k, 'shadow_gone', 7 + k, 3005, 2, SHADOW_GONE + k + 1 if k < 2 else 1000,
                       SHADOW_C) for k in range(3)]
     return '\n'.join(out)
@@ -365,11 +371,19 @@ GUST_C = (120, 70)
 
 
 def gust_object():
-    out = [obj_header("Kries's wind gust (dashes) and dark flash (swap).",
-                      ['file(0-9): mods/darthnox/k_gust.bmp  w: 160  h: 100  row: 5  col: 2'])]
+    out = [obj_header("Kries's wind gust (dashes), dark flash (swap) and the rift of Shadow Rush.",
+                      ['file(0-9): mods/darthnox/k_gust.bmp  w: 160  h: 100  row: 5  col: 2',
+                       'file(10-17): mods/darthnox/k_rift.bmp  w: 300  h: 60  row: 4  col: 2'])]
     out += [obj_frame(k, 'gust', k, 3005, 1, k + 1 if k < 4 else 1000, GUST_C) for k in range(5)]
     out += [obj_frame(FLASH + k, 'flash', 5 + k, 3005, 1, FLASH + k + 1 if k < 4 else 1000, (80, 85))
             for k in range(5)]
+    # the rift: a hairline hangs along his path, then tears open and cuts everyone on it
+    rift_hit = itr(10, 4, 280, 52, dvx=4, dvy=-9, fall=70, vrest=30, bdefend=100, injury=50, zwidth=22)
+    waits = (5, 1, 1, 2, 2, 1, 1, 1)
+    for k, w in enumerate(waits):
+        out.append(obj_frame(RIFT + k, 'rift', 10 + k, 3006, w, RIFT + k + 1 if k < len(waits) - 1 else 1000, RIFT_C,
+                             extra=rift_hit if k in (2, 3) else '',
+                             sound=DRAW_SND if k == 2 else 'data\\089.wav' if k == 3 else None))
     return '\n'.join(out)
 
 

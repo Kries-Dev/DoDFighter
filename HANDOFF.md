@@ -39,6 +39,14 @@ Art: 19 AutoSprite clips (95 credits, ~2,800 left) packed in the browser at 96 p
 of 240k base64 chars (the device bridge truncates results above ~260k chars). Untested in game: check the shadow
 persists, the swap, the mirrored effects, the run-frame afterimages (object_data opoint change).
 
+**Kries third round (2026-12-06):** black shadow, 2 s life; all effects redrawn clean (no hashed dither:
+flat bands, fades by erosion); no run afterimages; combo finisher = Rudolf's sword finisher (rudolf_frame 70-79);
+roundhouse on jump + A and run + A; Shadow Rush ends in a delayed rift along the path (k_gust action 40,
+k_rift.bmp 300x60). The user will draw his own Firzen-style run-kick sprites from `firzen_run_attack.zip`
+(Firzen pics 17,18,19,29,39,49 of firzen_0.bmp; frames 85,71-75): slot them into the run_attack frames.
+LF2 sprite BMPs are RLE8: PIL can't read them, use the small decoder pattern in this session (or resize_darthnox.py
+reads only uncompressed).
+
 **HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
 `apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from
 github.com/libsdl-org/SDL (release-3.2.x, cmake+ninja, install), then in the OpenLF2 clone

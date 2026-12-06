@@ -155,35 +155,32 @@ def recolour(img, kind):
 
 
 def vanish(img, amount, seed):
-    """Him dissolving into blue-black smoke: pixels turn to smoke and lift away (amount 0..1)."""
+    """Him turning into his black shadow and thinning away (amount 0..1): flat black tones like
+    the shadow object, the shape eroding, a few round black puffs drifting up and back. Clean:
+    no dither."""
+    from PIL import ImageDraw, ImageFilter
+    a = img.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+    for _ in range(round(amount * 4)):
+        a = a.filter(ImageFilter.MinFilter(3))
     src = img.load()
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    px = out.load()
+    px, ma = out.load(), a.load()
+    shade = ((6, 6, 8), (16, 16, 20), (30, 30, 36))
     for y in range(H):
         for x in range(W):
-            r, g, b, a = src[x, y]
-            if a < 128:
-                continue
-            h = ((x * 73856093) ^ (y * 19349663) ^ seed) % 1000 / 1000
-            if h < amount:                       # this pixel has gone to smoke: drift it up and back
-                dy = int(6 + 16 * amount * h)
-                dx = -int(10 * amount * (1 - h))
-                X, Y = x + dx, y - dy
-                if 0 <= X < W and 0 <= Y < H and (X + Y + seed) % 2 == 0:
-                    px[X, Y] = (40, 60, 120, 255) if h < amount * 0.5 else (18, 22, 44, 255)
-            else:                                # still him, but darkened and rimmed blue
+            if ma[x, y] >= 128:
+                r, g, b, _ = src[x, y]
                 l = (r * 30 + g * 59 + b * 11) // 100
-                px[x, y] = (l // 3 + 12, l // 3 + 18, l // 2 + 40, 255)
-    # a blue rim where he still stands
-    a = out.getchannel('A').load()
-    rim = []
-    for y in range(1, H - 1):
-        for x in range(1, W - 1):
-            if a[x, y] < 128 and any(a[x + dx, y + dy] >= 128 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                rim.append((x, y))
-    for x, y in rim:
-        if (x + y + seed) % 3 != 0:
-            px[x, y] = (90, 170, 255, 255)
+                if amount < 0.3 and l > 150:          # first frame: his face and hair still show
+                    px[x, y] = (r, g, b, 255)
+                else:
+                    px[x, y] = shade[0 if l < 70 else 1 if l < 150 else 2] + (255,)
+    d = ImageDraw.Draw(out)
+    for j in range(3 + int(amount * 4)):
+        r = 3 + (j * 7 + seed) % 4
+        x = 60 - 6 - j * 5 * amount - (j * 13 + seed) % 10
+        y = 70 - j * 9 * amount - (j * 11 + seed) % 20
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade[j % 2] + (255,))
     return out
 
 

@@ -40,9 +40,12 @@ def rim(mask, x, y):
                                  for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def silhouette(img, phase):
-    """The shadow: a static clone of him, darkened and tinted blue, a cold blue rim, smoke
-    curling off the top and pooling at his feet."""
+SHADE = ((6, 6, 8), (16, 16, 20), (30, 30, 36))      # the shadow: black, three flat tones
+
+
+def silhouette(img, phase=0):
+    """The shadow: his shape in flat black (three tones keep the pose readable), a pool of
+    black at his feet. Clean: no dither, no outline."""
     m = solid(img)
     src, ma = img.load(), m.load()
     out = Image.new('RGBA', img.size, (0, 0, 0, 0))
@@ -50,50 +53,39 @@ def silhouette(img, phase):
     for y in range(H):
         for x in range(W):
             if ma[x, y] >= 128:
-                r, g, b, _ = src[x, y]          # his own picture, darkened and cold: a static clone
-                px[x, y] = (r * 2 // 5 + 6, g * 2 // 5 + 10, min(255, b // 2 + 34), 255)
-            elif rim(m, x, y) and h(x, y, phase) < 0.85:
-                px[x, y] = BLUE + (255,) if h(x, y, phase + 9) < 0.6 else ICE + (255,)
-    for k in range(14):                                  # wisps rising off him
-        x = int(30 + h(k, phase, 3) * 60)
-        top = next((y for y in range(H) if ma[x, y] >= 128), None)
-        if top is None:
-            continue
-        for j in range(1, 9):
-            X, Y = x + int(2 * math.sin((j + phase) * 0.9)), top - j * 2
-            if 0 <= X < W and 0 <= Y < H and px[X, Y][3] == 0 and (j + k + phase) % 3:
-                px[X, Y] = NAVY + (255,) if j < 5 else VOID + (255,)
-    for x in range(30, 92):                              # dark smoke pooled at his feet
-        for y in range(84, 95):
-            if h(x, y, phase) < 0.55 - abs(x - 60) / 70 and px[x, y][3] == 0:
-                px[x, y] = VOID + (255,) if h(x, y, 5) < 0.6 else NAVY + (255,)
+                r, g, b, _ = src[x, y]
+                l = (r * 30 + g * 59 + b * 11) // 100
+                px[x, y] = SHADE[0 if l < 70 else 1 if l < 150 else 2] + (255,)
+    d = ImageDraw.Draw(out)
+    w = 22 + (phase % 3)                                 # the pool breathes a little
+    d.ellipse([CXF - w, 88, CXF + w, 94], fill=SHADE[0] + (255,))
     return out
+
+
+CXF = 60
 
 
 def ghost(img, keep, seed):
-    """An afterimage: his shape in ice blue, thinned by a dither (keep = share of pixels left)."""
+    """An afterimage: his shape in one flat cold blue, thinner and darker as it fades (keep 1..0)."""
     m = solid(img)
-    src, ma = img.load(), m.load()
     out = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    px = out.load()
-    for y in range(H):
-        for x in range(W):
-            if ma[x, y] >= 128 and h(x, y, seed) < keep:
-                r, g, b, _ = src[x, y]
-                l = (r * 30 + g * 59 + b * 11) // 100
-                px[x, y] = (30 + l // 3, 80 + l // 2, min(255, 170 + l // 2), 255)
-            elif rim(m, x, y) and h(x, y, seed + 1) < keep:
-                px[x, y] = ICE + (255,)
+    steps = round((1 - keep) * 3)
+    for _ in range(steps):
+        m = m.filter(ImageFilter.MinFilter(3))
+    col = (int(70 + 60 * keep), int(110 + 80 * keep), int(190 + 50 * keep))
+    out.paste(col + (255,), mask=m)
     return out
 
 
-def fade(img, keep, seed):
-    out = img.copy()
-    px = out.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            if px[x, y][3] and h(x, y, seed) >= keep:
-                px[x, y] = (0, 0, 0, 0)
+def fade(img, keep, seed=0):
+    """Clean fade: the shape thins (eroded) and dims instead of dissolving into dots."""
+    a = img.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+    for _ in range(round((1 - keep) * 4)):
+        a = a.filter(ImageFilter.MinFilter(3))
+    f = 0.45 + 0.55 * keep
+    rgb = img.convert('RGB').point(lambda v: int(v * f))
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    out.paste(rgb, mask=a)
     return out
 
 
@@ -143,8 +135,6 @@ def crescent(cw, ch, cx, cy, a, b, t, reveal=(-180, 180), sparkle=0):
                 c = ICE
             elif d < 6.5:
                 c = BLUE
-            elif math.sqrt(v) < 1.06:
-                c = VOID if h(x, y, 7) < 0.7 else NAVY
             else:
                 c = NAVY
             px[x, y] = c + (255,)
@@ -276,14 +266,18 @@ def burst_cells():
                     if not (0 <= x < cw and 0 <= y < ch):
                         continue
                     d = math.hypot((x - cx) / r, (y - cy) / ry)
-                    if d > 1 or h(x, y, lv * 9 + k) > keep:
+                    if d > 1:
                         continue
-                    if d > 0.9:
-                        c = WHITE if h(x, y, 2) < 0.5 else ICE
-                    elif d > 0.78:
+                    if d > 0.95:
+                        c = WHITE
+                    elif d > 0.9:
+                        c = ICE
+                    elif d > 0.8:
                         c = BLUE
-                    elif h(x, y, k) < 0.55 * d + 0.1:
-                        c = VOID if h(x, y, 5) < 0.6 else VIOLET
+                    elif d > 0.62:
+                        c = VIOLET
+                    elif d > 0.5:
+                        c = VOID
                     else:
                         continue
                     px[x, y] = c + (255,)
@@ -300,7 +294,7 @@ def burst_cells():
             if k < 2:                                # the flash at the blade
                 d.polygon([(cx, cy - 30 - 30 * lv), (cx + 5 + 2 * lv, cy - 8), (cx, cy + 4), (cx - 5 - 2 * lv, cy - 8)],
                           fill=WHITE)
-            out.append(img)
+            out.append(fade(img, keep) if keep < 1 else img)
     return out
 
 
@@ -314,13 +308,11 @@ def sphere_cells():
         px = img.load()
         for y in range(ch):
             for x in range(cw):
-                dd = math.hypot(x - cx, (y - cy) * 1.1)
-                if dd < r:
-                    edge = dd > r - 3
-                    if edge:
-                        px[x, y] = (BLUE if h(x, y, seed) < 0.6 else ICE) + (255,)
-                    elif h(x, y, seed) < 0.35 + 0.4 * (dd / r) ** 2:      # dense at the rim, thin inside
-                        px[x, y] = (VOID if h(x, y, seed + 1) < 0.5 else VIOLET) + (255,)
+                dd = math.hypot(x - cx, (y - cy) * 1.1) / max(r, 1)
+                if dd < 1:
+                    c = (ICE if dd > 0.97 else BLUE if dd > 0.92 else NAVY if dd > 0.8 else VIOLET if dd > 0.55
+                         else VOID)
+                    px[x, y] = c + (255,)
         return img
 
     out += [orb(R * 0.35, 1), orb(R * 0.75, 2)]
@@ -403,12 +395,51 @@ def blade_cells():
     return out
 
 
+def rift_cells():
+    """Shadow Rush's rift along his path (300x60): a hairline, then a tear of void edged in
+    light opening along it, then splinters."""
+    cw, ch, cy = 300, 60, 30
+    out = []
+
+    def tear(th, glow=True):
+        s4 = 4
+        big = Image.new('RGBA', (cw * s4, ch * s4), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        top, bot = [], []
+        for i in range(31):
+            x = 10 + i * (cw - 20) / 30
+            w = th * math.sin(math.pi * i / 30) ** 0.7
+            top.append((x * s4, (cy - w) * s4))
+            bot.append((x * s4, (cy + w) * s4))
+        if glow:
+            d.polygon([(p[0], p[1] - 3 * s4) for p in top] + [(p[0], p[1] + 3 * s4) for p in reversed(bot)],
+                      fill=BLUE + (255,))
+            d.polygon([(p[0], p[1] - 1.5 * s4) for p in top] + [(p[0], p[1] + 1.5 * s4) for p in reversed(bot)],
+                      fill=ICE + (255,))
+        if th > 1:
+            d.polygon(top + list(reversed(bot)), fill=VOID + (255,))
+        d.line([(10 * s4, cy * s4), ((cw - 10) * s4, cy * s4)], fill=WHITE + (255,), width=s4)
+        return down(big, cw, ch)
+
+    out += [tear(0, False), tear(1), tear(6), tear(12), tear(16), tear(14)]
+    for k in range(2):                                   # splinters
+        img = fade(tear(10 - 4 * k), 0.6 - 0.3 * k)
+        d = ImageDraw.Draw(img)
+        for j in range(18):
+            x = 15 + j * 15 + k * 4
+            y = cy + (-1) ** j * (8 + 6 * k + j % 4)
+            d.polygon([(x, y), (x + 4, y - 2), (x + 2, y + 2)], fill=ICE if j % 2 else WHITE)
+        out.append(img)
+    return out
+
+
 def main(assets):
     cell = cells_png()
     made = {}
     made['k_shadow'] = sheet(os.path.join(assets, 'k_shadow.bmp'), shadow_cells(cell), 120, 96, 4)
     made['k_ghost'] = sheet(os.path.join(assets, 'k_ghost.bmp'), ghost_cells(cell), 120, 96, 9)
     made['k_gust'] = sheet(os.path.join(assets, 'k_gust.bmp'), gust_cells(), 160, 100, 5)
+    made['k_rift'] = sheet(os.path.join(assets, 'k_rift.bmp'), rift_cells(), 300, 60, 4)
     made['k_wave'] = sheet(os.path.join(assets, 'k_wave.bmp'), wave_cells(), 200, 120, 4)
     made['k_burst'] = sheet(os.path.join(assets, 'k_burst.bmp'), burst_cells(), 320, 220, 3)
     made['k_sphere'] = sheet(os.path.join(assets, 'k_sphere.bmp'), sphere_cells(), 160, 160, 4)
