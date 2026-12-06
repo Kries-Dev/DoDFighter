@@ -322,3 +322,30 @@ generated whole by `tools/make_j4jc3.py`, sheet by `tools/make_j4jc3_sheet.py`, 
 | D>J | Fire breath | 290-295 | 100 | one big breath: Firen's flames 35% larger at half Firen's damage (`j4_fire.txt`, object 91, two of them) |
 | DvJ | Pimp hammer | 300-303 | 100 | conjures the big hammer into his hand (`j4_hammer.txt`, object 89): a light weapon like the bat, 200 hp; one at a time (while his hammer is still in play DvJ does nothing and costs nothing, `control.lua`); he carries it at his side, gripped low in his back fist, the shaft tilted 30 degrees back past his shoulder, raises it in both fists to block, and swings it in a slow two-handed overhead slam (back, over his head, down, the head on the ground in front of him), heavy knockdown hits (70-90) with the stone's thud (`combat.lua`); thrown, it is too heavy to fly: 30% of the throw's speed and full gravity, so it drops near the thrower (`weapons.lua`) |
 | DJA | Power charge | 310-318 | 100 HP | ~1 s in a purple aura, then LF2's Jack joins his team with 150 HP (`objects.lua`) |
+
+## Kries (record ID 92)
+
+The user's own character, from his cosplay: short white hair, blue eyes, a long charcoal
+military trench coat, a katana at his hip that comes out only for sword moves. Speed and
+power: Rudolf's mechanics and movement (run 14), every attack box +10%, takes 5% less damage.
+Everything is generated: `tools/make_kries.py` (data), `make_kries_sheet.py` (kries.bmp from
+`art/kries/pack.webp`), `make_kries_fx.py` (objects' art). AutoSprite "Kries"
+`cmxbsoc1300nleio5upu3t3dq`, Idle Lock `cmxbsq6eg001p111osvwqt8ov`, 19 clips.
+
+**The shadow** (object 93) is his core: one per Kries (`objects.lua` retires the old one).
+
+| Input | Move | Frames | Cost | What it does |
+|---|---|---|---|---|
+| A combo | jab, straight, roundhouse | 60-74 | — | unarmed; the roundhouse knocks down |
+| run + A | Firzen's flying kick | 85-89, 94 | — | exactly Firzen's run attack (80, fall 70, dvx 13 dvy -6) with afterimages |
+| roll | Shadow Step | 102-107 | — | no roll: he flickers forward (invulnerable) and leaves the shadow |
+| D>A | Draw Cut | 235-239 | 50 MP | lightning draw; the wave (94) flies ~130 px, hangs 1 s, cuts every 7 ticks, never knocks down |
+| D^A | Rising Eclipse | 245-250 | 75 MP | leaping upward cut in a black-blue crescent (95) that launches; the shadow cuts too |
+| DvA | Severed Space | 260-265 | 150 MP | blade flash, slow sheathe; on the click a sphere of 8 cuts + a knockdown cut (96) opens on the nearest enemy ahead (450 px), and at the shadow |
+| D>J | Shadow Rush | 273-281 | 75 MP | Rudolf's jump sword (his sounds) at twice the distance; the shadow stays at the start |
+| DvJ | Phantom Blades | 290-296 | 100 MP | five spectral swords (97) hover, then fire one after another; the shadow sends five more |
+| DJA | Swap | 300-304 | 25 MP | he and the shadow trade places in a dark flash; refused without a shadow (`control.lua`) |
+
+Running, dashing, the rush, the step and the run attack leave blue afterimages (98); dashes and
+the rush a wind gust (99). `object_data.lua` now keeps an authored opoint/sound on a
+picture-only frame (that is how the running frames spawn afterimages).

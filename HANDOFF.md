@@ -31,6 +31,14 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 (moon-slash roof DvA, parry -> crescent shot); new fighter **J4Jc3 (88)** with four rounds of playtest fixes (see the
 J4Jc3 entries below and `mods/darthnox/README.md`).
 
+**Kries (92), new 2026-12-06:** the user's own swordsman (from his cosplay photo; he first asked for a
+Wesker/Vergil look-alike, declined as protected characters, so the look is original). Rudolf base, shadow
+mechanic, objects 93-99. Full move table in `mods/darthnox/README.md`; Lua in `objects.lua` (shadow tracking,
+mirroring from the shadow, sphere targeting, swap), `control.lua` (swap needs a shadow), `ai.lua` (`kries`).
+Art: 19 AutoSprite clips (95 credits, ~2,800 left) packed in the browser at 96 px and sent back in 10 chunks
+of 240k base64 chars (the device bridge truncates results above ~260k chars). Untested in game: check the shadow
+persists, the swap, the mirrored effects, the run-frame afterimages (object_data opoint change).
+
 **J4Jc3 open points to check with the user:**
 - Hammer strike = two-handed slam built from existing poses (76/28/54/30). If it still looks stiff, generate a real
   two-handed slam clip in AutoSprite (poses with empty gripping hands; place the hammer with wpoints).

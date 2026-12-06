@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""Art for Kries's objects (see make_kries.py), drawn procedurally.
+
+    python3 tools/make_kries_fx.py mods/darthnox/assets
+
+Reads art/kries/cells.png (written by make_kries_sheet.py) for the shadow and the afterimages.
+Palette: blue-black darkness, ice-blue light, white cores. LF2 has no translucency, so
+"see-through" is a hashed dither of the pixels.
+"""
+import math
+import os
+import sys
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from autosprite_to_lf2 import write_bmp
+import make_kries as K
+
+W, H = 120, 96
+VOID, NAVY, BLUE, ICE, WHITE = (14, 16, 34), (34, 44, 96), (60, 120, 235), (150, 210, 255), (245, 250, 255)
+VIOLET = (70, 40, 120)
+
+
+def h(x, y, seed):
+    return ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) % 1000 / 1000
+
+
+def cells_png():
+    im = Image.open('art/kries/cells.png').convert('RGBA')
+    return lambda n: im.crop((n % 4 * W, n // 4 * H, n % 4 * W + W, n // 4 * H + H))
+
+
+def solid(img):
+    return img.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+
+
+def rim(mask, x, y):
+    a = mask.load()
+    return a[x, y] < 128 and any(0 <= x + dx < mask.width and 0 <= y + dy < mask.height and a[x + dx, y + dy] >= 128
+                                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def silhouette(img, phase):
+    """The shadow: his shape in blue-black, a cold blue rim, smoke curling off the top and feet."""
+    m = solid(img)
+    src, ma = img.load(), m.load()
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    px = out.load()
+    for y in range(H):
+        for x in range(W):
+            if ma[x, y] >= 128:
+                r, g, b, _ = src[x, y]
+                l = (r * 30 + g * 59 + b * 11) // 100
+                px[x, y] = (8 + l // 10, 10 + l // 9, 26 + l // 6, 255)
+            elif rim(m, x, y) and h(x, y, phase) < 0.85:
+                px[x, y] = BLUE + (255,) if h(x, y, phase + 9) < 0.6 else ICE + (255,)
+    for k in range(14):                                  # wisps rising off him
+        x = int(30 + h(k, phase, 3) * 60)
+        top = next((y for y in range(H) if ma[x, y] >= 128), None)
+        if top is None:
+            continue
+        for j in range(1, 9):
+            X, Y = x + int(2 * math.sin((j + phase) * 0.9)), top - j * 2
+            if 0 <= X < W and 0 <= Y < H and px[X, Y][3] == 0 and (j + k + phase) % 3:
+                px[X, Y] = NAVY + (255,) if j < 5 else VOID + (255,)
+    for x in range(30, 92):                              # dark smoke pooled at his feet
+        for y in range(84, 95):
+            if h(x, y, phase) < 0.55 - abs(x - 60) / 70 and px[x, y][3] == 0:
+                px[x, y] = VOID + (255,) if h(x, y, 5) < 0.6 else NAVY + (255,)
+    return out
+
+
+def ghost(img, keep, seed):
+    """An afterimage: his shape in ice blue, thinned by a dither (keep = share of pixels left)."""
+    m = solid(img)
+    src, ma = img.load(), m.load()
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    px = out.load()
+    for y in range(H):
+        for x in range(W):
+            if ma[x, y] >= 128 and h(x, y, seed) < keep:
+                r, g, b, _ = src[x, y]
+                l = (r * 30 + g * 59 + b * 11) // 100
+                px[x, y] = (30 + l // 3, 80 + l // 2, min(255, 170 + l // 2), 255)
+            elif rim(m, x, y) and h(x, y, seed + 1) < keep:
+                px[x, y] = ICE + (255,)
+    return out
+
+
+def fade(img, keep, seed):
+    out = img.copy()
+    px = out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            if px[x, y][3] and h(x, y, seed) >= keep:
+                px[x, y] = (0, 0, 0, 0)
+    return out
+
+
+def harden(img):
+    """Supersampled drawing -> hard alpha at its own size."""
+    a = img.getchannel('A').point(lambda v: 255 if v >= 110 else 0)
+    img = img.copy()
+    img.putalpha(a)
+    return img
+
+
+def down(big, w, h):
+    return harden(big.resize((w, h), Image.LANCZOS))
+
+
+def glow_arc(w, hgt, box, start, end, width, s=4, dark=True):
+    """A crescent stroke: a dark outer band, blue glow, an ice body and a white core."""
+    big = Image.new('RGBA', (w * s, hgt * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    bx = [v * s for v in box]
+    layers = ([(VOID, 1.0), (NAVY, 0.8)] if dark else []) + [(BLUE, 0.62), (ICE, 0.42), (WHITE, 0.2)]
+    for colour, f in layers:
+        wd = max(1, int(width * s * f))
+        d.arc(bx, start, end, fill=colour + (255,), width=wd)
+    return big
+
+
+def crescent(cw, ch, cx, cy, a, b, t, reveal=(-180, 180), sparkle=0):
+    """A filled crescent slash, convex to the right: the outer ellipse (a, b) minus the same
+    ellipse pulled back by t px. Bright white at the outer (leading) edge, ice, blue, then a
+    dark navy/void trailing edge. Only angles in reveal (degrees, 0 = front) are drawn."""
+    img = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(ch):
+        for x in range(cw):
+            u = ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2
+            v = ((x - cx + t) / a) ** 2 + ((y - cy) / b) ** 2
+            if u > 1 or v <= 1:
+                continue
+            ang = math.degrees(math.atan2((y - cy) / b, (x - cx) / a))
+            if not reveal[0] <= ang <= reveal[1]:
+                continue
+            d = (1 - math.sqrt(u)) * min(a, b) * 1.6          # px in from the outer edge
+            if d < 1.6:
+                c = WHITE
+            elif d < 3.5:
+                c = ICE
+            elif d < 6.5:
+                c = BLUE
+            elif math.sqrt(v) < 1.06:
+                c = VOID if h(x, y, 7) < 0.7 else NAVY
+            else:
+                c = NAVY
+            px[x, y] = c + (255,)
+    for j in range(sparkle):
+        ang = math.radians(reveal[0] + (reveal[1] - reveal[0]) * h(j, sparkle, 3))
+        x, y = cx + a * math.cos(ang) * (1.02 + 0.08 * h(j, 1, 4)), cy + b * math.sin(ang)
+        if 0 <= x < cw - 2 and 0 <= y < ch - 2:
+            px[int(x), int(y)] = WHITE + (255,)
+            px[int(x) + 1, int(y)] = ICE + (255,)
+    return img
+
+
+def sheet(path, cells, cw, ch, cols):
+    rows = -(-len(cells) // cols)
+    full = Image.new('RGBA', (cols * cw, rows * ch), (0, 0, 0, 0))
+    for i, c in enumerate(cells):
+        full.paste(c, (i % cols * cw, i // cols * ch))
+    rgb = Image.new('RGB', full.size, (0, 0, 0))
+    rgb.paste(full.convert('RGB'), mask=full.getchannel('A'))
+    q = rgb.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    pal = q.getpalette()[:255 * 3]
+    pal += [0] * (255 * 3 - len(pal))
+    colours = [tuple(pal[i * 3:i * 3 + 3]) for i in range(255)]
+    colours = [c if c != (0, 0, 0) else (8, 8, 8) for c in colours]
+    alpha, qp = full.getchannel('A').load(), q.load()
+    SW, SH = cols * (cw + 1), rows * (ch + 1)
+    out = [[0] * SW for _ in range(SH)]
+    for i in range(len(cells)):
+        ox, oy = i % cols, i // cols
+        for y in range(ch):
+            for x in range(cw):
+                X, Y = ox * cw + x, oy * ch + y
+                if alpha[X, Y] >= 128:
+                    out[oy * (ch + 1) + y][ox * (cw + 1) + x] = qp[X, Y] + 1
+    write_bmp(path, SW, SH, [(0, 0, 0)] + colours, out)
+    return full
+
+
+# ------------------------------------------------------------------------------------------
+def shadow_cells(cell):
+    idle = [silhouette(cell(p), k) for k, p in enumerate(K.IDLE)]
+    acts = [silhouette(cell(K.RISE[3]), 7), silhouette(cell(K.SHEATHE[3]), 8), silhouette(cell(K.SUMMON[1]), 9)]
+    gone = [fade(silhouette(cell(K.IDLE[0]), 10 + k), keep, k) for k, keep in enumerate((0.6, 0.3, 0.1))]
+    return idle + acts + gone
+
+
+def ghost_cells(cell):
+    out = []
+    for i, p in enumerate(K.GHOST_SRC):
+        out += [ghost(cell(p), keep, i * 3 + k) for k, keep in enumerate((0.8, 0.5, 0.22))]
+    return out
+
+
+def gust_cells():
+    cw, ch, cx, cy = 160, 100, 120, 70
+    out = []
+    for k in range(5):                                   # wind gust: streaks fanning back from him
+        s = 4
+        big = Image.new('RGBA', (cw * s, ch * s), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        grow = (k + 1) / 5
+        for j in range(9):
+            y = cy - 50 + j * 8 + int(4 * math.sin(j * 1.7 + k))
+            x1 = cx - 10 - int(h(j, k, 1) * 12)
+            x0 = x1 - int((40 + 70 * h(j, 2, 3)) * grow)
+            col = WHITE if j % 3 == 0 else ICE if j % 3 == 1 else BLUE
+            d.line([(x0 * s, y * s), (x1 * s, (y - 2) * s)], fill=col + (255,), width=s * (2 if j % 3 == 0 else 1))
+        r = 14 + 22 * grow                                # a swirl of air
+        d.arc([(cx - 30 - r) * s, (cy - 24 - r) * s, (cx - 30 + r) * s, (cy - 24 + r) * s], 120, 300,
+              fill=ICE + (255,), width=2 * s)
+        img = down(big, cw, ch)
+        out.append(fade(img, 1.0 - k * 0.17, k) if k >= 3 else img)
+    for k in range(5):                                   # dark flash: a slit of light, a ring of void
+        s = 4
+        big = Image.new('RGBA', (cw * s, ch * s), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        fx, fy = 80, 85
+        r = 10 + k * 12
+        d.ellipse([(fx - r * 1.3) * s, (fy - 40 - r) * s, (fx + r * 1.3) * s, (fy - 40 + r) * s],
+                  outline=VOID + (255,), width=(8 - k) * s)
+        d.ellipse([(fx - r * 1.3 + 4) * s, (fy - 40 - r + 4) * s, (fx + r * 1.3 - 4) * s, (fy - 40 + r - 4) * s],
+                  outline=VIOLET + (255,), width=2 * s)
+        if k < 3:
+            hw = (6 - 2 * k)
+            d.polygon([(fx * s, (fy - 92) * s), ((fx + hw) * s, (fy - 40) * s), (fx * s, fy * s),
+                       ((fx - hw) * s, (fy - 40) * s)], fill=ICE + (255,))
+            d.line([(fx * s, (fy - 88) * s), (fx * s, (fy - 4) * s)], fill=WHITE + (255,), width=2 * s)
+        for j in range(12):
+            a = j / 12 * 2 * math.pi + k
+            rr = r * (1.2 + 0.5 * h(j, k, 4))
+            x, y = fx + math.cos(a) * rr * 1.3, fy - 40 + math.sin(a) * rr
+            d.rectangle([x * s, y * s, (x + 2) * s, (y + 2) * s], fill=(ICE if j % 2 else WHITE) + (255,))
+        img = down(big, cw, ch)
+        out.append(fade(img, 1.0 - max(0, k - 2) * 0.3, k + 20))
+    return out
+
+
+def wave_cells():
+    cw, ch = 200, 120
+    out = []
+    for k in range(4):                                   # 0-3 the slash opening out
+        g = 0.55 + 0.15 * k
+        out.append(crescent(cw, ch, 60, 60, 110 * g + 20, 54 * g, 20 + 14 * g, sparkle=4 * k))
+    full = out[3]
+    for k in range(4):                                   # 4-7 hanging: flicker and sparks
+        img = crescent(cw, ch, 60 + (k % 2), 60, 130, 54, 34, sparkle=14)
+        out.append(fade(img, 0.9 if k % 2 else 1.0, k))
+    for k, keep in enumerate((0.6, 0.35, 0.15)):         # 8-10 fading
+        out.append(fade(full, keep, 30 + k))
+    out.append(Image.new('RGBA', (cw, ch), (0, 0, 0, 0)))
+    return out
+
+
+def eclipse_cells():
+    cw, ch = 140, 200
+    cx, cy, a, b, t = 40, 104, 80, 92, 34
+    out = []
+    for k, top in enumerate((60, 20, -20, -60, -90)):    # sweeps from low in front up overhead
+        out.append(crescent(cw, ch, cx, cy, a, b, t, reveal=(top, 95), sparkle=6 + 2 * k))
+    out.append(fade(out[4], 0.7, 5))
+    out.append(fade(out[4], 0.4, 6))
+    out.append(fade(out[4], 0.15, 7))
+    return out
+
+
+def sphere_cells():
+    cw = ch = 160
+    cx, cy, R = 80, 90, 62
+    out = []
+
+    def orb(r, seed):
+        img = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+        px = img.load()
+        for y in range(ch):
+            for x in range(cw):
+                dd = math.hypot(x - cx, (y - cy) * 1.1)
+                if dd < r:
+                    edge = dd > r - 3
+                    if edge:
+                        px[x, y] = (BLUE if h(x, y, seed) < 0.6 else ICE) + (255,)
+                    elif h(x, y, seed) < 0.35 + 0.4 * (dd / r) ** 2:      # dense at the rim, thin inside
+                        px[x, y] = (VOID if h(x, y, seed + 1) < 0.5 else VIOLET) + (255,)
+        return img
+
+    out += [orb(R * 0.35, 1), orb(R * 0.75, 2)]
+    for k in range(4):                                   # cuts: bright lines slicing through it
+        img = orb(R, 3 + k)
+        s = 4
+        big = Image.new('RGBA', (cw * s, ch * s), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        for j in range(4):
+            a = math.pi * h(j, k, 11)
+            L = R * (0.9 + 0.3 * h(j, k, 12))
+            ox, oy = cx + (h(j, k, 13) - 0.5) * 30, cy + (h(j, k, 14) - 0.5) * 30
+            p0 = ((ox - math.cos(a) * L) * s, (oy - math.sin(a) * L) * s)
+            p1 = ((ox + math.cos(a) * L) * s, (oy + math.sin(a) * L) * s)
+            d.line([p0, p1], fill=BLUE + (255,), width=6 * s)
+            d.line([p0, p1], fill=ICE + (255,), width=3 * s)
+            d.line([p0, p1], fill=WHITE + (255,), width=1 * s)
+        img.alpha_composite(down(big, cw, ch))
+        out.append(img)
+    s = 4                                                # final: a white cross splitting the sphere
+    big = Image.new('RGBA', (cw * s, ch * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    for a in (0.6, 2.5):
+        p0 = ((cx - math.cos(a) * 78) * s, (cy - math.sin(a) * 78) * s)
+        p1 = ((cx + math.cos(a) * 78) * s, (cy + math.sin(a) * 78) * s)
+        for col, wd in ((NAVY, 14), (BLUE, 10), (ICE, 6), (WHITE, 3)):
+            d.line([p0, p1], fill=col + (255,), width=wd * s)
+    final = orb(R + 6, 9)
+    final.alpha_composite(down(big, cw, ch))
+    out.append(final)
+    for k in range(4):                                   # shatter: shards flying outward
+        img = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for j in range(26):
+            a = 2 * math.pi * h(j, 1, 21)
+            rr = R * (0.6 + 0.25 * k + 0.3 * h(j, 2, 22))
+            x, y = cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.9
+            if h(j, k, 23) < 1.0 - k * 0.22:
+                L = 6 - k
+                d.polygon([(x, y), (x + math.cos(a) * L, y + math.sin(a) * L), (x + 2, y + 1)],
+                          fill=(ICE if j % 3 else WHITE) if j % 2 else VIOLET)
+        out.append(img)
+    out.append(Image.new('RGBA', (cw, ch), (0, 0, 0, 0)))
+    return out
+
+
+def blade_cells():
+    cw, ch, s = 96, 32, 4
+
+    def blade(glow, trail=0):
+        big = Image.new('RGBA', (cw * s, ch * s), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        y = 16
+        if trail:
+            for j in range(5):
+                d.line([((4 - j * 0) * s, (y - 6 + j * 3) * s), ((10 + trail * 6) * s, (y - 6 + j * 3) * s)],
+                       fill=(BLUE if j % 2 else ICE) + (255,), width=s)
+        if glow:
+            d.polygon([(18 * s, (y - 6) * s), (88 * s, (y - 2) * s), (94 * s, y * s), (88 * s, (y + 3) * s),
+                       (18 * s, (y + 5) * s)], fill=BLUE + (255,))
+        d.polygon([(20 * s, (y - 3) * s), (86 * s, (y - 1) * s), (92 * s, y * s), (86 * s, (y + 1) * s),
+                   (20 * s, (y + 2) * s)], fill=ICE + (255,))
+        d.line([(22 * s, (y - 1) * s), (88 * s, y * s)], fill=WHITE + (255,), width=s)
+        d.rectangle([16 * s, (y - 7) * s, 19 * s, (y + 7) * s], fill=NAVY + (255,))          # guard
+        d.rectangle([4 * s, (y - 2) * s, 16 * s, (y + 2) * s], fill=VOID + (255,))           # hilt
+        d.rectangle([4 * s, (y - 2) * s, 16 * s, (y + 2) * s], outline=BLUE + (255,), width=s)
+        return down(big, cw, ch)
+
+    full = blade(True)
+    out = [fade(full, 0.3, 1), fade(full, 0.65, 2), blade(False), full, blade(True, 1), blade(True, 2)]
+    for k in range(3):
+        img = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for j in range(12):
+            x = 20 + j * 6 + int((h(j, k, 1) - 0.5) * 6 * (k + 1))
+            y = 16 + int((h(j, k, 2) - 0.5) * 8 * (k + 1))
+            if h(j, k, 3) < 1 - k * 0.3:
+                d.polygon([(x, y), (x + 4, y - 1), (x + 2, y + 2)], fill=ICE if j % 2 else WHITE)
+        out.append(img)
+    return out
+
+
+def main(assets):
+    cell = cells_png()
+    made = {}
+    made['k_shadow'] = sheet(os.path.join(assets, 'k_shadow.bmp'), shadow_cells(cell), 120, 96, 4)
+    made['k_ghost'] = sheet(os.path.join(assets, 'k_ghost.bmp'), ghost_cells(cell), 120, 96, 9)
+    made['k_gust'] = sheet(os.path.join(assets, 'k_gust.bmp'), gust_cells(), 160, 100, 5)
+    made['k_wave'] = sheet(os.path.join(assets, 'k_wave.bmp'), wave_cells(), 200, 120, 4)
+    made['k_eclipse'] = sheet(os.path.join(assets, 'k_eclipse.bmp'), eclipse_cells(), 140, 200, 4)
+    made['k_sphere'] = sheet(os.path.join(assets, 'k_sphere.bmp'), sphere_cells(), 160, 160, 4)
+    made['k_blade'] = sheet(os.path.join(assets, 'k_blade.bmp'), blade_cells(), 96, 32, 3)
+    for name, img in made.items():
+        bg = Image.new('RGBA', img.size, (70, 70, 90, 255))
+        bg.alpha_composite(img)
+        bg.convert('RGB').save(f'/tmp/{name}.png')
+    print('wrote', ', '.join(f'{n}.bmp' for n in made))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

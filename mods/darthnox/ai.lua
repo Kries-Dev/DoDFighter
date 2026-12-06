@@ -18,7 +18,7 @@ local complete = constants.combo_states.complete
 local kinds = constants.record_kinds
 local states = constants.frame_states
 
-local DARTHNOX, MATHILDE, COD1EH, IRONHIDE, URRBOT, DSS, BENNIWR, EISOMARTO, J4JC3 = 61, 63, 68, 74, 76, 80, 81, 83, 88
+local DARTHNOX, MATHILDE, COD1EH, IRONHIDE, URRBOT, DSS, BENNIWR, EISOMARTO, J4JC3, KRIES = 61, 63, 68, 74, 76, 80, 81, 83, 88, 92
 local FACING_RIGHT = 0
 
 local function random(range) return engine.random(range) end
@@ -279,6 +279,21 @@ local function j4jc3(state, S, T, dx, dz, skill)
     end
 end
 
+local function kries(state, S, T, dx, dz, skill)
+    local mp = S.mp
+    if not ready(S) then return end
+    local ahead = facing_target(S, T)
+    local objects = require("base/game/objects")
+    local shadow = objects.kries_shadow and objects.kries_shadow(state, S)
+    if shadow and mp >= 25 and math.abs(T.x_int - shadow.x_int) < 70 and math.abs(T.z_int - shadow.z_int) < 30
+       and dx > 150 and chance(10, skill) then start(S, combo.jump_attack) return end                         -- swap next to them
+    if dz < 12 and dx < 60 and mp >= 75 and chance(15, skill) then start(S, combo.up_attack) return end           -- rising eclipse
+    if dz < 40 and dx > 100 and dx < 420 and mp >= 150 and ahead and chance(25, skill) then start(S, combo.down_attack) return end  -- severed space
+    if dz < 20 and dx > 60 and dx < 260 and mp >= 50 and chance(20, skill) then forward(S, T, true) return end    -- draw cut
+    if dz < 30 and dx > 200 and mp >= 100 and ahead and chance(25, skill) then start(S, combo.down_jump) return end      -- phantom blades
+    if dz < 20 and dx > 180 and dx < 420 and mp >= 75 and chance(18, skill) then forward(S, T, false) return end -- shadow rush
+end
+
 return function(base)
     local control = base.control
 
@@ -286,7 +301,7 @@ return function(base)
         local result = control(state, index, mode, context)
         local S = state.items[index]
         local id = S and S.record.id
-        if (id == DARTHNOX or id == MATHILDE or id == COD1EH or id == IRONHIDE or id == URRBOT or id == DSS or id == BENNIWR or id == EISOMARTO or id == J4JC3) and S.hp > 0 and not S.human then
+        if (id == DARTHNOX or id == MATHILDE or id == COD1EH or id == IRONHIDE or id == URRBOT or id == DSS or id == BENNIWR or id == EISOMARTO or id == J4JC3 or id == KRIES) and S.hp > 0 and not S.human then
             local T = nearest_enemy(state, S)
             if T then
                 local dx, dz = math.abs(T.x_int - S.x_int), math.abs(T.z_int - S.z_int)
@@ -299,6 +314,7 @@ return function(base)
                 elseif id == BENNIWR then benniwr(state, S, T, dx, dz, skill)
                 elseif id == EISOMARTO then eisomarto(state, S, T, dx, dz, skill)
                 elseif id == J4JC3 then j4jc3(state, S, T, dx, dz, skill)
+                elseif id == KRIES then kries(state, S, T, dx, dz, skill)
                 else cod1eh(state, S, T, dx, dz, skill) end
             end
         end

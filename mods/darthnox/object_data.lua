@@ -41,11 +41,15 @@ local FIGHTERS = {
     -- J4Jc3 over Mark: slow and heavy, every attack box +15% (the user, 2026-12-05); his own
     -- inputs only (Mark's D>J charge is not his)
     ["mods/darthnox/j4jc3.txt"] = {base = 32, own_inputs = true, damage = 1.15},
+    -- Kries over Rudolf: speed and power, every attack box +10% (the user, 2026-12-06); own inputs
+    ["mods/darthnox/kries.txt"] = {base = 5, own_inputs = true, damage = 1.10},
 }
 local INPUT_STATES = {[0] = true, [1] = true, [7] = true}   -- standing, walking, defend
 -- Objects that hit harder than written, with their owner (DarthNox's crescent).
 local OBJECT_DAMAGE = {["mods/darthnox/crescent.txt"] = 1.10, ["mods/darthnox/moon.txt"] = 1.10, ["mods/darthnox/moon_shot.txt"] = 1.10,
-    ["mods/darthnox/j4_bolt.txt"] = 1.15, ["mods/darthnox/j4_fire.txt"] = 0.575}   -- fire breath: half of Firen x 1.15
+    ["mods/darthnox/j4_bolt.txt"] = 1.15, ["mods/darthnox/j4_fire.txt"] = 0.575,   -- fire breath: half of Firen x 1.15
+    ["mods/darthnox/k_wave.txt"] = 1.10, ["mods/darthnox/k_eclipse.txt"] = 1.10, ["mods/darthnox/k_sphere.txt"] = 1.10,
+    ["mods/darthnox/k_blade.txt"] = 1.10}   -- fire breath: half of Firen x 1.15
 
 -- Attack boxes (kind 0) of every frame hit `factor` times as hard. Boxes are copied
 -- first: an inherited frame shares them with the stock fighter's own data.
@@ -196,6 +200,10 @@ return function(base)
                     end
                     own.wpoint = point
                 end
+                -- An authored opoint or sound on a picture-only frame is kept (Kries's afterimages
+                -- and gusts on his running and dashing frames).
+                if mine and mine.opoint and (mine.opoint.kind or 0) > 0 then own.opoint = mine.opoint end
+                if mine and mine.sound and mine.sound ~= "" then own.sound = mine.sound end
                 local swap = fighter.sounds
                 if swap and own.sound and swap[own.sound:lower()] then own.sound = swap[own.sound:lower()] end
                 own.picture = (mine and mine.picture) or IDLE_PICTURE

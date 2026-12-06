@@ -9,7 +9,7 @@
 -- armor multipliers: damage taken is x 100/armor, so 0.91 = +10%
 -- (2026-11-20, the user: DarthNox and Cod1eh take normal damage again, Mathilde +10%
 -- instead of +25%)
-local DEFENCE = {[63] = 0.91, [88] = 1.176}   -- Mathilde takes +10%; J4Jc3 takes 15% less (100/1.176)
+local DEFENCE = {[63] = 0.91, [88] = 1.176, [92] = 1.0526}   -- Mathilde takes +10%; J4Jc3 15% less (100/1.176); Kries 5% less
 
 -- stage -> its music (WMA 8, tools/to_wma.ps1)
 local MUSIC = {

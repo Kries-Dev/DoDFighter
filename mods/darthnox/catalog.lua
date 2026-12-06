@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68, J4Jc3 88; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
--- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87, 89-91) and our stages without editing base scripts.
+-- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68, J4Jc3 88, Kries 92; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
+-- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87, 89-91, 93-99) and our stages without editing base scripts.
 
 return function(base)
     -- Our fighters (object type 0) and the objects their frames spawn (opoint
@@ -20,6 +20,7 @@ return function(base)
         {id = 81, path = "mods/darthnox/benniwr.txt", hidden = true},   -- BenniWr: Clide (YinYin Falcon) with the user's sprites
         {id = 83, path = "mods/darthnox/eisomarto.txt", hidden = true}, -- Eisomarto: Leo with the user's sprites
         {id = 88, path = "mods/darthnox/j4jc3.txt"},                    -- J4Jc3: pimp brawler over Mark's mechanics
+        {id = 92, path = "mods/darthnox/kries.txt"},                    -- Kries: shadow swordsman over Rudolf's mechanics
     }
     local spawned = {
         {id = 62, kind = 3, path = "mods/darthnox/crescent.txt"},   -- DarthNox's crescent
@@ -42,6 +43,13 @@ return function(base)
         {id = 89, kind = 1, path = "mods/darthnox/j4_hammer.txt"},  -- J4Jc3's pimp hammer (DvJ, a light weapon)
         {id = 90, kind = 3, path = "mods/darthnox/j4_bolt.txt"},    -- J4Jc3's lightning bolt (DvA)
         {id = 91, kind = 3, path = "mods/darthnox/j4_fire.txt"},    -- J4Jc3's fire breath (D>J)
+        {id = 93, kind = 3, path = "mods/darthnox/k_shadow.txt"},   -- Kries's shadow (objects.lua keeps one)
+        {id = 94, kind = 3, path = "mods/darthnox/k_wave.txt"},     -- Kries's Draw Cut wave (D>A)
+        {id = 95, kind = 3, path = "mods/darthnox/k_eclipse.txt"},  -- Kries's Rising Eclipse crescent (D^A)
+        {id = 96, kind = 3, path = "mods/darthnox/k_sphere.txt"},   -- Kries's Severed Space (DvA)
+        {id = 97, kind = 3, path = "mods/darthnox/k_blade.txt"},    -- Kries's phantom blade (DvJ)
+        {id = 98, kind = 3, path = "mods/darthnox/k_ghost.txt"},    -- Kries's afterimages
+        {id = 99, kind = 3, path = "mods/darthnox/k_gust.txt"},     -- Kries's wind gust and swap flash
     }
     -- Our stages (bg ids must not clash with the stock list; see docs/STAGES.md).
     local stages_added = {
