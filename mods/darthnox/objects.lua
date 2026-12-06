@@ -13,13 +13,13 @@ local CLONE_HP, CLONE_MP = 15, 5
 local J4JC3, JACK, ALLY_HP, HAMMER = 88, 33, 150, 89
 
 -- Kries (92) and his shadow (93). One shadow per Kries: a new one retires the old (its fade,
--- frame 80). Void Surge's burst (240-242), Severed Space (264) and Phantom Blades (291-295)
+-- frame 80). Void Surge's burst (240-242), Severed Space (264) and Phantom Flurry's cross cut (297)
 -- spawn a second time from where the shadow stands, and the shadow strikes the pose. The
 -- sphere of Severed Space (96) opens on the nearest enemy in front of him (450 px), else
 -- 150 px ahead. Swap (301): he and the shadow trade places; a flash at both spots.
 local KRIES, SHADOW, SPHERE, GUST = 92, 93, 96, 99
 local SHADOW_GONE = 80
-local MIRROR = {[240] = 50, [241] = 50, [242] = 50, [264] = 60, [291] = 70, [292] = -1, [293] = -1, [294] = -1, [295] = -1}
+local MIRROR = {[240] = 50, [241] = 50, [242] = 50, [264] = 60, [297] = 50}   -- 297: Phantom Flurry's cross cut
 local SWAP_FRAME, SPHERE_FRAME, SPHERE_REACH = 301, 264, 450
 local CHARACTER = 0
 

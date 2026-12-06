@@ -290,7 +290,7 @@ local function kries(state, S, T, dx, dz, skill)
     if dz < 12 and dx < 60 and mp >= 75 and chance(15, skill) then start(S, combo.up_attack) return end           -- rising eclipse
     if dz < 40 and dx > 100 and dx < 420 and mp >= 150 and ahead and chance(25, skill) then start(S, combo.down_attack) return end  -- severed space
     if dz < 20 and dx > 60 and dx < 260 and mp >= 50 and chance(20, skill) then forward(S, T, true) return end    -- draw cut
-    if dz < 30 and dx > 200 and mp >= 100 and ahead and chance(25, skill) then start(S, combo.down_jump) return end      -- phantom blades
+    if dz < 14 and dx > 30 and dx < 110 and mp >= 100 and ahead and chance(20, skill) then start(S, combo.down_jump) return end      -- phantom flurry
     if dz < 20 and dx > 180 and dx < 420 and mp >= 75 and chance(18, skill) then forward(S, T, false) return end -- shadow rush
     -- The stock AI plays him like Rudolf, who throws stars from afar: walk in instead of punching air.
     if ready(S) and (dx > 75 or dz > 14) then

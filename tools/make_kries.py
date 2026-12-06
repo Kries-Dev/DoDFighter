@@ -25,7 +25,8 @@ Running, dashing, the rush and the step leave blue afterimages (object 98), dash
   - DvA  Severed Space: he flashes the blade and sheathes it; on the click a sphere of cuts (96)
     opens on the nearest enemy in front of him (objects.lua), 8 small cuts and a final one that
     knocks down.
-  - DvJ  Phantom Blades: five spectral swords (97) appear around him and fire one after another.
+  - DvJ  Phantom Flurry: a lunging combo of three cuts drawn in light and a cross cut that knocks
+    down; the shadow throws the cross cut too.
 
 Art: AutoSprite character "Kries" (cmxbsoc1300nleio5upu3t3dq), Idle Lock cmxbsq6eg001p111osvwqt8ov;
 tools/make_kries_sheet.py builds kries.bmp, tools/make_kries_fx.py the objects' art.
@@ -36,7 +37,7 @@ import re
 import sys
 
 CX, CY = 60, 92
-ROWS = 28
+ROWS = 30
 CELL = (120, 96, ROWS)
 BODY = (CX - 18, CY - 76, 36, 76)
 
@@ -50,17 +51,20 @@ SUMMON, JSLASH, CROUCH = (60, 61, 62), (64, 65, 66, 67), (68, 69, 70)
 GRAB, ICE, BURN = (72, 73, 74, 75), (76, 77), (80, 81, 82)
 VANISH = (84, 85, 86, 87)               # dissolving into blue-black smoke (made in the sheet script)
 SKICK, STAB = (88, 89, 90, 91), (92, 93, 94)
-FKICK = (104, 105, 106, 107, 108, 109)   # the user's drawing of Firzen's run kick (Firzen pics 17,18,19,29,39,49)       # spinning side kick; blade driven into the ground
+FKICK = (104, 105, 106, 107, 108, 109)
+FLURRY = (112, 113, 114, 115, 116, 117, 118, 119)   # the slash flurry clip (DvJ)   # the user's drawing of Firzen's run kick (Firzen pics 17,18,19,29,39,49)       # spinning side kick; blade driven into the ground
 AURA = ((96, 97), (98, 99), (100, 101))            # kneeling over the blade, charge levels 1-3
 
 # Objects (catalog.lua)
 SHADOW, WAVE, BURST, SPHERE, BLADE, GHOST, GUST = 93, 94, 95, 96, 97, 98, 99
 # Afterimage sources: each one is a ghost action (3 fading frames) in k_ghost.txt
-GHOST_SRC = DASH + IAIDO[2:] + FKICK[:4] + (VANISH[1],) + JKICK[1:]
+GHOST_SRC = DASH + IAIDO[2:] + (VANISH[1],) + JKICK[1:]
 GHOST_ACT = {p: i * 3 for i, p in enumerate(GHOST_SRC)}
 FLASH = 20                              # k_gust action: the dark flash of a swap
 RIFT = 40                               # k_gust action: Shadow Rush's delayed cut along the path
+SLASH_H, SLASH_UP, SLASH_DOWN, SLASH_X = 60, 70, 80, 90   # k_gust actions: Phantom Flurry's cuts
 RIFT_C = (150, 30)
+SLASH_C = (80, 60)
 BURST_LEVEL = (0, 50, 100)              # k_burst actions: Void Surge level 1, 2, 3
 
 DRAW_MP, SURGE_MP, SPACE_MP, RUSH_MP, BLADES_MP, SWAP_MP = 50, 75, 150, 75, 100, 25
@@ -102,6 +106,11 @@ def bdy(x, y, w, h):
 def opoint(oid, x, y, action=0, kind=1, facing=0, dvx=0, dvy=0):
     return (f'   opoint:\n      kind: {kind}  x: {x}  y: {y}  action: {action}  dvx: {dvx}  dvy: {dvy}  oid: {oid}'
             f'  facing: {facing}\n   opoint_end:\n')
+
+
+def flurry_cut():
+    """One cut of the flurry: light, quick to land again (vrest 3), keeps them in front of him."""
+    return itr(CX - 4, CY - 72, 84, 66, dvx=3, fall=8, vrest=3, bdefend=16, injury=14, zwidth=14)
 
 
 def ghost(picture):
@@ -203,10 +212,10 @@ FRAMES = [
     frame(82, 'jump_attack', KICK[3], 3, 12, 999, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
     # run attack: Firzen's flying spin kick (firzen.dat 85, 71-75): his timing, speeds, box and
     # knockback; the hop, the turn, the leg out, the landing; damage 75% of Firzen's (55 x 1.10)
-    frame(85, 'run_attack', FKICK[0], 3, 1, 86, dvx=9, extra=ghost(FKICK[0])),
-    frame(86, 'run_attack', FKICK[1], 3, 1, 87, dvx=7, extra=ghost(FKICK[1])),
+    frame(85, 'run_attack', FKICK[0], 3, 1, 86, dvx=9),
+    frame(86, 'run_attack', FKICK[1], 3, 1, 87, dvx=7),
     frame(87, 'run_attack', FKICK[2], 3, 1, 88, dvx=7, sound='data\\007.wav'),
-    frame(88, 'run_attack', FKICK[3], 3, 2, 89, dvx=7, extra=ghost(FKICK[3]) +
+    frame(88, 'run_attack', FKICK[3], 3, 6, 89, dvx=4, extra=
           itr(CX - 29, CY - 65, 72, 26, dvx=13, dvy=-6, fall=70, vrest=10, bdefend=60, injury=55)),
     frame(89, 'run_attack', FKICK[4], 3, 2, 94, dvx=7),
     frame(94, 'run_attack', FKICK[5], 3, 2, 999, sound='data\\012.wav'),
@@ -272,7 +281,7 @@ FRAMES = [
     '# DvA  Severed Space: the blade flashes out, he sheathes it slowly; on the click the\n'
     '# sphere of cuts (96) opens on the nearest enemy ahead (objects.lua), and at his shadow.',
     frame(260, 'severed_space', IAIDO[0], 3, 3, 261, mp=SPACE_MP),
-    frame(261, 'severed_space', IAIDO[2], 3, 1, 262, sound=DRAW_SND, extra=ghost(IAIDO[2])),
+    frame(261, 'severed_space', IAIDO[2], 3, 1, 262, sound=DRAW_SND),
     frame(262, 'severed_space', SHEATHE[1], 3, 4, 263),
     frame(263, 'severed_space', SHEATHE[2], 3, 4, 264),
     frame(264, 'severed_space', SHEATHE[3], 3, 2, 265, sound=CLICK_SND, extra=opoint(SPHERE, CX + 150, CY)),
@@ -293,12 +302,23 @@ FRAMES = [
     frame(278, 'shadow_rush', IAIDO[3], 3, 2, 279, dvx=STOP, extra=ghost(IAIDO[3])),
     frame(279, 'shadow_rush', IAIDO[3], 3, 9, 999, extra=opoint(GUST, CX - 150, CY - 30, action=RIFT)),
 
-    '# DvJ  Phantom Blades: hand out; five spectral swords (97) appear around him, each hovers\n'
-    '# a moment, then flies, one after another. The shadow summons its own.',
-    frame(290, 'phantom_blades', SUMMON[0], 3, 2, 291, mp=BLADES_MP, sound=BLADE_SND),
-    *[frame(291 + k, 'phantom_blades', SUMMON[1 + k % 2], 3, 2, 292 + k,
-            extra=opoint(BLADE, CX - 34 + (-6, 14, -14, 22, 4)[k], CY - (96, 66, 50, 36, 80)[k])) for k in range(5)],
-    frame(296, 'phantom_blades', SUMMON[2], 3, 8, 999),
+    '# DvJ  Phantom Flurry: a lunging combo of cuts, each with its slash drawn in light (k_gust\n'
+    '# actions 60/70/80), and a last cross cut (action 90, it carries the knockdown) - which the\n'
+    '# shadow throws too, where it stands (objects.lua).',
+    frame(290, 'phantom_flurry', FLURRY[0], 3, 1, 291, mp=BLADES_MP),
+    frame(291, 'phantom_flurry', FLURRY[1], 3, 1, 292, dvx=5, sound=DRAW_SND,
+          extra=opoint(GUST, CX + 40, CY - 40, action=SLASH_H) + flurry_cut()),
+    frame(292, 'phantom_flurry', FLURRY[2], 3, 1, 293, dvx=2),
+    frame(293, 'phantom_flurry', FLURRY[3], 3, 1, 294, dvx=4, sound=SWISH,
+          extra=opoint(GUST, CX + 40, CY - 44, action=SLASH_UP) + flurry_cut()),
+    frame(294, 'phantom_flurry', FLURRY[4], 3, 1, 295, dvx=2),
+    frame(295, 'phantom_flurry', FLURRY[5], 3, 1, 296, dvx=4, sound=DRAW_SND,
+          extra=opoint(GUST, CX + 40, CY - 40, action=SLASH_DOWN) + flurry_cut()),
+    frame(296, 'phantom_flurry', FLURRY[6], 3, 1, 297, dvx=2),
+    frame(297, 'phantom_flurry', FLURRY[7], 3, 2, 298, dvx=3, sound=DRAW_SND,
+          extra=opoint(GUST, CX + 46, CY - 40, action=SLASH_X)),
+    frame(298, 'phantom_flurry', FLURRY[7], 3, 5, 299, dvx=STOP),
+    frame(299, 'phantom_flurry', SHEATHE[3], 3, 6, 999, sound=CLICK_SND),
 
     '# DJA  Swap: he and his shadow trade places in a dark flash (needs a shadow: control.lua).',
     frame(300, 'shadow_swap', CROUCH[0], 3, 1, 301, mp=SWAP_MP),
@@ -374,7 +394,8 @@ GUST_C = (120, 70)
 def gust_object():
     out = [obj_header("Kries's wind gust (dashes), dark flash (swap) and the rift of Shadow Rush.",
                       ['file(0-9): mods/darthnox/k_gust.bmp  w: 160  h: 100  row: 5  col: 2',
-                       'file(10-17): mods/darthnox/k_rift.bmp  w: 300  h: 60  row: 4  col: 2'])]
+                       'file(10-17): mods/darthnox/k_rift.bmp  w: 300  h: 60  row: 4  col: 2',
+                       'file(18-33): mods/darthnox/k_slash.bmp  w: 160  h: 120  row: 4  col: 4'])]
     out += [obj_frame(k, 'gust', k, 3005, 1, k + 1 if k < 4 else 1000, GUST_C) for k in range(5)]
     out += [obj_frame(FLASH + k, 'flash', 5 + k, 3005, 1, FLASH + k + 1 if k < 4 else 1000, (80, 85))
             for k in range(5)]
@@ -385,6 +406,14 @@ def gust_object():
         out.append(obj_frame(RIFT + k, 'rift', 10 + k, 3006, w, RIFT + k + 1 if k < len(waits) - 1 else 1000, RIFT_C,
                              extra=rift_hit if k in (2, 3) else '',
                              sound=DRAW_SND if k == 2 else 'data\\089.wav' if k == 3 else None))
+    # Phantom Flurry's cuts: a flash, the full arc, a fade (pictures 18-26); the cross cut (27-31)
+    for base, first in ((SLASH_H, 18), (SLASH_UP, 21), (SLASH_DOWN, 24)):
+        out += [obj_frame(base + k, 'slash', first + k, 3005, 1, base + k + 1 if k < 2 else 1000, SLASH_C)
+                for k in range(3)]
+    x_hit = itr(20, 10, 120, 100, dvx=8, dvy=-8, fall=70, vrest=20, bdefend=100, injury=40, zwidth=22)
+    for k, w in enumerate((1, 2, 2, 1, 1)):
+        out.append(obj_frame(SLASH_X + k, 'cross', 27 + k, 3006, w, SLASH_X + k + 1 if k < 4 else 1000, SLASH_C,
+                             extra=x_hit if k in (1, 2) else '', sound='data\\089.wav' if k == 1 else None))
     return '\n'.join(out)
 
 

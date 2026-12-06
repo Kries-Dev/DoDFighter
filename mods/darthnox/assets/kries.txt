@@ -2,8 +2,8 @@
 name: Kries
 head: mods/darthnox/kries_f.bmp
 small: mods/darthnox/kries_s.bmp
-file(0-111): mods/darthnox/kries.bmp
-w: 120  h: 96  row: 4  col: 28
+file(0-119): mods/darthnox/kries.bmp
+w: 120  h: 96  row: 4  col: 30
 walking_frame_rate 3
 walking_speed 6.000000
 walking_speedz 2.500000
@@ -395,9 +395,6 @@ rowing_distance 5.000000
 
 <frame> 85 run_attack
    pic: 104  state: 3  wait: 1  next: 86  dvx: 9  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 60  y: 92  action: 15  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -405,9 +402,6 @@ rowing_distance 5.000000
 
 <frame> 86 run_attack
    pic: 105  state: 3  wait: 1  next: 87  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 60  y: 92  action: 18  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -421,10 +415,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 88 run_attack
-   pic: 107  state: 3  wait: 2  next: 89  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 60  y: 92  action: 24  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
+   pic: 107  state: 3  wait: 6  next: 89  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92
    itr:
       kind: 0  x: 31  y: 27  w: 72  h: 26  dvx: 13  dvy: -6  fall: 70  vrest: 10  arest: 0  bdefend: 60  injury: 55  effect: 0
    itr_end:
@@ -997,9 +988,6 @@ rowing_distance 5.000000
 
 <frame> 261 severed_space
    pic: 50  state: 3  wait: 1  next: 262  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
-   opoint:
-      kind: 1  x: 60  y: 92  action: 9  dvx: 0  dvy: 0  oid: 98  facing: 0
-   opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1108,67 +1096,95 @@ rowing_distance 5.000000
    bdy_end:
 <frame_end>
 
-# DvJ  Phantom Blades: hand out; five spectral swords (97) appear around him, each hovers
-# a moment, then flies, one after another. The shadow summons its own.
-<frame> 290 phantom_blades
-   pic: 60  state: 3  wait: 2  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 100  sound: data\074.wav
+# DvJ  Phantom Flurry: a lunging combo of cuts, each with its slash drawn in light (k_gust
+# actions 60/70/80), and a last cross cut (action 90, it carries the knockdown) - which the
+# shadow throws too, where it stands (objects.lua).
+<frame> 290 phantom_flurry
+   pic: 112  state: 3  wait: 1  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 100
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 291 phantom_blades
-   pic: 61  state: 3  wait: 2  next: 292  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+<frame> 291 phantom_flurry
+   pic: 113  state: 3  wait: 1  next: 292  dvx: 5  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
    opoint:
-      kind: 1  x: 20  y: -4  action: 0  dvx: 0  dvy: 0  oid: 97  facing: 0
+      kind: 1  x: 100  y: 52  action: 60  dvx: 0  dvy: 0  oid: 99  facing: 0
+   opoint_end:
+   itr:
+      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 292 phantom_flurry
+   pic: 114  state: 3  wait: 1  next: 293  dvx: 2  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 293 phantom_flurry
+   pic: 115  state: 3  wait: 1  next: 294  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   opoint:
+      kind: 1  x: 100  y: 48  action: 70  dvx: 0  dvy: 0  oid: 99  facing: 0
+   opoint_end:
+   itr:
+      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 294 phantom_flurry
+   pic: 116  state: 3  wait: 1  next: 295  dvx: 2  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 295 phantom_flurry
+   pic: 117  state: 3  wait: 1  next: 296  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
+   opoint:
+      kind: 1  x: 100  y: 52  action: 80  dvx: 0  dvy: 0  oid: 99  facing: 0
+   opoint_end:
+   itr:
+      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 296 phantom_flurry
+   pic: 118  state: 3  wait: 1  next: 297  dvx: 2  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 297 phantom_flurry
+   pic: 119  state: 3  wait: 2  next: 298  dvx: 3  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
+   opoint:
+      kind: 1  x: 106  y: 52  action: 90  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 292 phantom_blades
-   pic: 62  state: 3  wait: 2  next: 293  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 40  y: 26  action: 0  dvx: 0  dvy: 0  oid: 97  facing: 0
-   opoint_end:
+<frame> 298 phantom_flurry
+   pic: 119  state: 3  wait: 5  next: 299  dvx: 550  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
-<frame> 293 phantom_blades
-   pic: 61  state: 3  wait: 2  next: 294  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 12  y: 42  action: 0  dvx: 0  dvy: 0  oid: 97  facing: 0
-   opoint_end:
-   bdy:
-      kind: 0  x: 42  y: 16  w: 36  h: 76
-   bdy_end:
-<frame_end>
-
-<frame> 294 phantom_blades
-   pic: 62  state: 3  wait: 2  next: 295  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 48  y: 56  action: 0  dvx: 0  dvy: 0  oid: 97  facing: 0
-   opoint_end:
-   bdy:
-      kind: 0  x: 42  y: 16  w: 36  h: 76
-   bdy_end:
-<frame_end>
-
-<frame> 295 phantom_blades
-   pic: 61  state: 3  wait: 2  next: 296  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
-   opoint:
-      kind: 1  x: 30  y: 12  action: 0  dvx: 0  dvy: 0  oid: 97  facing: 0
-   opoint_end:
-   bdy:
-      kind: 0  x: 42  y: 16  w: 36  h: 76
-   bdy_end:
-<frame_end>
-
-<frame> 296 phantom_blades
-   pic: 62  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+<frame> 299 phantom_flurry
+   pic: 59  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\027.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:

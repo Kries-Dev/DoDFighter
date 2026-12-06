@@ -45,6 +45,8 @@ roundhouse on jump + A and run + A; Shadow Rush ends in a delayed rift along the
 k_rift.bmp 300x60). The user drew his own Firzen-style run kick over Firzen's sheet layout (`art/kries/firzen_kick_sheet.png`,
 10x7 cells of 150 px, black background flood-filled away); FKICK pictures 104-109, placed with Firzen's centres.
 He may send more sheets in the same layout: same recipe.
+Fourth round: pack3.webp (run cycle, jump that stays in frame, slash flurry; 15 credits); DvJ is now Phantom
+Flurry (k_slash.bmp, k_gust actions 60-94; object 97 blades unused); afterimages keep his detail (dark ramp).
 LF2 sprite BMPs are RLE8: PIL can't read them, use the small decoder pattern in this session (or resize_darthnox.py
 reads only uncompressed).
 

@@ -1,6 +1,7 @@
 <bmp_begin>
 file(0-9): mods/darthnox/k_gust.bmp  w: 160  h: 100  row: 5  col: 2
 file(10-17): mods/darthnox/k_rift.bmp  w: 300  h: 60  row: 4  col: 2
+file(18-33): mods/darthnox/k_slash.bmp  w: 160  h: 120  row: 4  col: 4
 weapon_hit_sound: data\020.wav
 weapon_drop_sound: data\020.wav
 weapon_broken_sound: data\020.wav
@@ -85,4 +86,66 @@ weapon_broken_sound: data\020.wav
 
 <frame> 47 rift
    pic: 17  state: 3006  wait: 1  next: 1000  dvx: 0  dvy: 0  centerx: 150  centery: 30  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 60 slash
+   pic: 18  state: 3005  wait: 1  next: 61  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 61 slash
+   pic: 19  state: 3005  wait: 1  next: 62  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 62 slash
+   pic: 20  state: 3005  wait: 1  next: 1000  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 70 slash
+   pic: 21  state: 3005  wait: 1  next: 71  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 71 slash
+   pic: 22  state: 3005  wait: 1  next: 72  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 72 slash
+   pic: 23  state: 3005  wait: 1  next: 1000  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 80 slash
+   pic: 24  state: 3005  wait: 1  next: 81  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 81 slash
+   pic: 25  state: 3005  wait: 1  next: 82  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 82 slash
+   pic: 26  state: 3005  wait: 1  next: 1000  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 90 cross
+   pic: 27  state: 3006  wait: 1  next: 91  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 91 cross
+   pic: 28  state: 3006  wait: 2  next: 92  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0  sound: data\089.wav
+   itr:
+      kind: 0  x: 20  y: 10  w: 120  h: 100  dvx: 8  dvy: -8  fall: 70  vrest: 20  arest: 0  bdefend: 100  injury: 40  effect: 0  zwidth: 22
+   itr_end:
+<frame_end>
+
+<frame> 92 cross
+   pic: 29  state: 3006  wait: 2  next: 93  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+   itr:
+      kind: 0  x: 20  y: 10  w: 120  h: 100  dvx: 8  dvy: -8  fall: 70  vrest: 20  arest: 0  bdefend: 100  injury: 40  effect: 0  zwidth: 22
+   itr_end:
+<frame_end>
+
+<frame> 93 cross
+   pic: 30  state: 3006  wait: 1  next: 94  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
+<frame_end>
+
+<frame> 94 cross
+   pic: 31  state: 3006  wait: 1  next: 1000  dvx: 0  dvy: 0  centerx: 80  centery: 60  hit_a: 0  hit_d: 0  hit_j: 0
 <frame_end>

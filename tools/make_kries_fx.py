@@ -65,15 +65,26 @@ def silhouette(img, phase=0):
 CXF = 60
 
 
+GHOST_RAMP = ((8, 10, 20), (20, 26, 50), (36, 52, 96), (64, 96, 156))
+
+
 def ghost(img, keep, seed):
-    """An afterimage: his shape in one flat cold blue, thinner and darker as it fades (keep 1..0)."""
+    """An afterimage: his own picture in a dark steel-blue ramp (face, hair and coat still read),
+    darker and a pixel thinner as it fades (keep 1..0). No flat blob, no dots."""
     m = solid(img)
-    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    steps = round((1 - keep) * 3)
-    for _ in range(steps):
+    for _ in range(round((1 - keep) * 2)):
         m = m.filter(ImageFilter.MinFilter(3))
-    col = (int(70 + 60 * keep), int(110 + 80 * keep), int(190 + 50 * keep))
-    out.paste(col + (255,), mask=m)
+    src, ma = img.load(), m.load()
+    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    px = out.load()
+    f = 0.55 + 0.45 * keep
+    for y in range(H):
+        for x in range(W):
+            if ma[x, y] >= 128:
+                r, g, b, _ = src[x, y]
+                l = (r * 30 + g * 59 + b * 11) // 100
+                c = GHOST_RAMP[min(3, l // 56)]
+                px[x, y] = (int(c[0] * f), int(c[1] * f), int(c[2] * f), 255)
     return out
 
 
@@ -433,12 +444,49 @@ def rift_cells():
     return out
 
 
+def slash_cells():
+    """Phantom Flurry (160x120 cells): three clean cuts (level, rising, falling) as flash /
+    full arc / thinning arc, then the cross cut: two long blades of light crossing."""
+    cw, ch = 160, 120
+    out = []
+    for angle in (0, 32, -32):
+        for k in range(3):
+            g = (0.7, 1.0, 1.0)[k]
+            img = crescent(cw, ch, 50, 60, 64 * g, 40 * g, 14 + 6 * g, reveal=(-75, 75), sparkle=0 if k else 4)
+            if k == 2:
+                img = fade(img, 0.5)
+            out.append(harden(img.rotate(angle, resample=Image.BICUBIC, center=(80, 60))))
+    for k in range(5):
+        s4 = 4
+        big = Image.new('RGBA', (cw * s4, ch * s4), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        L = (30, 70, 72, 70, 66)[k]
+        for a in (0.62, 2.52):
+            p0 = ((80 - math.cos(a) * L) * s4, (60 - math.sin(a) * L) * s4)
+            p1 = ((80 + math.cos(a) * L) * s4, (60 + math.sin(a) * L) * s4)
+            for col, wd in ((NAVY, 12), (BLUE, 8), (ICE, 5), (WHITE, 2)):
+                d.line([p0, p1], fill=col + (255,), width=max(1, int(wd * (1.0 if k < 3 else 0.6))) * s4)
+        img = down(big, cw, ch)
+        if k == 2:
+            dd = ImageDraw.Draw(img)
+            for j in range(16):
+                an = 2 * math.pi * j / 16
+                r1, r2 = 30, 40 + (j % 3) * 6
+                dd.line([(80 + math.cos(an) * r1, 60 + math.sin(an) * r1), (80 + math.cos(an) * r2, 60 + math.sin(an) * r2)],
+                        fill=ICE if j % 2 else WHITE)
+        if k >= 3:
+            img = fade(img, 0.55 - (k - 3) * 0.3)
+        out.append(img)
+    return out
+
+
 def main(assets):
     cell = cells_png()
     made = {}
     made['k_shadow'] = sheet(os.path.join(assets, 'k_shadow.bmp'), shadow_cells(cell), 120, 96, 4)
     made['k_ghost'] = sheet(os.path.join(assets, 'k_ghost.bmp'), ghost_cells(cell), 120, 96, 9)
     made['k_gust'] = sheet(os.path.join(assets, 'k_gust.bmp'), gust_cells(), 160, 100, 5)
+    made['k_slash'] = sheet(os.path.join(assets, 'k_slash.bmp'), slash_cells(), 160, 120, 4)
     made['k_rift'] = sheet(os.path.join(assets, 'k_rift.bmp'), rift_cells(), 300, 60, 4)
     made['k_wave'] = sheet(os.path.join(assets, 'k_wave.bmp'), wave_cells(), 200, 120, 4)
     made['k_burst'] = sheet(os.path.join(assets, 'k_burst.bmp'), burst_cells(), 320, 220, 3)

@@ -263,6 +263,17 @@ def main(pack_path, assets):
     rows.append([aura(kneel, 2, 0), aura(kneel, 2, 1)])                                     # 100 AURA 3
     fk = firzen_kick_cells()
     rows += [fk[:4], fk[4:]]                                                                # 104 FKICK (6)
+    # art/kries/pack3.webp (3 rows, 2026-12-06): a real run cycle (the first run glided), a jump
+    # that keeps his head in the picture, the slash flurry (DvJ)
+    pack3 = Image.open(pack_path.replace('pack.webp', 'pack3.webp')).convert('RGBA')
+
+    def p3(row, k, ground=False):
+        ref = pivot(pack3.crop((0, row * F, F, row * F + F)))
+        return place(pack3.crop((k * F, row * F, k * F + F, row * F + F)), s, None if ground else ref)
+    rows[2] = [p3(2, 1), p3(2, 2), p3(2, 3), p3(2, 4)]                                      # 8 RUN
+    rows[6] = [p3(1, 4), p3(1, 7, True), p3(1, 10, True)]                                   # 24 JUMP
+    fl = [p3(0, k) for k in (3, 5, 7, 8, 9, 11, 13, 15)]
+    rows += [fl[:4], fl[4:]]                                                                # 112 FLURRY (8)
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):
