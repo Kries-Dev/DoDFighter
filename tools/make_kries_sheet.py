@@ -56,6 +56,52 @@ ROWS2 = [
     [('skick', 3, 'g'), ('skick', 4, 'g'), ('skick', 9, 'g'), ('skick', 12)],      # 88 SKICK (Firzen-style run attack)
     [('stab', 8), ('stab', 10), ('stab', 13)],                                     # 92 STAB (charge: blade in the ground)
 ]
+# art/kries/firzen_kick_sheet.png: the user's own drawing of Kries over Firzen's sprite sheet layout
+# (firzen_0.bmp: 10 x 7 cells, here 150 px each). Firzen's run attack pictures and the centres of
+# the frames that show them (firzen.dat 85, 71-75): the drawing follows Firzen's placement.
+FIRZEN_KICK = [(17, (34, 79)), (18, (37, 86)), (19, (40, 88)), (29, (34, 96)), (39, (38, 86)), (49, (40, 79))]
+
+
+def firzen_kick_cells():
+    from collections import deque
+    src = Image.open('art/kries/firzen_kick_sheet.png').convert('RGB')
+    cw, ch = src.width / 10, src.height / 7
+
+    def cut(n, T=14):                                  # black background: flood-fill it away from the edges
+        c, r = n % 10, n // 10
+        im = src.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)))
+        w, h = im.size
+        px = im.load()
+        bg = [[False] * w for _ in range(h)]
+        q = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
+        while q:
+            x, y = q.popleft()
+            if not (0 <= x < w and 0 <= y < h) or bg[y][x] or max(px[x, y]) > T:
+                continue
+            bg[y][x] = True
+            q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+        out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        op = out.load()
+        for y in range(h):
+            for x in range(w):
+                if not bg[y][x]:
+                    op[x, y] = px[x, y] + (255,)
+        return out
+
+    stand = cut(0).getbbox()
+    s = HEIGHT / (stand[3] - stand[1])
+    cells = []
+    for n, (fx, fy) in FIRZEN_KICK:
+        im = cut(n)
+        big = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        px, py = fx * cw / 79 * s, fy * ch / 79 * s
+        cell = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        cell.alpha_composite(big, (round(CX - px), round(CY - py)))
+        cell.putalpha(cell.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+        cells.append(cell)
+    return cells
+
+
 AURA_LEVELS = (7, 13, 22)    # flame height per charge level: pictures 96-97, 98-99, 100-101
 
 
@@ -215,6 +261,8 @@ def main(pack_path, assets):
     kneel = extra[1][2]
     rows.append([aura(kneel, 0, 0), aura(kneel, 0, 1), aura(kneel, 1, 0), aura(kneel, 1, 1)])    # 96 AURA 1, 2
     rows.append([aura(kneel, 2, 0), aura(kneel, 2, 1)])                                     # 100 AURA 3
+    fk = firzen_kick_cells()
+    rows += [fk[:4], fk[4:]]                                                                # 104 FKICK (6)
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):

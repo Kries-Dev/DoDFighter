@@ -2,8 +2,8 @@
 name: Kries
 head: mods/darthnox/kries_f.bmp
 small: mods/darthnox/kries_s.bmp
-file(0-103): mods/darthnox/kries.bmp
-w: 120  h: 96  row: 4  col: 26
+file(0-111): mods/darthnox/kries.bmp
+w: 120  h: 96  row: 4  col: 28
 walking_frame_rate 3
 walking_speed 6.000000
 walking_speedz 2.500000
@@ -394,7 +394,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 85 run_attack
-   pic: 20  state: 3  wait: 1  next: 86  dvx: 9  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 104  state: 3  wait: 1  next: 86  dvx: 9  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
       kind: 1  x: 60  y: 92  action: 15  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -404,7 +404,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 86 run_attack
-   pic: 21  state: 3  wait: 1  next: 87  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 105  state: 3  wait: 1  next: 87  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
       kind: 1  x: 60  y: 92  action: 18  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -414,16 +414,16 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 87 run_attack
-   pic: 21  state: 3  wait: 1  next: 88  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\007.wav
+   pic: 106  state: 3  wait: 1  next: 88  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\007.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 88 run_attack
-   pic: 22  state: 3  wait: 2  next: 89  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 107  state: 3  wait: 2  next: 89  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
    opoint:
-      kind: 1  x: 60  y: 92  action: 21  dvx: 0  dvy: 0  oid: 98  facing: 0
+      kind: 1  x: 60  y: 92  action: 24  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
    itr:
       kind: 0  x: 31  y: 27  w: 72  h: 26  dvx: 13  dvy: -6  fall: 70  vrest: 10  arest: 0  bdefend: 60  injury: 55  effect: 0
@@ -434,14 +434,14 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 89 run_attack
-   pic: 22  state: 3  wait: 2  next: 94  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 108  state: 3  wait: 2  next: 94  dvx: 7  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 94 run_attack
-   pic: 23  state: 3  wait: 2  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\012.wav
+   pic: 109  state: 3  wait: 2  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\012.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:

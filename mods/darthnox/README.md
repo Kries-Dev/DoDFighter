@@ -338,7 +338,7 @@ Everything is generated: `tools/make_kries.py` (data), `make_kries_sheet.py` (kr
 |---|---|---|---|---|
 | A combo | jab, straight, sword finisher | 60-79 | — | two punches, then Rudolf's sword finisher frame for frame (a light cut, the knockdown cut) and a re-sheathe |
 | jump + A | roundhouse | 80-82 | — | the spinning roundhouse kick |
-| run + A | Firzen's run kick | 85-89, 94 | — | Firzen's run attack data (timing, box, knockback) at 75% damage, roundhouse pictures until the user's own Firzen-style sprites arrive (he has `firzen_run_attack.zip`) |
+| run + A | Firzen's run kick | 85-89, 94 | — | Firzen's run attack, frame for frame, at 75% damage, drawn by the user over Firzen's sheet (`art/kries/firzen_kick_sheet.png`, placed with Firzen's centres; `make_kries_sheet.py` FIRZEN_KICK) |
 | roll | Shadow Step | 102-107 | — | no roll: he flickers forward (invulnerable) and leaves the shadow |
 | D>A | Draw Cut | 235-239 | 50 MP | lightning draw; a small slash wave (94) flies ~100 px, stops, hangs 1 s, cuts every 7 ticks, never knocks down |
 | D^A | Void Surge | 245-257, 240-242 | 75 MP | blade into the ground; hold A to charge (physics.lua): level 1/2/3 bursts (95) of radius 55/95/150 px, 35/55/85 damage, all knock down; level 3 holds ~2 s max; the shadow bursts too |

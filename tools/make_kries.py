@@ -36,7 +36,7 @@ import re
 import sys
 
 CX, CY = 60, 92
-ROWS = 26
+ROWS = 28
 CELL = (120, 96, ROWS)
 BODY = (CX - 18, CY - 76, 36, 76)
 
@@ -49,13 +49,14 @@ IAIDO, RISE, SHEATHE = (48, 49, 50, 51), (52, 53, 54, 55), (56, 57, 58, 59)
 SUMMON, JSLASH, CROUCH = (60, 61, 62), (64, 65, 66, 67), (68, 69, 70)
 GRAB, ICE, BURN = (72, 73, 74, 75), (76, 77), (80, 81, 82)
 VANISH = (84, 85, 86, 87)               # dissolving into blue-black smoke (made in the sheet script)
-SKICK, STAB = (88, 89, 90, 91), (92, 93, 94)       # spinning side kick; blade driven into the ground
+SKICK, STAB = (88, 89, 90, 91), (92, 93, 94)
+FKICK = (104, 105, 106, 107, 108, 109)   # the user's drawing of Firzen's run kick (Firzen pics 17,18,19,29,39,49)       # spinning side kick; blade driven into the ground
 AURA = ((96, 97), (98, 99), (100, 101))            # kneeling over the blade, charge levels 1-3
 
 # Objects (catalog.lua)
 SHADOW, WAVE, BURST, SPHERE, BLADE, GHOST, GUST = 93, 94, 95, 96, 97, 98, 99
 # Afterimage sources: each one is a ghost action (3 fading frames) in k_ghost.txt
-GHOST_SRC = DASH + IAIDO[2:] + KICK[:3] + (VANISH[1],) + JKICK[1:]
+GHOST_SRC = DASH + IAIDO[2:] + FKICK[:4] + (VANISH[1],) + JKICK[1:]
 GHOST_ACT = {p: i * 3 for i, p in enumerate(GHOST_SRC)}
 FLASH = 20                              # k_gust action: the dark flash of a swap
 RIFT = 40                               # k_gust action: Shadow Rush's delayed cut along the path
@@ -202,13 +203,13 @@ FRAMES = [
     frame(82, 'jump_attack', KICK[3], 3, 12, 999, extra=punch(CX + 4, GUARD + 30, 48, 30, 42, dvx=6, fall=70, arest=12)),
     # run attack: Firzen's flying spin kick (firzen.dat 85, 71-75): his timing, speeds, box and
     # knockback; the hop, the turn, the leg out, the landing; damage 75% of Firzen's (55 x 1.10)
-    frame(85, 'run_attack', KICK[0], 3, 1, 86, dvx=9, extra=ghost(KICK[0])),
-    frame(86, 'run_attack', KICK[1], 3, 1, 87, dvx=7, extra=ghost(KICK[1])),
-    frame(87, 'run_attack', KICK[1], 3, 1, 88, dvx=7, sound='data\\007.wav'),
-    frame(88, 'run_attack', KICK[2], 3, 2, 89, dvx=7, extra=ghost(KICK[2]) +
+    frame(85, 'run_attack', FKICK[0], 3, 1, 86, dvx=9, extra=ghost(FKICK[0])),
+    frame(86, 'run_attack', FKICK[1], 3, 1, 87, dvx=7, extra=ghost(FKICK[1])),
+    frame(87, 'run_attack', FKICK[2], 3, 1, 88, dvx=7, sound='data\\007.wav'),
+    frame(88, 'run_attack', FKICK[3], 3, 2, 89, dvx=7, extra=ghost(FKICK[3]) +
           itr(CX - 29, CY - 65, 72, 26, dvx=13, dvy=-6, fall=70, vrest=10, bdefend=60, injury=55)),
-    frame(89, 'run_attack', KICK[2], 3, 2, 94, dvx=7),
-    frame(94, 'run_attack', KICK[3], 3, 2, 999, sound='data\\012.wav'),
+    frame(89, 'run_attack', FKICK[4], 3, 2, 94, dvx=7),
+    frame(94, 'run_attack', FKICK[5], 3, 2, 999, sound='data\\012.wav'),
     frame(90, 'dash_attack', JKICK[1], 3, 1, 91),
     frame(91, 'dash_attack', JKICK[2], 3, 18, 999, extra=punch(CX + 4, GUARD + 30, 50, 34, 60, dvx=10, fall=70, arest=20)),
 
