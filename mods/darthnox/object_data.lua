@@ -43,6 +43,8 @@ local FIGHTERS = {
     ["mods/darthnox/j4jc3.txt"] = {base = 32, own_inputs = true, damage = 1.15},
     -- Kries over Rudolf: speed and power, every attack box +10% (the user, 2026-12-06); own inputs
     ["mods/darthnox/kries.txt"] = {base = 5, own_inputs = true, damage = 1.10},
+    -- Godschalk over Henry: a support gunman (the user, 2026-12-08); own inputs
+    ["mods/darthnox/godschalk.txt"] = {base = 4, own_inputs = true, damage = 1.0},
 }
 local INPUT_STATES = {[0] = true, [1] = true, [7] = true}   -- standing, walking, defend
 -- Objects that hit harder than written, with their owner (DarthNox's crescent).

@@ -165,6 +165,28 @@ local function rope_follow(match, value)
     end
 end
 
+-- Godschalk (53): his magazine refills to 5 free shots 5 s (150 ticks) after his last free shot
+-- (objects.lua spends it). His coin (56) flies in an arc: gravity of its own.
+local GODSCHALK, COIN, MAGAZINE, RELOAD_TICKS = 53, 56, 5, 150
+local COIN_GRAVITY, COIN_GONE = 0.8, 30
+
+local function reload(value)
+    value.dod_ammo = value.dod_ammo or MAGAZINE
+    if value.dod_ammo >= MAGAZINE then value.dod_reload = 0 return end
+    value.dod_reload = (value.dod_reload or 0) + 1
+    if value.dod_reload >= RELOAD_TICKS then value.dod_ammo, value.dod_reload = MAGAZINE, 0 end
+end
+
+local function coin_fall(value)
+    if value.frame > 3 then return end
+    if value.dod_vy == nil then value.dod_vy = value.vy ~= 0 and value.vy or -10 end
+    value.vy = 0
+    value.y = value.y + value.dod_vy
+    value.dod_vy = value.dod_vy + COIN_GRAVITY
+    if value.y >= 0 then value.y, value.frame, value.wait_counter = 0, COIN_GONE, 0 end
+    value.y_int = trunc(value.y)
+end
+
 local function kunai_fall(value)
     if value.frame > 3 then return end
     if value.dod_vy == nil then value.dod_vy, value.vz = value.vy, value.vz * KUNAI_SPREAD end
@@ -196,6 +218,8 @@ return function(base)
         if value.record.id == DARTHNOX then crescent_shot(match, value) end
         if value.record.id == KRIES then void_surge(match, value) kries_trail(match, value) end
         if value.record.id == KUNAI then kunai_fall(value) end
+        if value.record.id == GODSCHALK then reload(value) end
+        if value.record.id == COIN then coin_fall(value) end
         if value.record.id == ROPE then rope_follow(match, value) end
         if value.record.id == COD1EH then
             if value.dod_reel and value.frame ~= REEL_FRAME then value.dod_reel = nil end

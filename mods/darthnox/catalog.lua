@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68, J4Jc3 88, Kries 92; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
--- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87, 89-91, 93-99) and our stages without editing base scripts.
+-- DoD Fighter — adds our fighters (DarthNox 61, Mathilde 63, Cod1eh 68, J4Jc3 88, Kries 92, Godschalk 53; grunts EVS Fanboy 72, EVS Hunter 73; computer-only Ironhide 74, Urrbot 76, DSS 80, BenniWr 81, Eisomarto 83), the objects their
+-- moves spawn (62, 64-67, 69-71, 75, 77-79, 82, 84-87, 54-56, 89-91, 93-99) and our stages without editing base scripts.
 
 return function(base)
     -- Our fighters (object type 0) and the objects their frames spawn (opoint
@@ -21,6 +21,7 @@ return function(base)
         {id = 83, path = "mods/darthnox/eisomarto.txt", hidden = true}, -- Eisomarto: Leo with the user's sprites
         {id = 88, path = "mods/darthnox/j4jc3.txt"},                    -- J4Jc3: pimp brawler over Mark's mechanics
         {id = 92, path = "mods/darthnox/kries.txt"},                    -- Kries: shadow swordsman over Rudolf's mechanics
+        {id = 53, path = "mods/darthnox/godschalk.txt"},                -- Godschalk: gunman support over Henry's mechanics
     }
     local spawned = {
         {id = 62, kind = 3, path = "mods/darthnox/crescent.txt"},   -- DarthNox's crescent
@@ -43,6 +44,9 @@ return function(base)
         {id = 89, kind = 1, path = "mods/darthnox/j4_hammer.txt"},  -- J4Jc3's pimp hammer (DvJ, a light weapon)
         {id = 90, kind = 3, path = "mods/darthnox/j4_bolt.txt"},    -- J4Jc3's lightning bolt (DvA)
         {id = 91, kind = 3, path = "mods/darthnox/j4_fire.txt"},    -- J4Jc3's fire breath (D>J)
+        {id = 54, kind = 3, path = "mods/darthnox/g_bullet.txt"},   -- Godschalk's bullet (A)
+        {id = 55, kind = 3, path = "mods/darthnox/g_dollar.txt"},   -- Godschalk's money angels (D^J, Jan's heal)
+        {id = 56, kind = 3, path = "mods/darthnox/g_coin.txt"},     -- Godschalk's coin (DvJ)
         {id = 93, kind = 3, path = "mods/darthnox/k_shadow.txt"},   -- Kries's shadow (objects.lua keeps one)
         {id = 94, kind = 3, path = "mods/darthnox/k_wave.txt"},     -- Kries's Draw Cut wave (D>A)
         {id = 95, kind = 3, path = "mods/darthnox/k_burst.txt"},    -- Kries's Void Surge burst (D^A)

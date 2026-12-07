@@ -50,6 +50,11 @@ Flurry (k_slash.bmp, k_gust actions 60-94; object 97 blades unused); afterimages
 LF2 sprite BMPs are RLE8: PIL can't read them, use the small decoder pattern in this session (or resize_darthnox.py
 reads only uncompressed).
 
+**Godschalk (53), new 2026-12-08:** support gunman over Henry; objects 54 bullet, 55 money angels, 56 coin
+(ids 53-60 are free in LF2's data.txt). autosprite.io is reachable from the cloud workspace again: clips download
+with curl from the signed sheetUrl (no browser step). The PC bridge changed: device_commit_files is gone; check
+which device tools exist before installing. README has the move table; test with tools/ktest/gtest.lua.
+
 **HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
 `apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from
 github.com/libsdl-org/SDL (release-3.2.x, cmake+ninja, install), then in the OpenLF2 clone

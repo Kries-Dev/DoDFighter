@@ -18,6 +18,11 @@ local J4JC3, JACK, ALLY_HP, HAMMER = 88, 33, 150, 89
 -- sphere of Severed Space (96) opens on the nearest enemy in front of him (450 px), else
 -- 150 px ahead. Swap (301): he and the shadow trade places; a flash at both spots.
 local KRIES, SHADOW, SPHERE, GUST = 92, 93, 96, 99
+-- Godschalk (53): a plain shot (A, jump, run, dash: frames 61, 81, 85, 90) takes a bullet from
+-- his magazine (5, refilled by physics.lua); when it is empty a shot costs 15 MP, and without
+-- the MP the bullet only sparks at the muzzle (its frame 30).
+local GODSCHALK, BULLET, SHOT_MP, MAGAZINE = 53, 54, 15, 5
+local SINGLE_SHOT = {[61] = true, [81] = true, [85] = true, [90] = true}
 local SHADOW_GONE = 80
 local MIRROR = {[240] = 50, [241] = 50, [242] = 50, [264] = 60, [297] = 50}   -- 297: Phantom Flurry's cross cut
 local SWAP_FRAME, SPHERE_FRAME, SPHERE_REACH = 301, 264, 450
@@ -100,10 +105,52 @@ return function(base)
         if pose > 0 then shadow.frame, shadow.wait_counter = pose, 0 end
     end
 
+    -- Godschalk's money angels (55) start like Jan's heal: the engine splits the starter into one
+    -- stock angel (219) per ally. Those get our dollar-sign record.
+    local update = base.update
+    local DOLLAR, JAN_ANGEL = 55, 219
+    function base.update(state, index)
+        local me = state.items[index]
+        if not (me and me.record.id == DOLLAR) then return update(state, index) end
+        local before = {}
+        for slot = 0, 399 do before[slot] = state.items[slot] end
+        local result = update(state, index)
+        for slot = 0, 399 do
+            local value = state.items[slot]
+            if value and value ~= before[slot] and value.record.id == JAN_ANGEL then
+                local record = base.record(state, DOLLAR)
+                if record then value.record = record end
+            end
+        end
+        return result
+    end
+
     base.kries_shadow = live_shadow     -- control.lua and ai.lua ask whether he has one
+
+    local function godschalk(parent, new)
+        if not SINGLE_SHOT[parent.frame] then return end
+        for _, entry in ipairs(new) do
+            local value = entry[2]
+            if value.record.id == BULLET then
+                parent.dod_ammo = parent.dod_ammo or MAGAZINE
+                if parent.dod_ammo > 0 then
+                    parent.dod_ammo, parent.dod_reload = parent.dod_ammo - 1, 0
+                elseif parent.mp >= SHOT_MP then
+                    parent.mp = parent.mp - SHOT_MP
+                else
+                    value.frame, value.wait_counter = 30, 0
+                end
+            end
+        end
+    end
 
     function base.spawn_from_frame(state, index, parent)
         local id = parent and parent.record.id
+        if id == GODSCHALK then
+            local result, new = spawn_new(state, index, parent)
+            if result then godschalk(parent, new) end
+            return result
+        end
         if id == KRIES then
             local result, new = spawn_new(state, index, parent)
             if result then kries(state, index, parent, new) end

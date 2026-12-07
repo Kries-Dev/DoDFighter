@@ -357,3 +357,22 @@ controls, so their afterimages are spawned from `physics.lua`; for objects `next
 Dashing, the rush and the step leave afterimages (98): his own picture in a dark steel-blue ramp, thinning as they fade (no afterimages on plain running, run + A or Severed Space); dashes and
 the rush a wind gust (99). `object_data.lua` now keeps an authored opoint/sound on a
 picture-only frame (that is how the running frames spawn afterimages).
+
+## Godschalk (record ID 53)
+
+A support gunman in a tuxedo with gold chains (the user, 2026-12-08). Henry's mechanics (base 4),
+own inputs, takes 15% less damage (match.lua DEFENCE). Generated: `tools/make_godschalk.py` (data),
+`make_godschalk_sheet.py` (godschalk.bmp from `art/godschalk_pack.png`), `make_godschalk_fx.py`
+(bullet, dollar angels, coin). AutoSprite "Godschalk" `cmxdwzefa00zghl6m2xosnrkx`, Idle Lock
+`cmxdx136s012ahl6m9xxbr609`, 17 clips. Headless test: `tools/ktest/gtest.lua`.
+
+| Input | Move | Frames | Cost | What it does |
+|---|---|---|---|---|
+| A (also jump, run, dash) | Shot | 60-63, 80-91 | magazine | a bullet (54): 44 px a tick for 8 ticks (Henry's arrow range at twice the speed), 24 damage. Five free shots; then 15 MP each (no MP: it only sparks). The magazine refills 5 s after the last free shot (`objects.lua`, `physics.lua`) |
+| near a dizzy foe | Pistol whip | 70-73 | — | knocks down |
+| D>A | Laser | 235-249 | 125 MP | Bat's eye laser frame for frame (stock bat_ball 224) out of his gun |
+| D^A | Chasers | 260-272 | 180 MP | Jan's devil's judgement frames, two of Jan's chasing fire (stock 220) |
+| DvA | Milk | 280-283 | 100 HP + 100 MP | pulls a milk bottle (stock 122) out of his jacket |
+| D^J | Money Angels | 250-259 | 200 MP | Jan's healing angels as winged gold dollar signs (55; `objects.lua` gives the engine's stock angels our record) |
+| DvJ | Coin Toss | 290-293 | 40 MP | a gold coin (56) in an arc (gravity in `physics.lua`); on a hit it bursts and a stone (150) drops on them |
+| DJA | Spin Fire | 300-307 | 100 MP | spins: three waves of bullets, forward and behind |
