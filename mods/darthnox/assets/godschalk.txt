@@ -299,24 +299,31 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 80 jump_attack
-   pic: 40  state: 3  wait: 1  next: 81  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 60  state: 3  wait: 1  next: 81  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 81 jump_attack
-   pic: 41  state: 3  wait: 1  next: 82  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
-   opoint:
-      kind: 1  x: 90  y: 58  action: 50  dvx: 0  dvy: 0  oid: 54  facing: 0
-   opoint_end:
+   pic: 61  state: 3  wait: 1  next: 82  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 82 jump_attack
-   pic: 42  state: 3  wait: 10  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 62  state: 3  wait: 3  next: 83  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 0  x: 64  y: 28  w: 50  h: 44  dvx: 6  dvy: 0  fall: 70  vrest: 0  arest: 12  bdefend: 10  injury: 35  effect: 0
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 83 jump_attack
+   pic: 63  state: 3  wait: 8  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -347,17 +354,17 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 90 dash_attack
-   pic: 41  state: 3  wait: 1  next: 91  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
-   opoint:
-      kind: 1  x: 90  y: 58  action: 50  dvx: 0  dvy: 0  oid: 54  facing: 0
-   opoint_end:
+   pic: 61  state: 3  wait: 1  next: 91  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 91 dash_attack
-   pic: 42  state: 3  wait: 12  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 62  state: 3  wait: 12  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 0  x: 64  y: 28  w: 54  h: 44  dvx: 8  dvy: 0  fall: 70  vrest: 0  arest: 20  bdefend: 10  injury: 45  effect: 0
+   itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -698,7 +705,7 @@ rowing_distance 5.000000
 
 # D>A  Laser: Bat's eye laser frames (bat 240-254), the beam out of his gun
 <frame> 235 ball1
-   pic: 20  state: 3  wait: 4  next: 236  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 125
+   pic: 20  state: 3  wait: 4  next: 236  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 188
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
    bdy_end:
@@ -820,7 +827,7 @@ rowing_distance 5.000000
 
 # D^J  Money Angels: Jan's healing angel frames (jan 240-250), our dollar signs
 <frame> 250 standing
-   pic: 16  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 200
+   pic: 16  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 300
   sound: data\018.wav 
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
@@ -897,7 +904,7 @@ rowing_distance 5.000000
 
 # D^A  Chasers: Jan's devil judgement frames (jan 260-272), two chasers out of the gun
 <frame> 260 standing
-   pic: 16  state: 3  wait: 2  next: 261  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 180
+   pic: 16  state: 3  wait: 2  next: 261  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 270
   sound: data\018.wav 
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
@@ -998,7 +1005,7 @@ rowing_distance 5.000000
 
 # DvA  Milk: into the jacket, out comes a milk bottle (100 HP + 100 MP)
 <frame> 280 milk
-   pic: 24  state: 3  wait: 3  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 10100
+   pic: 24  state: 3  wait: 3  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 10150
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1030,7 +1037,7 @@ rowing_distance 5.000000
 
 # DvJ  Coin Toss: a flick, the coin (56) flies in an arc (objects.lua gravity)
 <frame> 290 coin_toss
-   pic: 28  state: 3  wait: 2  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 40
+   pic: 28  state: 3  wait: 2  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 60
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1044,7 +1051,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 292 coin_toss
-   pic: 30  state: 3  wait: 1  next: 293  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\045.wav
+   pic: 30  state: 3  wait: 1  next: 293  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: mods/darthnox/snd/coin.wav
    opoint:
       kind: 1  x: 74  y: 52  action: 0  dvx: 0  dvy: -7  oid: 56  facing: 0
    opoint_end:
@@ -1060,9 +1067,10 @@ rowing_distance 5.000000
    bdy_end:
 <frame_end>
 
-# DJA  Spin Fire: three waves, a bullet forward and one behind each time
+# DJA  Spin Fire: three waves, each a fan of three bullets forward and three behind (Henry's
+# multi-shot fan: opoint facing 30 = three, spread in depth; 31 = three, the other way)
 <frame> 300 spin_fire
-   pic: 32  state: 3  wait: 1  next: 301  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 100
+   pic: 32  state: 3  wait: 1  next: 301  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 150
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1071,7 +1079,7 @@ rowing_distance 5.000000
 <frame> 301 spin_fire
    pic: 33  state: 3  wait: 1  next: 302  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 0
+      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 30
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1081,7 +1089,7 @@ rowing_distance 5.000000
 <frame> 302 spin_fire
    pic: 34  state: 3  wait: 1  next: 303  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 1
+      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 31
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1091,7 +1099,7 @@ rowing_distance 5.000000
 <frame> 303 spin_fire
    pic: 35  state: 3  wait: 1  next: 304  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 0
+      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 30
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1101,7 +1109,7 @@ rowing_distance 5.000000
 <frame> 304 spin_fire
    pic: 33  state: 3  wait: 1  next: 305  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 1
+      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 31
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1111,7 +1119,7 @@ rowing_distance 5.000000
 <frame> 305 spin_fire
    pic: 34  state: 3  wait: 1  next: 306  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 0
+      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 30
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1121,7 +1129,7 @@ rowing_distance 5.000000
 <frame> 306 spin_fire
    pic: 35  state: 3  wait: 1  next: 307  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
    opoint:
-      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 1
+      kind: 1  x: 20  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 31
    opoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76

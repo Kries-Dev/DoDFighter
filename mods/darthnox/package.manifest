@@ -82,6 +82,7 @@ asset=mods/darthnox/m_pole.bmp|assets/m_pole.bmp
 asset=mods/darthnox/m_pole_d.txt|assets/m_pole_d.txt
 asset=mods/darthnox/m_pole_d.bmp|assets/m_pole_d.bmp
 asset=mods/darthnox/snd/mrun.wav|assets/snd/mrun.wav
+asset=mods/darthnox/snd/coin.wav|assets/snd/coin.wav
 asset=mods/darthnox/snd/m_staff.wav|assets/snd/m_staff.wav
 asset=mods/darthnox/snd/mvault.wav|assets/snd/mvault.wav
 asset=mods/darthnox/snd/mtwist.wav|assets/snd/mtwist.wav

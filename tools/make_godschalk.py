@@ -38,12 +38,13 @@ FALL, BLOCK, CROUCH = (48, 49, 50, 51), (52, 53, 54), (56, 57, 58)
 WHIP, GRAB, ICE, BURN = (60, 61, 62, 63), (64, 65, 66, 67), (68, 69), (72, 73, 74)
 
 BULLET, DOLLAR, COINOBJ = 54, 55, 56
+COIN_SND = 'mods/darthnox/snd/coin.wav'     # a bright ding (generated), not LF2's deep 045
 BAT_LASER, JAN_CHASE, MILK_ITEM, STONE = 224, 220, 122, 150
 MUZZLE = (CX + 40, CY - 44)              # the gun at arm's length (SHOOT[1..2])
-BULLET_SPEED, BULLET_TICKS = 44, 8       # Henry's arrow: 22 px a tick, ~16 ticks in the air
+BULLET_SPEED, BULLET_TICKS = 44, 7       # Henry's arrow: 22 px a tick, ~16 ticks; ours 280 px (-20%): 6 x 44 + 16
 SHOT_SND, CLICK_SND = 'data\\\\061.wav'.replace('\\\\', '\\'), 'data\\067.wav'
-LASER_MP, CHASE_MP, ANGEL_MP, COIN_MP, SPIN_MP = 125, 180, 200, 40, 100
-MILK_COST = 10100                         # mp field: 10 x 1000 (100 HP) + 100 MP
+LASER_MP, CHASE_MP, ANGEL_MP, COIN_MP, SPIN_MP = 188, 270, 300, 60, 150   # +50% (the user, 2026-12-08)
+MILK_COST = 10150                         # mp field: 10 x 1000 (100 HP) + 150 MP
 
 MOVEMENT = [                              # Henry's
     ('walking_frame_rate', 3), ('walking_speed', 4.5), ('walking_speedz', 2.25),
@@ -127,14 +128,16 @@ FRAMES = [
     frame(71, 'super_punch', WHIP[1], 3, 1, 72, sound='data\\008.wav'),
     frame(72, 'super_punch', WHIP[2], 3, 2, 73, extra=hit(CX + 4, GUARD + 4, 50, 40, 45, dvx=8, dvy=-6, fall=70, arest=12)),
     frame(73, 'super_punch', WHIP[3], 3, 3, 999),
-    frame(80, 'jump_attack', JSHOOT[0], 3, 1, 81),
-    frame(81, 'jump_attack', JSHOOT[1], 3, 1, 82, sound=SHOT_SND, extra=shot(CX + 30, CY - 34, action=50)),
-    frame(82, 'jump_attack', JSHOOT[2], 3, 10, 999),
+    # in the air: the pistol whip (the user, 2026-12-08)
+    frame(80, 'jump_attack', WHIP[0], 3, 1, 81),
+    frame(81, 'jump_attack', WHIP[1], 3, 1, 82, sound='data\\008.wav'),
+    frame(82, 'jump_attack', WHIP[2], 3, 3, 83, extra=hit(CX + 4, GUARD + 10, 50, 44, 35, dvx=6, fall=70, arest=12)),
+    frame(83, 'jump_attack', WHIP[3], 3, 8, 999),
     frame(85, 'run_attack', SHOOT[1], 3, 1, 86, dvx=6, sound=SHOT_SND, extra=shot()),
     frame(86, 'run_attack', SHOOT[2], 3, 3, 87, dvx=3),
     frame(87, 'run_attack', SHOOT[3], 3, 3, 999),
-    frame(90, 'dash_attack', JSHOOT[1], 3, 1, 91, sound=SHOT_SND, extra=shot(CX + 30, CY - 34, action=50)),
-    frame(91, 'dash_attack', JSHOOT[2], 3, 12, 999),
+    frame(90, 'dash_attack', WHIP[1], 3, 1, 91, sound='data\\008.wav'),
+    frame(91, 'dash_attack', WHIP[2], 3, 12, 999, extra=hit(CX + 4, GUARD + 10, 54, 44, 45, dvx=8, fall=70, arest=20)),
 
     '# Air recovery, roll (Henry\'s), block, pick up, grab, held',
     pic(100, 'rowing', JUMP[1]), pic(101, 'rowing', JUMP[2]),
@@ -187,13 +190,14 @@ FRAMES = [
     '# DvJ  Coin Toss: a flick, the coin (56) flies in an arc (objects.lua gravity)',
     frame(290, 'coin_toss', COIN[0], 3, 2, 291, mp=COIN_MP),
     frame(291, 'coin_toss', COIN[1], 3, 2, 292),
-    frame(292, 'coin_toss', COIN[2], 3, 1, 293, sound='data\\045.wav', extra=opoint(COINOBJ, CX + 14, CY - 40, dvy=-7)),
+    frame(292, 'coin_toss', COIN[2], 3, 1, 293, sound=COIN_SND, extra=opoint(COINOBJ, CX + 14, CY - 40, dvy=-7)),
     frame(293, 'coin_toss', COIN[3], 3, 8, 999),
 
-    '# DJA  Spin Fire: three waves, a bullet forward and one behind each time',
+    '# DJA  Spin Fire: three waves, each a fan of three bullets forward and three behind (Henry\'s\n'
+    '# multi-shot fan: opoint facing 30 = three, spread in depth; 31 = three, the other way)',
     frame(300, 'spin_fire', SPIN[0], 3, 1, 301, mp=SPIN_MP),
     *[frame(301 + k, 'spin_fire', SPIN[1 + k % 3], 3, 1, 302 + k, sound=SHOT_SND,
-            extra=shot(facing=k % 2) if k % 2 == 0 else shot(CX - 40, MUZZLE[1], facing=1)) for k in range(6)],
+            extra=shot(facing=30) if k % 2 == 0 else shot(CX - 40, MUZZLE[1], facing=31)) for k in range(6)],
     frame(307, 'spin_fire', SPIN[0], 3, 4, 999),
 ]
 
@@ -217,8 +221,8 @@ def bullet_object():
     out = [obj_header("Godschalk's bullet.", ['file(0-5): mods/darthnox/g_bullet.bmp  w: 48  h: 16  row: 2  col: 3'],
                       sound='data\\\\025.wav'.replace('\\\\', '\\'))]
     out += [obj_frame(k, 'bullet', 0 if k == 0 else 1 if k == 1 else 2 + k % 2, 3000, 0,
-                      k + 1 if k < BULLET_TICKS - 1 else 1000, BULLET_C, dvx=BULLET_SPEED, extra=BULLET_HIT)
-            for k in range(BULLET_TICKS)]
+                      k + 1 if k < BULLET_TICKS - 1 else 1000, BULLET_C,
+                      dvx=BULLET_SPEED if k < BULLET_TICKS - 1 else 16, extra=BULLET_HIT) for k in range(BULLET_TICKS)]
     out += [obj_frame(b + k, 'spark', 4 + k, st, 1, b + k + 1 if k < 1 else 1000, BULLET_C)
             for b, st in ((10, 3001), (20, 3002), (30, 3003), (40, 3004)) for k in range(2)]
     # 50: fired down and forward from the air
@@ -246,10 +250,10 @@ COIN_HIT = itr(2, 2, 20, 20, dvx=2, fall=20, vrest=15, bdefend=16, injury=20, zw
 
 def coin_object():
     out = [obj_header("Godschalk's coin: an arc (objects.lua gives it gravity), a stone on a hit.",
-                      ['file(0-7): mods/darthnox/g_coin.bmp  w: 24  h: 24  row: 4  col: 2'], sound='data\\045.wav')]
+                      ['file(0-7): mods/darthnox/g_coin.bmp  w: 24  h: 24  row: 4  col: 2'], sound=COIN_SND)]
     out += [obj_frame(k, 'coin', k % 4, 3000, 1, (k + 1) % 4, COIN_C, dvx=8, extra=COIN_HIT) for k in range(4)]
     # hit: the coin bursts and a stone drops on the spot
-    out += [obj_frame(10, 'stone', 4, 3001, 1, 11, COIN_C, extra=opoint(STONE, 12, 0, dvy=-2), sound='data\\010.wav')]
+    out += [obj_frame(10, 'stone', 4, 3001, 1, 11, COIN_C, extra=opoint(STONE, 12, -70, dvy=2), sound='data\\010.wav')]
     out += [obj_frame(11 + k, 'stone', 5 + k, 3001, 1, 12 + k if k < 2 else 1000, COIN_C) for k in range(3)]
     out += [obj_frame(b + k, 'gone', 4 + k * 2, st, 1, b + k + 1 if k < 1 else 1000, COIN_C)
             for b, st in ((20, 3002), (30, 3003), (40, 3004)) for k in range(2)]

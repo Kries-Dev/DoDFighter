@@ -187,6 +187,23 @@ local function coin_fall(value)
     value.y_int = trunc(value.y)
 end
 
+-- a hit sends the coin to frame 10, whose opoint drops the stone; the engine does not run
+-- opoints on a frame a ball is knocked into, so spawn it here once
+local COIN_HIT = 10
+local function coin_stone(match, value)
+    if value.frame ~= COIN_HIT or value.dod_stoned then return end
+    value.dod_stoned = true
+    for index = 0, 399 do
+        if match.items[index] == value then
+            local wait = value.wait_counter
+            value.wait_counter = 0
+            objects.spawn_from_frame(match, index, value)
+            value.wait_counter = wait
+            return
+        end
+    end
+end
+
 local function kunai_fall(value)
     if value.frame > 3 then return end
     if value.dod_vy == nil then value.dod_vy, value.vz = value.vy, value.vz * KUNAI_SPREAD end
@@ -219,7 +236,7 @@ return function(base)
         if value.record.id == KRIES then void_surge(match, value) kries_trail(match, value) end
         if value.record.id == KUNAI then kunai_fall(value) end
         if value.record.id == GODSCHALK then reload(value) end
-        if value.record.id == COIN then coin_fall(value) end
+        if value.record.id == COIN then coin_fall(value) coin_stone(match, value) end
         if value.record.id == ROPE then rope_follow(match, value) end
         if value.record.id == COD1EH then
             if value.dod_reel and value.frame ~= REEL_FRAME then value.dod_reel = nil end

@@ -368,11 +368,11 @@ own inputs, takes 15% less damage (match.lua DEFENCE). Generated: `tools/make_go
 
 | Input | Move | Frames | Cost | What it does |
 |---|---|---|---|---|
-| A (also jump, run, dash) | Shot | 60-63, 80-91 | magazine | a bullet (54): 44 px a tick for 8 ticks (Henry's arrow range at twice the speed), 24 damage. Five free shots; then 15 MP each (no MP: it only sparks). The magazine refills 5 s after the last free shot (`objects.lua`, `physics.lua`) |
-| near a dizzy foe | Pistol whip | 70-73 | — | knocks down |
-| D>A | Laser | 235-249 | 125 MP | Bat's eye laser frame for frame (stock bat_ball 224) out of his gun |
-| D^A | Chasers | 260-272 | 180 MP | Jan's devil's judgement frames, two of Jan's chasing fire (stock 220) |
-| DvA | Milk | 280-283 | 100 HP + 100 MP | pulls a milk bottle (stock 122) out of his jacket |
-| D^J | Money Angels | 250-259 | 200 MP | Jan's healing angels as winged gold dollar signs (55; `objects.lua` gives the engine's stock angels our record) |
-| DvJ | Coin Toss | 290-293 | 40 MP | a gold coin (56) in an arc (gravity in `physics.lua`); on a hit it bursts and a stone (150) drops on them |
-| DJA | Spin Fire | 300-307 | 100 MP | spins: three waves of bullets, forward and behind |
+| A (also run) | Shot | 60-63, 85-87 | magazine | a bullet (54): 44 px a tick, ~280 px (Henry's arrow range -20%, twice the speed), 24 damage. Five free shots; then 23 MP each (no MP: it only sparks). The magazine refills 5 s after the last free shot (`objects.lua`, `physics.lua`) |
+| near a dizzy foe, jump + A, dash + A | Pistol whip | 70-73, 80-83, 90-91 | — | knocks down |
+| D>A | Laser | 235-249 | 188 MP | Bat's eye laser frame for frame (stock bat_ball 224) out of his gun |
+| D^A | Chasers | 260-272 | 270 MP | Jan's devil's judgement frames, two of Jan's chasing fire (stock 220) |
+| DvA | Milk | 280-283 | 100 HP + 150 MP | pulls a milk bottle (stock 122) out of his jacket |
+| D^J | Money Angels | 250-259 | 300 MP | Jan's healing angels as winged gold dollar signs (55; `objects.lua` gives the engine's stock angels our record) |
+| DvJ | Coin Toss | 290-293 | 60 MP | a gold coin (56) in an arc (gravity in `physics.lua`, a bright ding `snd/coin.wav`); on a hit it bursts and a stone (150) drops on them (`physics.lua` spawns it: the engine skips opoints on the frame a ball is knocked into) |
+| DJA | Spin Fire | 300-307 | 150 MP | spins: three waves, each a fan of three bullets forward and three behind (Henry's multi-shot: opoint facing 30 / 31) |
