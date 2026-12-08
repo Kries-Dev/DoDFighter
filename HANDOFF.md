@@ -63,6 +63,10 @@ Round 4: three new AutoSprite clips appended to art/godschalk_pack.png (rows 17-
 sheet rows 19-23 = pictures 76-94). Roll 102-107 is a real somersault; drink 55-58 uses the free hand at
 his mouth with an authored wpoint so the game's own bottle is drawn there (no painted bottle); D>J Hip
 Toss 310-318 (70 MP, command grab, 70 damage on the slam, CPU uses it up close). gtest: roll, hiptoss, drink.
+Round 5: make_godschalk_sheet.py erases the painted bottle (and its hand) from the DvA pictures and the
+hanging far arm from the drink pictures (no three arms); the hip toss throws ~140 px away (throwvx 8,
+throwvy -6; gtest hiptoss + hiptossL). control.lua drops a held item when Kries or Godschalk starts a
+special (frames 200+), since our move frames have no hand point (gtest dropmilk).
 
 **HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
 `apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from

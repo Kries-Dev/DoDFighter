@@ -48,6 +48,39 @@ EXTRA = [
 ]
 
 
+
+def erase_bottle(im, box=(26, 26, 50, 64)):
+    """Remove the painted milk bottle next to his head (white, blue and grey outline pixels); keep
+    skin, hair and the black suit."""
+    px = im.load()
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            r, g, b, a = px[x, y]
+            if a < 128:
+                continue
+            light = min(r, g, b) > 150
+            blue = b > r + 25 and b > g
+            grey = abs(r - g) < 14 and abs(g - b) < 14 and 45 < r < 200
+            if light or blue or grey:
+                px[x, y] = (0, 0, 0, 0)
+    for y in range(box[1], box[3]):      # and the hand that held it (nothing to hold now)
+        for x in range(0, 40):
+            px[x, y] = (0, 0, 0, 0)
+
+
+def erase_far_arm(im, x1=47, y0=53, y1=82):
+    """The hanging arm left of his torso (the raised hand at his mouth is the same arm)."""
+    px = im.load()
+    for y in range(y0, y1):
+        for x in range(0, x1):
+            px[x, y] = (0, 0, 0, 0)
+    for y in range(60, y1):              # stray knuckles in front of the jacket
+        for x in range(x1, x1 + 6):
+            r, g, b, a = px[x, y]
+            if a >= 128 and r > 150 and r > b + 40:
+                px[x, y] = (0, 0, 0, 0)
+
+
 def main(pack_path, assets):
     pack = Image.open(pack_path).convert('RGBA')
 
@@ -64,6 +97,10 @@ def main(pack_path, assets):
     # 2026-12-08 round 4: a real forward roll, a drink pose with the free hand, the judo hip toss
     for spec in EXTRA:
         rows.append([place(cell(item[0], item[1]), s, None if len(item) > 2 else refs[item[0]]) for item in spec])
+    for im in rows[6][2:]:               # DvA: no painted bottle (the game's own milk appears instead)
+        erase_bottle(im)
+    for im in rows[21]:                  # drinking: the far arm hangs AND raises (three arms): drop the hanging one
+        erase_far_arm(im)
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):

@@ -237,7 +237,7 @@ FRAMES = [
     frame(315, 'hip_toss', TOSS[3], 9, 2, 316, sound='data\\008.wav', extra=cpoint(CX - 2, CY - 66, 136)),
     frame(316, 'hip_toss', TOSS[4], 9, 1, 317, extra=cpoint(CX + 26, CY - 56, 136)),
     frame(317, 'hip_toss', TOSS[5], 9, 1, 318, sound='data\\010.wav',
-          extra=cpoint(CX + 40, CY - 24, 181, throwvx=4, throwvy=-2, throwinjury=TOSS_DAMAGE)),
+          extra=cpoint(CX + 46, CY - 30, 181, throwvx=8, throwvy=-6, throwinjury=TOSS_DAMAGE)),
     frame(318, 'hip_toss', TOSS[6], 3, 10, 999),
 ]
 

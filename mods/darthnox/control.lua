@@ -7,7 +7,7 @@
 
 local J4JC3, HAMMER_MOVE, HAMMER = 88, 300, 89
 -- Kries (92): his swap (DJA, frame 300) needs his shadow (objects.lua keeps track of it).
-local KRIES, SWAP_MOVE = 92, 300
+local KRIES, SWAP_MOVE, GODSCHALK = 92, 300, 53
 
 return function(base)
     local enter = base.enter_frame
@@ -21,7 +21,25 @@ return function(base)
         return false
     end
 
+    -- Kries and Godschalk drop a held item when they start a special move (D>A and friends,
+    -- frames 200+): our own move frames have no hand point, so the item would float off.
+    local function drop_held(match, value)
+        local constants = require("base/game/constants")
+        local none = constants.weapon_holder_codes.none
+        if value.weapon == none then return end
+        local item = match.items[value.held_item]
+        if item and item.weapon ~= none then
+            item.weapon = none
+            item.frame = 0
+            item.vx, item.vy = (value.facing == constants.facings.right) and -2 or 2, -4
+            item.drop_counter = 0
+        end
+        value.weapon = none
+    end
+
     function base.enter_frame(match, value, target)
+        local id = value.record.id
+        if (id == KRIES or id == GODSCHALK) and match.running and math.abs(target) >= 200 then drop_held(match, value) end
         if value.record.id == KRIES and (target == SWAP_MOVE or target == -SWAP_MOVE) and match.running then
             local objects = require("base/game/objects")
             if not (objects.kries_shadow and objects.kries_shadow(match, value)) then return end

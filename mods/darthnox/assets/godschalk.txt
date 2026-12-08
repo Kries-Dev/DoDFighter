@@ -1237,7 +1237,7 @@ rowing_distance 5.000000
 <frame> 317 hip_toss
    pic: 93  state: 9  wait: 1  next: 318  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\010.wav
    cpoint:
-      kind: 1  x: 100  y: 68  injury: 0  vaction: 181  aaction: 0  jaction: 0  taction: 0  throwvx: 4  throwvy: -2  throwvz: 0  hurtable: 0  throwinjury: 70  decrease: 0  dircontrol: 0  cover: 10
+      kind: 1  x: 106  y: 62  injury: 0  vaction: 181  aaction: 0  jaction: 0  taction: 0  throwvx: 8  throwvy: -6  throwvz: 0  hurtable: 0  throwinjury: 70  decrease: 0  dircontrol: 0  cover: 10
    cpoint_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
