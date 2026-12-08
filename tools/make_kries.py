@@ -108,6 +108,16 @@ def opoint(oid, x, y, action=0, kind=1, facing=0, dvx=0, dvy=0):
             f'  facing: {facing}\n   opoint_end:\n')
 
 
+def pickup():
+    """Rudolf's punch frames carry the item pick-up box (itr kind 2): A next to an item picks it
+    up (then A with a drink drinks it). Rowing frames carry kind 7 (roll over an item: take it)."""
+    return itr(CX - 19, CY - 22, 37, 24, vrest=1, kind=2)
+
+
+def roll_pickup():
+    return itr(CX - 3, CY - 25, 13, 25, vrest=1, kind=7)
+
+
 def flurry_cut():
     """One cut of the flurry: light, quick to land again (vrest 3), keeps them in front of him."""
     return itr(CX - 4, CY - 72, 84, 66, dvx=3, fall=8, vrest=3, bdefend=16, injury=14, zwidth=14)
@@ -195,10 +205,10 @@ FRAMES = [
     *[pic(n, 'weapon_drink', p) for n, p in zip((55, 56, 57, 58), (JAB[0], JAB[1], JAB[1], JAB[0]))],
 
     '# Unarmed: jab, straight, a spinning roundhouse to finish; jump kick, run and dash attacks',
-    frame(60, 'punch', JAB[0], 3, 1, 61, dvx=2),
+    frame(60, 'punch', JAB[0], 3, 1, 61, dvx=2, extra=pickup()),
     frame(61, 'punch', JAB[1], 3, 2, 62, extra=punch(CX + 6, GUARD + 12, 40, 26, 22)),
     frame(62, 'punch', JAB[2], 3, 2, 999),
-    frame(65, 'punch', STRAIGHT[0], 3, 1, 66, dvx=3),
+    frame(65, 'punch', STRAIGHT[0], 3, 1, 66, dvx=3, extra=pickup()),
     frame(66, 'punch', STRAIGHT[1], 3, 2, 67, extra=punch(CX + 6, GUARD + 12, 44, 26, 26)),
     frame(67, 'punch', STRAIGHT[2], 3, 2, 999),
     # third hit: Rudolf's sword combo finisher, frame for frame (a light cut, the knockdown cut),
@@ -225,7 +235,7 @@ FRAMES = [
     '# Air recovery; the roll is a shadow step: he flickers forward, the shadow stays behind',
     pic(100, 'rowing', JUMP[1]), pic(101, 'rowing', JUMP[2]),
     frame(102, 'rowing', VANISH[0], 6, 1, 103, dvx=STEP_SPEED, sound=CLONE_SND, body=False),
-    frame(103, 'rowing', VANISH[1], 6, 1, 104, dvx=STEP_SPEED, body=False, extra=opoint(SHADOW, CX - STEP_SPEED, CY)),
+    frame(103, 'rowing', VANISH[1], 6, 1, 104, dvx=STEP_SPEED, body=False, extra=opoint(SHADOW, CX - STEP_SPEED, CY) + roll_pickup()),
     frame(104, 'rowing', VANISH[1], 6, 2, 105, dvx=STEP_SPEED, body=False, extra=opoint(GUST, CX - 10, CY)),
     frame(105, 'rowing', DASH[1], 6, 1, 106, dvx=STOP, body=False, extra=ghost(DASH[1])),
     frame(106, 'rowing', CROUCH[1], 6, 2, 219, body=False),

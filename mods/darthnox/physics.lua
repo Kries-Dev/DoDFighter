@@ -189,16 +189,35 @@ end
 
 -- a hit sends the coin to frame 10, whose opoint drops the stone; the engine does not run
 -- opoints on a frame a ball is knocked into, so spawn it here once
-local COIN_HIT = 10
+local COIN_HIT, STONE = 10, 150
 local function coin_stone(match, value)
     if value.frame ~= COIN_HIT or value.dod_stoned then return end
     value.dod_stoned = true
+    local before = {}
+    for index = 0, 399 do before[index] = match.items[index] end
     for index = 0, 399 do
         if match.items[index] == value then
             local wait = value.wait_counter
             value.wait_counter = 0
             objects.spawn_from_frame(match, index, value)
             value.wait_counter = wait
+            break
+        end
+    end
+    for index = 0, 399 do                       -- the stone shatters when it lands (stone_break)
+        local item = match.items[index]
+        if item and item ~= before[index] and item.record.id == STONE then item.dod_coin_stone = true end
+    end
+end
+
+-- the coin's stone breaks apart when it lands, so it never stays as an obstacle
+local function stone_break(match, value)
+    if value.y < -4 then value.dod_air = true return end
+    if not value.dod_air then return end
+    for index = 0, 399 do
+        if match.items[index] == value then
+            if value.drop_counter >= 0 then value.drop_counter = -1 end
+            require("base/game/weapons").break_apart(match, index, value)
             return
         end
     end
@@ -237,6 +256,7 @@ return function(base)
         if value.record.id == KUNAI then kunai_fall(value) end
         if value.record.id == GODSCHALK then reload(value) end
         if value.record.id == COIN then coin_fall(value) coin_stone(match, value) end
+        if value.dod_coin_stone then stone_break(match, value) end
         if value.record.id == ROPE then rope_follow(match, value) end
         if value.record.id == COD1EH then
             if value.dod_reel and value.frame ~= REEL_FRAME then value.dod_reel = nil end

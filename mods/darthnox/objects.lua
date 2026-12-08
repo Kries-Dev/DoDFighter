@@ -18,11 +18,11 @@ local J4JC3, JACK, ALLY_HP, HAMMER = 88, 33, 150, 89
 -- sphere of Severed Space (96) opens on the nearest enemy in front of him (450 px), else
 -- 150 px ahead. Swap (301): he and the shadow trade places; a flash at both spots.
 local KRIES, SHADOW, SPHERE, GUST = 92, 93, 96, 99
--- Godschalk (53): a plain shot (A, jump, run, dash: frames 61, 81, 85, 90) takes a bullet from
+-- Godschalk (53): a plain shot (A: frame 61) takes a bullet from
 -- his magazine (5, refilled by physics.lua); when it is empty a shot costs 23 MP, and without
 -- the MP the bullet only sparks at the muzzle (its frame 30).
 local GODSCHALK, BULLET, SHOT_MP, MAGAZINE = 53, 54, 23, 5   -- 23 MP: +50% (the user, 2026-12-08)
-local SINGLE_SHOT = {[61] = true, [81] = true, [85] = true, [90] = true}
+local SINGLE_SHOT = {[61] = true}   -- jump, run and dash attacks are pistol whips
 local SHADOW_GONE = 80
 local MIRROR = {[240] = 50, [241] = 50, [242] = 50, [264] = 60, [297] = 50}   -- 297: Phantom Flurry's cross cut
 local SWAP_FRAME, SPHERE_FRAME, SPHERE_REACH = 301, 264, 450

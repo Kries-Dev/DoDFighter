@@ -26,7 +26,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_kries import itr, bdy, opoint, frame, pic, obj_frame, obj_header, CX, CY, BODY
+from make_kries import itr, bdy, opoint, frame, pic, obj_frame, obj_header, pickup, CX, CY, BODY
 
 ROWS = 19
 CELL = (120, 96, ROWS)
@@ -41,10 +41,10 @@ BULLET, DOLLAR, COINOBJ = 54, 55, 56
 COIN_SND = 'mods/darthnox/snd/coin.wav'     # a bright ding (generated), not LF2's deep 045
 BAT_LASER, JAN_CHASE, MILK_ITEM, STONE = 224, 220, 122, 150
 MUZZLE = (CX + 40, CY - 44)              # the gun at arm's length (SHOOT[1..2])
-BULLET_SPEED, BULLET_TICKS = 44, 7       # Henry's arrow: 22 px a tick, ~16 ticks; ours 280 px (-20%): 6 x 44 + 16
+BULLET_SPEED, BULLET_TICKS = 44, 5       # Henry's arrow ~350 px; ours ~200 px (-20%, then -30%): 4 x 44 + 24
 SHOT_SND, CLICK_SND = 'data\\\\061.wav'.replace('\\\\', '\\'), 'data\\067.wav'
-LASER_MP, CHASE_MP, ANGEL_MP, COIN_MP, SPIN_MP = 188, 270, 300, 60, 150   # +50% (the user, 2026-12-08)
-MILK_COST = 10150                         # mp field: 10 x 1000 (100 HP) + 150 MP
+LASER_MP, CHASE_MP, ANGEL_MP, COIN_MP, SPIN_MP = 132, 189, 210, 42, 105   # +50%, then -30% (the user, 2026-12-08)
+MILK_COST = 10105                         # mp field: 10 x 1000 (100 HP) + 105 MP
 
 MOVEMENT = [                              # Henry's
     ('walking_frame_rate', 3), ('walking_speed', 4.5), ('walking_speedz', 2.25),
@@ -118,11 +118,11 @@ FRAMES = [
     *[pic(n, 'weapon_drink', p) for n, p in zip((55, 56, 57, 58), (MILK[2], MILK[3], MILK[3], MILK[2]))],
 
     '# A: a shot (Henry\'s arrow frames, our bullet). Magazine of 5 free shots: objects.lua.',
-    frame(60, 'punch', SHOOT[0], 3, 1, 61),
+    frame(60, 'punch', SHOOT[0], 3, 2, 61, extra=pickup()),
     frame(61, 'punch', SHOOT[1], 3, 1, 62, sound=SHOT_SND, extra=shot()),
     frame(62, 'punch', SHOOT[2], 3, 2, 63),
     frame(63, 'punch', SHOOT[3], 3, 2, 999),
-    frame(65, 'punch', SHOOT[0], 3, 1, 61),
+    frame(65, 'punch', SHOOT[0], 3, 2, 61, extra=pickup()),
     '# close in on a dizzy foe: the pistol whip',
     frame(70, 'super_punch', WHIP[0], 3, 2, 71, dvx=3),
     frame(71, 'super_punch', WHIP[1], 3, 1, 72, sound='data\\008.wav'),
@@ -133,9 +133,11 @@ FRAMES = [
     frame(81, 'jump_attack', WHIP[1], 3, 1, 82, sound='data\\008.wav'),
     frame(82, 'jump_attack', WHIP[2], 3, 3, 83, extra=hit(CX + 4, GUARD + 10, 50, 44, 35, dvx=6, fall=70, arest=12)),
     frame(83, 'jump_attack', WHIP[3], 3, 8, 999),
-    frame(85, 'run_attack', SHOOT[1], 3, 1, 86, dvx=6, sound=SHOT_SND, extra=shot()),
-    frame(86, 'run_attack', SHOOT[2], 3, 3, 87, dvx=3),
-    frame(87, 'run_attack', SHOOT[3], 3, 3, 999),
+    # running: the pistol whip too (the user, 2026-12-08)
+    frame(85, 'run_attack', WHIP[0], 3, 1, 86, dvx=6),
+    frame(86, 'run_attack', WHIP[1], 3, 1, 87, dvx=4, sound='data\\008.wav'),
+    frame(87, 'run_attack', WHIP[2], 3, 2, 88, dvx=2, extra=hit(CX + 4, GUARD + 6, 54, 44, 40, dvx=8, dvy=-5, fall=70, arest=12)),
+    frame(88, 'run_attack', WHIP[3], 3, 6, 999),
     frame(90, 'dash_attack', WHIP[1], 3, 1, 91, sound='data\\008.wav'),
     frame(91, 'dash_attack', WHIP[2], 3, 12, 999, extra=hit(CX + 4, GUARD + 10, 54, 44, 45, dvx=8, fall=70, arest=20)),
 
@@ -222,7 +224,7 @@ def bullet_object():
                       sound='data\\\\025.wav'.replace('\\\\', '\\'))]
     out += [obj_frame(k, 'bullet', 0 if k == 0 else 1 if k == 1 else 2 + k % 2, 3000, 0,
                       k + 1 if k < BULLET_TICKS - 1 else 1000, BULLET_C,
-                      dvx=BULLET_SPEED if k < BULLET_TICKS - 1 else 16, extra=BULLET_HIT) for k in range(BULLET_TICKS)]
+                      dvx=BULLET_SPEED if k < BULLET_TICKS - 1 else 24, extra=BULLET_HIT) for k in range(BULLET_TICKS)]
     out += [obj_frame(b + k, 'spark', 4 + k, st, 1, b + k + 1 if k < 1 else 1000, BULLET_C)
             for b, st in ((10, 3001), (20, 3002), (30, 3003), (40, 3004)) for k in range(2)]
     # 50: fired down and forward from the air

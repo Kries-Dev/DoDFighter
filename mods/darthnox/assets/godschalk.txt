@@ -229,7 +229,10 @@ rowing_distance 5.000000
 
 # A: a shot (Henry's arrow frames, our bullet). Magazine of 5 free shots: objects.lua.
 <frame> 60 punch
-   pic: 12  state: 3  wait: 1  next: 61  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 12  state: 3  wait: 2  next: 61  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 2  x: 41  y: 70  w: 37  h: 24  dvx: 0  dvy: 0  fall: 0  vrest: 1  arest: 0  bdefend: 0  injury: 0  effect: 0
+   itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -260,7 +263,10 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 65 punch
-   pic: 12  state: 3  wait: 1  next: 61  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 12  state: 3  wait: 2  next: 61  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 2  x: 41  y: 70  w: 37  h: 24  dvx: 0  dvy: 0  fall: 0  vrest: 1  arest: 0  bdefend: 0  injury: 0  effect: 0
+   itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -330,24 +336,31 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 85 run_attack
-   pic: 13  state: 3  wait: 1  next: 86  dvx: 6  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\061.wav
-   opoint:
-      kind: 1  x: 100  y: 48  action: 0  dvx: 0  dvy: 0  oid: 54  facing: 0
-   opoint_end:
+   pic: 60  state: 3  wait: 1  next: 86  dvx: 6  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 86 run_attack
-   pic: 14  state: 3  wait: 3  next: 87  dvx: 3  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 61  state: 3  wait: 1  next: 87  dvx: 4  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 87 run_attack
-   pic: 15  state: 3  wait: 3  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 62  state: 3  wait: 2  next: 88  dvx: 2  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 0  x: 64  y: 24  w: 54  h: 44  dvx: 8  dvy: -5  fall: 70  vrest: 0  arest: 12  bdefend: 10  injury: 40  effect: 0
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 88 run_attack
+   pic: 63  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -705,7 +718,7 @@ rowing_distance 5.000000
 
 # D>A  Laser: Bat's eye laser frames (bat 240-254), the beam out of his gun
 <frame> 235 ball1
-   pic: 20  state: 3  wait: 4  next: 236  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 188
+   pic: 20  state: 3  wait: 4  next: 236  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 132
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
    bdy_end:
@@ -827,7 +840,7 @@ rowing_distance 5.000000
 
 # D^J  Money Angels: Jan's healing angel frames (jan 240-250), our dollar signs
 <frame> 250 standing
-   pic: 16  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 300
+   pic: 16  state: 3  wait: 2  next: 251  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 210
   sound: data\018.wav 
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
@@ -904,7 +917,7 @@ rowing_distance 5.000000
 
 # D^A  Chasers: Jan's devil judgement frames (jan 260-272), two chasers out of the gun
 <frame> 260 standing
-   pic: 16  state: 3  wait: 2  next: 261  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 270
+   pic: 16  state: 3  wait: 2  next: 261  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0  mp: 189
   sound: data\018.wav 
    bdy:
       kind: 0  x: 42  y: 31  w: 43  h: 62
@@ -1005,7 +1018,7 @@ rowing_distance 5.000000
 
 # DvA  Milk: into the jacket, out comes a milk bottle (100 HP + 100 MP)
 <frame> 280 milk
-   pic: 24  state: 3  wait: 3  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 10150
+   pic: 24  state: 3  wait: 3  next: 281  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 10105
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1037,7 +1050,7 @@ rowing_distance 5.000000
 
 # DvJ  Coin Toss: a flick, the coin (56) flies in an arc (objects.lua gravity)
 <frame> 290 coin_toss
-   pic: 28  state: 3  wait: 2  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 60
+   pic: 28  state: 3  wait: 2  next: 291  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 42
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -1070,7 +1083,7 @@ rowing_distance 5.000000
 # DJA  Spin Fire: three waves, each a fan of three bullets forward and three behind (Henry's
 # multi-shot fan: opoint facing 30 = three, spread in depth; 31 = three, the other way)
 <frame> 300 spin_fire
-   pic: 32  state: 3  wait: 1  next: 301  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 150
+   pic: 32  state: 3  wait: 1  next: 301  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 105
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:

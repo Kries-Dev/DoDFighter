@@ -15,6 +15,10 @@ local scenarios = {
     {name = "coinmiss", ticks = 40, every = 3, foe_x = 900.0, at = {[2] = enter(290)}},
     {name = "spin", ticks = 30, every = 2, foe_x = 250.0, at = {[2] = enter(300)}},
     {name = "jumpshot", ticks = 30, every = 2, foe_x = 450.0, at = {[2] = function(m, K) K.frame = 80; K.wait_counter = 0; K.y = -60.0; K.y_int = -60 end}},
+    {name = "range", ticks = 14, every = 1, foe_x = 1500.0, at = {[2] = enter(60)}},
+    {name = "runwhip", ticks = 20, every = 2, foe_x = 360.0, at = {[2] = enter(85)}},
+    {name = "pickmilk", ticks = 80, every = 4, foe_x = 900.0, at = {[2] = enter(280), [40] = function(m, K) K.x, K.x_int = 322.0, 322 end,
+        [56] = enter(60)}, keys = function(t) return (t >= 56 and t < 60) and "c" or ((t >= 70 and t < 74) and "c" or "") end},
     {name = "gcpu", ticks = 900, every = 45, kcpu = true, foe_x = 500.0},
 }
 

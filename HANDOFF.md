@@ -54,6 +54,11 @@ reads only uncompressed).
 (ids 53-60 are free in LF2's data.txt). autosprite.io is reachable from the cloud workspace again: clips download
 with curl from the signed sheetUrl (no browser step). The PC bridge changed: device_commit_files is gone; check
 which device tools exist before installing. README has the move table; test with tools/ktest/gtest.lua.
+Round 3 (same day): run A is a pistol whip too (only A fires a bullet); bullet range ~200 px (4 x 44 + 24);
+specials -30% MP (laser 132, chase 189, angels 210, coin 42, spin 105, milk 100 HP + 105 MP); the coin's
+stone breaks apart on landing (physics.lua stone_break via weapons.break_apart). PICKUP FIX: authored punch
+frames must carry Rudolf's itr kind 2 box (make_kries.pickup()) and rowing frames kind 7, or the fighter can
+never pick up items or drink. Both Kries and Godschalk now have them (gtest "pickmilk" confirms frame 115).
 
 **HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
 `apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from

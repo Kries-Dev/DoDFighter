@@ -231,6 +231,9 @@ rowing_distance 5.000000
 # Unarmed: jab, straight, a spinning roundhouse to finish; jump kick, run and dash attacks
 <frame> 60 punch
    pic: 12  state: 3  wait: 1  next: 61  dvx: 2  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 2  x: 41  y: 70  w: 37  h: 24  dvx: 0  dvy: 0  fall: 0  vrest: 1  arest: 0  bdefend: 0  injury: 0  effect: 0
+   itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -255,6 +258,9 @@ rowing_distance 5.000000
 
 <frame> 65 punch
    pic: 16  state: 3  wait: 1  next: 66  dvx: 3  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 2  x: 41  y: 70  w: 37  h: 24  dvx: 0  dvy: 0  fall: 0  vrest: 1  arest: 0  bdefend: 0  injury: 0  effect: 0
+   itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
@@ -473,6 +479,9 @@ rowing_distance 5.000000
    opoint:
       kind: 1  x: 44  y: 92  action: 0  dvx: 0  dvy: 0  oid: 93  facing: 0
    opoint_end:
+   itr:
+      kind: 7  x: 57  y: 67  w: 13  h: 25  dvx: 0  dvy: 0  fall: 0  vrest: 1  arest: 0  bdefend: 0  injury: 0  effect: 0
+   itr_end:
 <frame_end>
 
 <frame> 104 rowing
