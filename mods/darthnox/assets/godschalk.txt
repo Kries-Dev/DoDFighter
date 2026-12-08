@@ -2,8 +2,8 @@
 name: Godschalk
 head: mods/darthnox/godschalk_f.bmp
 small: mods/darthnox/godschalk_s.bmp
-file(0-75): mods/darthnox/godschalk.bmp
-w: 120  h: 96  row: 4  col: 19
+file(0-95): mods/darthnox/godschalk.bmp
+w: 120  h: 96  row: 4  col: 24
 walking_frame_rate 3
 walking_speed 4.500000
 walking_speedz 2.250000
@@ -28,35 +28,35 @@ rowing_distance 5.000000
 
 # Standing, walking, running, items
 <frame> 0 standing
-   pic: 0  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 0  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 1 standing
-   pic: 1  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 1  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 2 standing
-   pic: 2  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 2  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 3 standing
-   pic: 3  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 3  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 5 walking
-   pic: 4  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 4  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 6 walking
-   pic: 5  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 5  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 7 walking
-   pic: 6  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 6  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 8 walking
-   pic: 7  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 7  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 9 running
@@ -212,19 +212,31 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 55 weapon_drink
-   pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 85  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 86  y: 39  weaponact: 0  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
 <frame_end>
 
 <frame> 56 weapon_drink
-   pic: 27  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 86  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 86  y: 39  weaponact: 0  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
 <frame_end>
 
 <frame> 57 weapon_drink
-   pic: 27  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 87  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 81  y: 39  weaponact: 0  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
 <frame_end>
 
 <frame> 58 weapon_drink
-   pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 86  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   wpoint:
+      kind: 1  x: 86  y: 39  weaponact: 0  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0
+   wpoint_end:
 <frame_end>
 
 # A: a shot (Henry's arrow frames, our bullet). Magazine of 5 free shots: objects.lua.
@@ -393,43 +405,43 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 102 rowing
-   pic: 56  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 76  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 103 rowing
-   pic: 57  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 77  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 104 rowing
-   pic: 57  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 78  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 105 rowing
-   pic: 56  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 79  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 106 rowing
-   pic: 57  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 80  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 107 rowing
-   pic: 56  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 83  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 108 rowing
-   pic: 56  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 83  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 109 rowing
-   pic: 57  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 56  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
 <frame_end>
 
 <frame> 110 defend
-   pic: 53  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 53  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 111 defend
-   pic: 54  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 0  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
+   pic: 54  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Fa: 235  hit_Ua: 260  hit_Da: 280  hit_Fj: 310  hit_Uj: 250  hit_Dj: 290  hit_ja: 300
 <frame_end>
 
 <frame> 95 dash_defend
@@ -1151,6 +1163,89 @@ rowing_distance 5.000000
 
 <frame> 307 spin_fire
    pic: 32  state: 3  wait: 4  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+# D>J  Hip Toss (the user, 2026-12-08): a lunge with a command grab (catches blockers too),
+# turns in, loads them over his hip and slams them down in front of him.
+<frame> 310 hip_toss
+   pic: 88  state: 3  wait: 1  next: 311  dvx: 10  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 70
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 311 hip_toss
+   pic: 88  state: 3  wait: 2  next: 312  dvx: 5  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   itr:
+      kind: 3  x: 66  y: 22  w: 46  h: 66  dvx: 0  dvy: 0  fall: 70  vrest: 7  arest: 0  bdefend: 0  injury: 0  effect: 0  catchingact: 313 313  caughtact: 132 132
+   itr_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 312 hip_toss
+   pic: 89  state: 3  wait: 6  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 313 hip_toss
+   pic: 89  state: 9  wait: 2  next: 314  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   cpoint:
+      kind: 1  x: 90  y: 60  injury: 0  vaction: 134  aaction: 0  jaction: 0  taction: 0  throwvx: 0  throwvy: 0  throwvz: 0  hurtable: 0  throwinjury: 0  decrease: 0  dircontrol: 0  cover: 10
+   cpoint_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 314 hip_toss
+   pic: 90  state: 9  wait: 2  next: 315  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   cpoint:
+      kind: 1  x: 74  y: 46  injury: 0  vaction: 134  aaction: 0  jaction: 0  taction: 0  throwvx: 0  throwvy: 0  throwvz: 0  hurtable: 0  throwinjury: 0  decrease: 0  dircontrol: 0  cover: 11
+   cpoint_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 315 hip_toss
+   pic: 91  state: 9  wait: 2  next: 316  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\008.wav
+   cpoint:
+      kind: 1  x: 58  y: 26  injury: 0  vaction: 136  aaction: 0  jaction: 0  taction: 0  throwvx: 0  throwvy: 0  throwvz: 0  hurtable: 0  throwinjury: 0  decrease: 0  dircontrol: 0  cover: 10
+   cpoint_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 316 hip_toss
+   pic: 92  state: 9  wait: 1  next: 317  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   cpoint:
+      kind: 1  x: 86  y: 36  injury: 0  vaction: 136  aaction: 0  jaction: 0  taction: 0  throwvx: 0  throwvy: 0  throwvz: 0  hurtable: 0  throwinjury: 0  decrease: 0  dircontrol: 0  cover: 10
+   cpoint_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 317 hip_toss
+   pic: 93  state: 9  wait: 1  next: 318  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\010.wav
+   cpoint:
+      kind: 1  x: 100  y: 68  injury: 0  vaction: 181  aaction: 0  jaction: 0  taction: 0  throwvx: 4  throwvy: -2  throwvz: 0  hurtable: 0  throwinjury: 70  decrease: 0  dircontrol: 0  cover: 10
+   cpoint_end:
+   bdy:
+      kind: 0  x: 42  y: 16  w: 36  h: 76
+   bdy_end:
+<frame_end>
+
+<frame> 318 hip_toss
+   pic: 94  state: 3  wait: 10  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:

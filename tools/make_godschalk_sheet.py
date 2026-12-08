@@ -3,7 +3,7 @@
 
     python3 tools/make_godschalk_sheet.py art/godschalk_pack.png mods/darthnox/assets
 
-The pack: 17 rows x 16 frames of 96x96, every clip of AutoSprite character "Godschalk"
+The pack: 20 rows x 16 frames of 96x96, every clip of AutoSprite character "Godschalk"
 (cmxdwzefa00zghl6m2xosnrkx), downloaded straight from autosprite.io (reachable from the cloud
 workspace again since 2026-12-08). Same recipe as make_kries_sheet.py.
 """
@@ -17,7 +17,8 @@ from make_kries_sheet import F, W, H, pivot, place, recolour
 
 HEIGHT = 76
 CLIP = dict(idle=0, walk=1, run=2, shoot=3, shootup=4, laser=5, milk=6, coin=7, spin=8, jump=9, jshoot=10,
-            hurt=11, knock=12, block=13, crouch=14, whip=15, grab=16)
+            hurt=11, knock=12, block=13, crouch=14, whip=15, grab=16,
+            roll=17, drink=18, toss=19)
 ROWS = [
     [('idle', 0), ('idle', 4), ('idle', 8), ('idle', 12)],                      # 0 IDLE
     [('walk', 3), ('walk', 6), ('walk', 9), ('walk', 12)],                      # 4 WALK
@@ -38,6 +39,14 @@ ROWS = [
     [('grab', 4), ('grab', 8), ('grab', 11), ('grab', 13)],                     # 64 GRAB
 ]
 
+EXTRA = [
+    [('roll', 5, 'g'), ('roll', 6, 'g'), ('roll', 7, 'g'), ('roll', 8, 'g')],          # 76 ROLL
+    [('roll', 9, 'g'), ('roll', 10, 'g'), ('roll', 11, 'g'), ('roll', 12)],            # 80 ROLL (up again)
+    [('drink', 2), ('drink', 5), ('drink', 7), ('drink', 9)],                          # 84 DRINK
+    [('toss', 4), ('toss', 6), ('toss', 9), ('toss', 10)],                             # 88 TOSS
+    [('toss', 11), ('toss', 12), ('toss', 14)],                                        # 92 TOSS (throw, finish)
+]
+
 
 def main(pack_path, assets):
     pack = Image.open(pack_path).convert('RGBA')
@@ -52,6 +61,9 @@ def main(pack_path, assets):
             for spec in ROWS]
     rows.append([recolour(rows[11][0], 'ice'), recolour(rows[11][1], 'ice')])            # 68 ICE
     rows.append([recolour(rows[12][i], 'burn') for i in range(3)])                       # 72 BURN
+    # 2026-12-08 round 4: a real forward roll, a drink pose with the free hand, the judo hip toss
+    for spec in EXTRA:
+        rows.append([place(cell(item[0], item[1]), s, None if len(item) > 2 else refs[item[0]]) for item in spec])
     full = Image.new('RGBA', (4 * W, len(rows) * H), (0, 0, 0, 0))
     for r, row in enumerate(rows):
         for c, im in enumerate(row):

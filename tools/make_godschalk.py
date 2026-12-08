@@ -17,6 +17,7 @@ mechanics (base 4), own inputs; takes 15% less damage (match.lua DEFENCE).
   - D^J  Money Angels: shoots in the air; Jan's healing angels as winged dollar signs (55).
   - DvJ  Coin Toss: flips a gold coin (56) in an arc; if it hits, it turns into a stone (150)
     that falls on them (objects.lua gives the coin its gravity).
+  - D>J  Hip Toss: lunge, command grab, judo hip toss that slams them down (70 MP).
   - DJA  Spin Fire: spins around, three waves of bullets forward and backward.
 Art: AutoSprite "Godschalk" (cmxdwzefa00zghl6m2xosnrkx), Idle Lock cmxdx136s012ahl6m9xxbr609;
 tools/make_godschalk_sheet.py builds godschalk.bmp, make_godschalk_fx.py the objects.
@@ -28,7 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_kries import itr, bdy, opoint, frame, pic, obj_frame, obj_header, pickup, CX, CY, BODY
 
-ROWS = 19
+ROWS = 24
 CELL = (120, 96, ROWS)
 IDLE, WALK, RUN = (0, 1, 2, 3), (4, 5, 6, 7), (8, 9, 10, 11)
 SHOOT, SHOOTUP, LASER = (12, 13, 14, 15), (16, 17, 18, 19), (20, 21, 22)
@@ -36,6 +37,11 @@ MILK, COIN, SPIN = (24, 25, 26, 27), (28, 29, 30, 31), (32, 33, 34, 35)
 JUMP, JSHOOT, HURT = (36, 37, 38), (40, 41, 42), (44, 45, 46)
 FALL, BLOCK, CROUCH = (48, 49, 50, 51), (52, 53, 54), (56, 57, 58)
 WHIP, GRAB, ICE, BURN = (60, 61, 62, 63), (64, 65, 66, 67), (68, 69), (72, 73, 74)
+ROLL, DRINK = (76, 77, 78, 79, 80, 81, 82, 83), (84, 85, 86, 87)      # round 4 (the user, 2026-12-08)
+TOSS = (88, 89, 90, 91, 92, 93, 94)
+# drinking: the free hand at his mouth; the game's own bottle is drawn there (wpoint = the bottle's
+# mouth at his lips + (14, -6), see HANDOFF "Item hand points")
+DRINK_HAND = {85: (86, 39), 86: (86, 39), 87: (81, 39)}
 
 BULLET, DOLLAR, COINOBJ = 54, 55, 56
 COIN_SND = 'mods/darthnox/snd/coin.wav'     # a bright ding (generated), not LF2's deep 045
@@ -44,6 +50,7 @@ MUZZLE = (CX + 40, CY - 44)              # the gun at arm's length (SHOOT[1..2])
 BULLET_SPEED, BULLET_TICKS = 44, 5       # Henry's arrow ~350 px; ours ~200 px (-20%, then -30%): 4 x 44 + 24
 SHOT_SND, CLICK_SND = 'data\\\\061.wav'.replace('\\\\', '\\'), 'data\\067.wav'
 LASER_MP, CHASE_MP, ANGEL_MP, COIN_MP, SPIN_MP = 132, 189, 210, 42, 105   # +50%, then -30% (the user, 2026-12-08)
+TOSS_MP, TOSS_DAMAGE = 70, 70
 MILK_COST = 10105                         # mp field: 10 x 1000 (100 HP) + 105 MP
 
 MOVEMENT = [                              # Henry's
@@ -55,7 +62,7 @@ MOVEMENT = [                              # Henry's
     ('dash_height', -10.0), ('dash_distance', 15.0), ('dash_distancez', 3.75),
     ('rowing_height', -2.0), ('rowing_distance', 5.0),
 ]
-HITS = dict(Fa=235, Ua=260, Da=280, Fj=0, Uj=250, Dj=290, ja=300)
+HITS = dict(Fa=235, Ua=260, Da=280, Fj=310, Uj=250, Dj=290, ja=300)
 GUARD = CY - 74
 
 SRC = {}
@@ -96,6 +103,23 @@ def shot(dx=MUZZLE[0], dy=MUZZLE[1], facing=0, action=0):
     return opoint(BULLET, dx, dy, action=action, facing=facing)
 
 
+def wpoint(x, y):
+    return (f'   wpoint:\n      kind: 1  x: {x}  y: {y}  weaponact: 0  attacking: 0  cover: 0  dvx: 0  dvy: 0  dvz: 0\n'
+            '   wpoint_end:\n')
+
+
+def catch(x, y, w, h, catching, caught):
+    # fall 70: the engine skips weak attacks (fall < 41) on falling victims (as J4Jc3's giant swing)
+    return (f'   itr:\n      kind: 3  x: {x}  y: {y}  w: {w}  h: {h}  dvx: 0  dvy: 0  fall: 70  vrest: 7  arest: 0'
+            f'  bdefend: 0  injury: 0  effect: 0  catchingact: {catching} {catching}  caughtact: {caught} {caught}\n   itr_end:\n')
+
+
+def cpoint(x, y, vaction, injury=0, throwvx=0, throwvy=0, throwinjury=0, cover=10):
+    return (f'   cpoint:\n      kind: 1  x: {x}  y: {y}  injury: {injury}  vaction: {vaction}  aaction: 0  jaction: 0'
+            f'  taction: 0  throwvx: {throwvx}  throwvy: {throwvy}  throwvz: 0  hurtable: 0  throwinjury: {throwinjury}'
+            f'  decrease: 0  dircontrol: 0  cover: {cover}\n   cpoint_end:\n')
+
+
 def hit(x, y, w, h, injury, dvx=3, dvy=0, fall=0, arest=6, bdefend=10, vrest=0):
     return itr(x, y, w, h, dvx=dvx, dvy=dvy, fall=fall, vrest=vrest, arest=arest, bdefend=bdefend, injury=injury)
 
@@ -115,7 +139,7 @@ FRAMES = [
     *[pic(n, 'light_weapon_thw', p) for n, p in zip((45, 46, 47), GRAB[1:])],
     pic(50, 'heavy_weapon_thw', GRAB[1]), pic(51, 'heavy_weapon_thw', GRAB[3]),
     *[pic(n, 'sky_lgt_wp_thw', p) for n, p in zip((52, 53, 54), GRAB[1:])],
-    *[pic(n, 'weapon_drink', p) for n, p in zip((55, 56, 57, 58), (MILK[2], MILK[3], MILK[3], MILK[2]))],
+    *[pic(n, 'weapon_drink', p, extra=wpoint(*DRINK_HAND[p])) for n, p in zip((55, 56, 57, 58), (DRINK[1], DRINK[2], DRINK[3], DRINK[2]))],
 
     '# A: a shot (Henry\'s arrow frames, our bullet). Magazine of 5 free shots: objects.lua.',
     frame(60, 'punch', SHOOT[0], 3, 2, 61, extra=pickup()),
@@ -143,8 +167,9 @@ FRAMES = [
 
     '# Air recovery, roll (Henry\'s), block, pick up, grab, held',
     pic(100, 'rowing', JUMP[1]), pic(101, 'rowing', JUMP[2]),
-    *[pic(102 + i, 'rowing', p) for i, p in enumerate((CROUCH[0], CROUCH[1], CROUCH[1], CROUCH[0], CROUCH[1], CROUCH[0]))],
-    pic(108, 'rowing', CROUCH[0]), pic(109, 'rowing', CROUCH[1]),
+    # a real forward roll (was crouch pictures sliding along: the user, 2026-12-08)
+    *[pic(102 + i, 'rowing', p) for i, p in enumerate((ROLL[0], ROLL[1], ROLL[2], ROLL[3], ROLL[4], ROLL[7]))],
+    pic(108, 'rowing', ROLL[7]), pic(109, 'rowing', CROUCH[0]),
     pic(110, 'defend', BLOCK[1], HITS), pic(111, 'defend', BLOCK[2], HITS), pic(95, 'dash_defend', BLOCK[1]),
     pic(112, 'broken_defend', BLOCK[0]), pic(113, 'broken_defend', HURT[1]), pic(114, 'broken_defend', BLOCK[0]),
     pic(115, 'picking_light', CROUCH[0]), pic(116, 'picking_heavy', CROUCH[0]), pic(117, 'picking_heavy', CROUCH[1]),
@@ -201,6 +226,19 @@ FRAMES = [
     *[frame(301 + k, 'spin_fire', SPIN[1 + k % 3], 3, 1, 302 + k, sound=SHOT_SND,
             extra=shot(facing=30) if k % 2 == 0 else shot(CX - 40, MUZZLE[1], facing=31)) for k in range(6)],
     frame(307, 'spin_fire', SPIN[0], 3, 4, 999),
+
+    '# D>J  Hip Toss (the user, 2026-12-08): a lunge with a command grab (catches blockers too),\n'
+    '# turns in, loads them over his hip and slams them down in front of him.',
+    frame(310, 'hip_toss', TOSS[0], 3, 1, 311, dvx=10, mp=TOSS_MP),
+    frame(311, 'hip_toss', TOSS[0], 3, 2, 312, dvx=5, extra=catch(CX + 6, CY - 70, 46, 66, 313, 132)),
+    frame(312, 'hip_toss', TOSS[1], 3, 6, 999),
+    frame(313, 'hip_toss', TOSS[1], 9, 2, 314, extra=cpoint(CX + 30, CY - 32, 134)),
+    frame(314, 'hip_toss', TOSS[2], 9, 2, 315, extra=cpoint(CX + 14, CY - 46, 134, cover=11)),
+    frame(315, 'hip_toss', TOSS[3], 9, 2, 316, sound='data\\008.wav', extra=cpoint(CX - 2, CY - 66, 136)),
+    frame(316, 'hip_toss', TOSS[4], 9, 1, 317, extra=cpoint(CX + 26, CY - 56, 136)),
+    frame(317, 'hip_toss', TOSS[5], 9, 1, 318, sound='data\\010.wav',
+          extra=cpoint(CX + 40, CY - 24, 181, throwvx=4, throwvy=-2, throwinjury=TOSS_DAMAGE)),
+    frame(318, 'hip_toss', TOSS[6], 3, 10, 999),
 ]
 
 

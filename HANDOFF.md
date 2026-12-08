@@ -59,6 +59,10 @@ specials -30% MP (laser 132, chase 189, angels 210, coin 42, spin 105, milk 100 
 stone breaks apart on landing (physics.lua stone_break via weapons.break_apart). PICKUP FIX: authored punch
 frames must carry Rudolf's itr kind 2 box (make_kries.pickup()) and rowing frames kind 7, or the fighter can
 never pick up items or drink. Both Kries and Godschalk now have them (gtest "pickmilk" confirms frame 115).
+Round 4: three new AutoSprite clips appended to art/godschalk_pack.png (rows 17-19: roll, drink, toss;
+sheet rows 19-23 = pictures 76-94). Roll 102-107 is a real somersault; drink 55-58 uses the free hand at
+his mouth with an authored wpoint so the game's own bottle is drawn there (no painted bottle); D>J Hip
+Toss 310-318 (70 MP, command grab, 70 damage on the slam, CPU uses it up close). gtest: roll, hiptoss, drink.
 
 **HEADLESS ENGINE TESTS (new 2026-12-06, use them!):** OpenLF2 builds in the cloud workspace:
 `apt-get install libluajit-5.1-dev libbz2-dev libssl-dev libav*-dev libcurl4-openssl-dev`, build SDL3 from

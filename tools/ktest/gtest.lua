@@ -19,6 +19,10 @@ local scenarios = {
     {name = "runwhip", ticks = 20, every = 2, foe_x = 360.0, at = {[2] = enter(85)}},
     {name = "pickmilk", ticks = 80, every = 4, foe_x = 900.0, at = {[2] = enter(280), [40] = function(m, K) K.x, K.x_int = 322.0, 322 end,
         [56] = enter(60)}, keys = function(t) return (t >= 56 and t < 60) and "c" or ((t >= 70 and t < 74) and "c" or "") end},
+    {name = "roll", ticks = 24, every = 2, foe_x = 900.0, at = {[2] = enter(102)}},
+    {name = "hiptoss", ticks = 60, every = 3, foe_x = 345.0, at = {[2] = enter(310)}},
+    {name = "drink", ticks = 120, every = 4, foe_x = 900.0, at = {[2] = enter(280), [40] = function(m, K) K.x, K.x_int = 322.0, 322 end},
+        keys = function(t) return ((t >= 70 and t < 74) or (t >= 90 and t < 94)) and "c" or "" end},
     {name = "gcpu", ticks = 900, every = 45, kcpu = true, foe_x = 500.0},
 }
 
