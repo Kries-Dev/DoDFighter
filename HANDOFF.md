@@ -6,6 +6,13 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 
 ## Start here (state at 2026-12-06, end of the J4Jc3 session)
 
+**Relay on a server (2026-12-23, in progress):** the user doesn't want Radmin VPN. `tools/relay/install.sh` installs
+the relay as a systemd service (`relay-linux-amd64` / `-arm64`, prebuilt, `CGO_ENABLED=0`); it is pasted as the
+cloud-init script of an Oracle Always Free VM, plus one VCN ingress rule (TCP 12345). Relay change: lobby timeout
+10 min -> 3 h. Tested here with 2 and 8 fake clients, not yet on a real server. NEXT, once the user sends the public
+IP: test it, put the IP in `net_screen.lua` as the default address (his saved `dod_relay` may be an old Radmin
+address or 127.0.0.1), change the relay.exe/Radmin texts there and in the READ ME, then rebuild the zip for friends.
+
 **How the last sessions worked (cloud chat linked to the user's PC):**
 - Work in a cloud workspace: `git clone --depth=1 https://github.com/Kries-Dev/DoDFighter.git`, commit as
   Kries-Dev, push to `main` with that exact URL (lowercase URL gives a "moved" notice), check with

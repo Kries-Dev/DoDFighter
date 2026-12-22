@@ -347,8 +347,8 @@ func serve(r *room, conn net.Conn) {
 	}
 	defer r.leave(p)
 	for {
-		// lobbies can idle; a running game sends 30 inputs a second
-		conn.SetReadDeadline(time.Now().Add(10 * time.Minute))
+		// a lobby may wait long for the last friend (TCP keepalive drops dead PCs sooner)
+		conn.SetReadDeadline(time.Now().Add(3 * time.Hour))
 		kind, payload, err := readMessage(rd)
 		if err != nil {
 			if verbose {
