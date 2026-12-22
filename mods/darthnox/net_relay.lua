@@ -9,6 +9,9 @@
 -- round trip doesn't stall the game: the relay merges everyone's input for a frame
 -- and sends the combined frame back to all (lockstep, like the original).
 --
+-- Hosting opens a room on the relay and gets its code (state.code); the others join with
+-- that code. One relay runs many rooms side by side.
+--
 -- The flow and the network screen use: create, start, close, poll (true once the
 -- game starts), begin_game (host's Start), exchange, and the fields phase, host,
 -- names, pending, frames, error, port, lobby, count.
@@ -22,6 +25,9 @@ local DELAY = 3                     -- frames of input delay (~100 ms)
 local CONNECT_TIMEOUT = 15000       -- ms
 local INPUT_TIMEOUT = 30000         -- ms without the next frame: give up
 local PACKET = 9                    -- one PC's input for one frame
+-- The online server everyone uses ("1.2.3.4"). "" = none yet: the screen asks for an address.
+network.server = ""
+network.code_length = 4
 network.default_port = constants.network.default_port
 network.delay = DELAY
 
@@ -77,7 +83,7 @@ end
 function network.create(options)
     assert(type(options.network_profile) == "string" and #options.network_profile == 64, "missing network profile")
     return {phase = "idle", received = "", frames = 0, count = 0, lobby = {},
-        profile = "DoD relay 1\n" .. options.network_profile .. "\n" .. tostring(options.recording_version or 0),
+        profile = "DoD relay 2\n" .. options.network_profile .. "\n" .. tostring(options.recording_version or 0),
         port = options.network_port or network.default_port}
 end
 
@@ -86,9 +92,10 @@ function network.close(state)
     state.phase, state.pending, state.received = "idle", nil, ""
 end
 
-function network.start(state, host, address)
+function network.start(state, host, address, code)
     network.close(state)
     state.host, state.error = host, nil
+    state.code = not host and code or nil
     state.names, state.pending, state.frames, state.lobby, state.count = nil, nil, 0, {}, 0
     state.incoming, state.next_frame = {}, 0
     local ip, port = network.parse_address(address or "127.0.0.1")
@@ -109,6 +116,7 @@ local function hello(state)
     for index = 1, 4 do
         payload = payload .. field((names[index] or ""):sub(1, constants.text_limits.player_name_bytes))
     end
+    payload = payload .. field(state.code or "")
     return message("H", payload)
 end
 
@@ -161,6 +169,7 @@ local function pump(state)
         local payload = state.received:sub(4, 3 + length)
         state.received = state.received:sub(4 + length)
         if kind == "E" then return failed(state, payload)
+        elseif kind == "C" then state.code = payload
         elseif kind == "L" then
             local count = payload:byte(1) or 0
             state.lobby = read_fields(payload, 2, count) or {}
@@ -187,7 +196,7 @@ function network.poll(state)
             if not sent then return nil, problem end
             state.phase = "lobby"
         elseif engine.network_time() > state.deadline then
-            return failed(state, "No relay answered at that address (is it running? right IP?)")
+            return failed(state, "The server doesn't answer. Check your internet, or the address.")
         else
             -- a refused connection shows up as a failed poll
             local ok, problem = pump(state)

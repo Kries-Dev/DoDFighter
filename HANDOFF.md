@@ -6,12 +6,19 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 
 ## Start here (state at 2026-12-06, end of the J4Jc3 session)
 
-**Relay on a server (2026-12-23, in progress):** the user doesn't want Radmin VPN. `tools/relay/install.sh` installs
-the relay as a systemd service (`relay-linux-amd64` / `-arm64`, prebuilt, `CGO_ENABLED=0`); it is pasted as the
-cloud-init script of an Oracle Always Free VM, plus one VCN ingress rule (TCP 12345). Relay change: lobby timeout
-10 min -> 3 h. Tested here with 2 and 8 fake clients, not yet on a real server. NEXT, once the user sends the public
-IP: test it, put the IP in `net_screen.lua` as the default address (his saved `dod_relay` may be an old Radmin
-address or 127.0.0.1), change the relay.exe/Radmin texts there and in the READ ME, then rebuild the zip for friends.
+**Online server, room codes, auto-updater (2026-12-23):** the user doesn't want Radmin VPN.
+- **Relay** (`tools/relay/main.go`): many rooms side by side, 4-character codes, a room ends without touching the
+  others. `install.sh` installs it as a systemd service (prebuilt `relay-linux-*`); it is pasted as the cloud-init
+  script of an Oracle Always Free VM, plus one VCN ingress rule (TCP 12345). Rebuild all three binaries after a change.
+- **Game:** `net_relay.lua` has `network.server = ""`. **NEXT: once the user sends the server's public IP, test it and
+  put it there.** Screen: Host (shows the code) / Join (type it) / Other server (own relay, saved as `dod_server`).
+- **Test:** `python3 tools/nettest/run.py OPENLF2_DIR` (luajit, lua-socket): real relay + real Lua, 5 PCs in 2 rooms.
+  The screen itself has not been seen in the real game yet.
+- **Launcher** (`tools/launcher/DoDFighter.cs`, build with `build.sh`, commit the exe): on each start it makes the folder
+  match the newest commit of a branch. Friends follow **`release`**; the user's PC follows **`main`** (`channel.txt`
+  holding `main` next to the exe). So pushing to `main` installs on the user's PC; **publish to friends only when he
+  says so: `git push origin main:release`**. The `release` branch doesn't exist until the first publish.
+  The engine (openlf2.exe) is not updated by it. The user and friends can only play together on the same version.
 
 **How the last sessions worked (cloud chat linked to the user's PC):**
 - Work in a cloud workspace: `git clone --depth=1 https://github.com/Kries-Dev/DoDFighter.git`, commit as

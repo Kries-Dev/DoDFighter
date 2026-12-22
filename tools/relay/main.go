@@ -3,17 +3,19 @@
 // Everyone, the host included, connects OUT to this program (TCP, default port 12345),
 // so nobody needs port forwarding except the machine that runs the relay.
 //
-// One room per relay. The first player to connect as "host" leads the room; the
-// others join. The host presses Start in the lobby; from then on the relay gathers
-// every player's input for each frame and sends the combined frame to everyone
-// (lockstep). Players who connect after Start are turned away until the game ends.
+// Many rooms per relay. Hosting opens a room and gives it a 4-character code; the
+// others join with that code. The host presses Start in the lobby; from then on the
+// relay gathers every player's input for each frame and sends the combined frame to
+// everyone in the room (lockstep). A started room takes no more players, and is gone
+// when its game ends. Rooms don't affect each other.
 //
 // Message framing (both directions): type (1 byte) + length (2 bytes, big endian) + payload.
 //
-//	client -> relay   'H' hello : fields role ("host"/"join"), profile, name1..name4
+//	client -> relay   'H' hello : fields role ("host"/"join"), profile, name1..name4, code (join)
 //	                  'S' start : random table (host only), then delay byte
 //	                  'I' input : frame (4 bytes BE) + player packet (9 bytes)
-//	relay -> client   'L' lobby : count, then one name field per player
+//	relay -> client   'C' code  : the room's code
+//	                  'L' lobby : count, then one name field per player
 //	                  'G' go    : count, your index, delay, random table field, then 4 name fields per player
 //	                  'F' frame : frame (4 bytes BE) + count x player packet
 //	                  'E' error : text (the relay closes the connection after it)
@@ -23,6 +25,7 @@ package main
 
 import (
 	"bufio"
+	"crypto/rand"
 	"encoding/binary"
 	"flag"
 	"fmt"
@@ -39,7 +42,12 @@ const (
 	maxPlayers   = 8
 	packetSize   = 9
 	maxMessage   = 8192
-	maxAheadFrms = 600 // how far one player may run ahead of the slowest (inputs held in memory)
+	maxRooms     = 200
+	maxConns     = 1000
+	maxPerIP     = 32
+	codeLength   = 4
+	codeLetters  = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // no I, O, 0, 1: easily mixed up
+	maxAheadFrms = 600                                // how far one player may run ahead of the slowest (inputs held in memory)
 )
 
 type player struct {
@@ -70,8 +78,17 @@ func (p *player) close() {
 	})
 }
 
+// hub holds the rooms. One lock covers everything: the work under it is tiny.
+type hub struct {
+	mu    sync.Mutex
+	rooms map[string]*room
+	conns map[string]int // open connections per IP
+	total int
+}
+
 type room struct {
-	mu      sync.Mutex
+	hub     *hub
+	code    string
 	players []*player
 	started bool
 	frames  map[uint32][][]byte
@@ -143,42 +160,59 @@ func (r *room) reset(reason string) {
 	r.players = nil
 	r.started = false
 	r.frames = nil
-	log.Printf("room reset: %s", reason)
+	delete(r.hub.rooms, r.code)
+	log.Printf("[%s] closed: %s (%d rooms open)", r.code, reason, len(r.hub.rooms))
 }
 
-func (r *room) join(p *player) string {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.started {
-		return "A game is already running on this relay. Wait until it ends."
+func newCode() string {
+	b := make([]byte, codeLength)
+	rand.Read(b)
+	for i := range b {
+		b[i] = codeLetters[int(b[i])%len(codeLetters)] // 32 letters: no bias
 	}
-	if len(r.players) >= maxPlayers {
-		return "The room is full (8 players)."
-	}
+	return string(b)
+}
+
+// enter puts a player in a new room (host) or in the room with this code.
+func (h *hub) enter(p *player, code string) (*room, string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	var r *room
 	if p.host {
-		for _, q := range r.players {
-			if q.host {
-				return "Someone is already hosting on this relay. Choose Join instead."
-			}
+		if len(h.rooms) >= maxRooms {
+			return nil, "The server is full. Try again later."
+		}
+		code = newCode()
+		for h.rooms[code] != nil {
+			code = newCode()
+		}
+		r = &room{hub: h, code: code}
+		h.rooms[code] = r
+	} else {
+		r = h.rooms[strings.ToUpper(code)]
+		if r == nil {
+			return nil, "No game with that code. Check the code with your host."
+		}
+		if r.started {
+			return nil, "That game has already started."
+		}
+		if len(r.players) >= maxPlayers {
+			return nil, "That game is full (8 players)."
+		}
+		if r.players[0].profile != p.profile {
+			return nil, "Your version differs from the host's. Everyone: restart DoD Fighter to update."
 		}
 	}
-	if len(r.players) > 0 && r.players[0].profile != p.profile {
-		return "Your game differs from the others' (version, scripts or mod). Everyone needs the same DoD Fighter package."
-	}
-	if p.host {
-		// the host leads the list: index 0
-		r.players = append([]*player{p}, r.players...)
-	} else {
-		r.players = append(r.players, p)
-	}
-	log.Printf("%s joined (%s), %d in the room", shownName(p), map[bool]string{true: "host", false: "player"}[p.host], len(r.players))
+	r.players = append(r.players, p) // the host leads the list: index 0
+	log.Printf("[%s] %s joined, %d in the room", r.code, shownName(p), len(r.players))
+	p.send(message('C', []byte(r.code)))
 	r.lobby()
-	return ""
+	return r, ""
 }
 
 func (r *room) leave(p *player) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.hub.mu.Lock()
+	defer r.hub.mu.Unlock()
 	at := -1
 	for i, q := range r.players {
 		if q == p {
@@ -194,7 +228,7 @@ func (r *room) leave(p *player) {
 		return
 	}
 	r.players = append(r.players[:at], r.players[at+1:]...)
-	log.Printf("%s left the lobby, %d in the room", shownName(p), len(r.players))
+	log.Printf("[%s] %s left the lobby, %d in the room", r.code, shownName(p), len(r.players))
 	if p.host {
 		r.reset("The host left")
 		return
@@ -203,8 +237,8 @@ func (r *room) leave(p *player) {
 }
 
 func (r *room) start(p *player, payload []byte) string {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.hub.mu.Lock()
+	defer r.hub.mu.Unlock()
 	if !p.host {
 		return "Only the host can start"
 	}
@@ -233,13 +267,13 @@ func (r *room) start(p *player, payload []byte) string {
 		}
 		q.send(message('G', go_))
 	}
-	log.Printf("game started with %d players, input delay %d frames", n, delay)
+	log.Printf("[%s] game started with %d players, input delay %d frames", r.code, n, delay)
 	return ""
 }
 
 func (r *room) input(p *player, payload []byte) string {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.hub.mu.Lock()
+	defer r.hub.mu.Unlock()
 	if !r.started {
 		return "" // a late input after a reset: ignore
 	}
@@ -293,7 +327,7 @@ func readMessage(rd *bufio.Reader) (byte, []byte, error) {
 	return head[0], payload, nil
 }
 
-func serve(r *room, conn net.Conn) {
+func serve(h *hub, conn net.Conn) {
 	if tcp, ok := conn.(*net.TCPConn); ok {
 		tcp.SetNoDelay(true)
 	}
@@ -330,8 +364,8 @@ func serve(r *room, conn net.Conn) {
 		return
 	}
 	f, err := fields(payload)
-	if err != nil || len(f) != 6 {
-		p.send(errorMsg("Not a DoD Fighter client (update your game)"))
+	if err != nil || len(f) != 7 {
+		p.send(errorMsg("Your DoD Fighter is too old: restart it to update."))
 		time.Sleep(300 * time.Millisecond)
 		return
 	}
@@ -340,7 +374,9 @@ func serve(r *room, conn net.Conn) {
 	for i := 0; i < 4; i++ {
 		p.names[i] = string(f[2+i])
 	}
-	if problem := r.join(p); problem != "" {
+	r, problem := h.enter(p, string(f[6]))
+	if problem != "" {
+		time.Sleep(500 * time.Millisecond) // makes guessing codes slow
 		p.send(errorMsg(problem))
 		time.Sleep(300 * time.Millisecond)
 		return
@@ -371,6 +407,27 @@ func serve(r *room, conn net.Conn) {
 			time.Sleep(300 * time.Millisecond)
 			return
 		}
+	}
+}
+
+// open counts a new connection; false when there are too many.
+func (h *hub) open(ip string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.total >= maxConns || h.conns[ip] >= maxPerIP {
+		return false
+	}
+	h.total++
+	h.conns[ip]++
+	return true
+}
+
+func (h *hub) done(ip string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.total--
+	if h.conns[ip]--; h.conns[ip] <= 0 {
+		delete(h.conns, ip)
 	}
 }
 
@@ -410,11 +467,11 @@ func main() {
 	}
 	fmt.Println("DoD Fighter relay is running. Keep this window open while you play.")
 	fmt.Printf("Port: %d\n\n", *port)
-	fmt.Println("In the game: Network Game -> Host -> address 127.0.0.1 (this PC).")
-	fmt.Println("Your friends: Network Game -> Join -> one of these addresses:")
+	fmt.Println("Only needed if you don't use the online server. In the game: Network Game ->")
+	fmt.Println("Other server -> 127.0.0.1 on this PC; your friends use one of these addresses:")
 	fmt.Println(strings.Join(addresses(), "\n"))
 	fmt.Println()
-	r := &room{}
+	h := &hub{rooms: map[string]*room{}, conns: map[string]int{}}
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
@@ -422,6 +479,14 @@ func main() {
 			time.Sleep(100 * time.Millisecond)
 			continue
 		}
-		go serve(r, conn)
+		ip, _, _ := net.SplitHostPort(conn.RemoteAddr().String())
+		if !h.open(ip) {
+			conn.Close()
+			continue
+		}
+		go func() {
+			defer h.done(ip)
+			serve(h, conn)
+		}()
 	}
 }

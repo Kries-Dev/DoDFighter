@@ -9,7 +9,7 @@
 # The mod comes from this repo (mods\darthnox), not from the install. Not copied:
 # the uninstaller, Play-DarthNox.bat, other mods. The LF2 installer is not bundled:
 # OpenLF2 offers to download it into .\config on the first start.
-# Online play needs every player on exactly the same package (mod profile check).
+# Online play needs every player on the same version; the launcher updates the mod itself.
 # "DoD Relay.exe" (tools\relay\relay.exe) is included for online games of 2-8 PCs.
 param(
     [string]$Game = "$env:LOCALAPPDATA\Programs\OpenLF2",
@@ -33,12 +33,8 @@ New-Item -ItemType Directory -Force (Join-Path $dest 'mods') | Out-Null
 Copy-Item (Join-Path $repo 'mods\darthnox') -Destination (Join-Path $dest 'mods') -Recurse
 New-Item -ItemType Directory -Force (Join-Path $dest 'config') | Out-Null
 
-# the launcher
-$csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /optimize "/win32icon:$PSScriptRoot\launcher\dod.ico" `
-    "/out:$(Join-Path $dest 'DoD Fighter.exe')" /reference:System.Windows.Forms.dll `
-    "$PSScriptRoot\launcher\DoDFighter.cs"
-if ($LASTEXITCODE -ne 0) { throw 'launcher build failed' }
+# the launcher (prebuilt: tools\launcher\build.sh); it also keeps the mod up to date
+Copy-Item "$PSScriptRoot\launcher\DoD Fighter.exe" -Destination $dest
 Copy-Item "$PSScriptRoot\launcher\READ ME - DoD Fighter.txt" -Destination $dest
 # the online relay (tools\relay, prebuilt): the host double-clicks it before hosting
 Copy-Item "$PSScriptRoot\relay\relay.exe" -Destination (Join-Path $dest 'DoD Relay.exe')
