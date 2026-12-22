@@ -26,9 +26,12 @@ class Updater
 {
 #if TEST
     const string Api = "http://127.0.0.1:8099/api/";
+    const string Refs = "http://127.0.0.1:8099/refs";
     const string Raw = "http://127.0.0.1:8099/raw/";
 #else
     const string Api = "https://api.github.com/repos/Kries-Dev/DoDFighter/";
+    // the branches as git itself reads them: no hourly limit, unlike the API (60 per address)
+    const string Refs = "https://github.com/Kries-Dev/DoDFighter/info/refs?service=git-upload-pack";
     const string Raw = "https://raw.githubusercontent.com/Kries-Dev/DoDFighter/";
 #endif
     const string ModFolder = "mods/darthnox/";
@@ -113,11 +116,20 @@ class Updater
     {
         string channel = Channel();
         if (channel == "off") return;
-        string commit = Encoding.ASCII.GetString(Get(Api + "commits/" + channel, "application/vnd.github.sha")).Trim();
-        if (!Regex.IsMatch(commit, "^[0-9a-f]{40}$")) return;
+        Match head = Regex.Match(Encoding.UTF8.GetString(Get(Refs, null)),
+            "([0-9a-f]{40}) refs/heads/" + Regex.Escape(channel) + "[\\n\\0]");
+        if (!head.Success) return;
+        string commit = head.Groups[1].Value;
 
-        string tree = Encoding.UTF8.GetString(Get(Api + "git/trees/" + commit + "?recursive=1", null));
-        if (Regex.IsMatch(tree, "\"truncated\"\\s*:\\s*true")) return;
+        // the file list of a version never changes: asked for once, then kept
+        string kept = Path.Combine(root, "config", "version.json");
+        string tree = File.Exists(kept) ? File.ReadAllText(kept) : "";
+        if (Value(tree, "sha") != commit)
+        {
+            tree = Encoding.UTF8.GetString(Get(Api + "git/trees/" + commit + "?recursive=1", null));
+            if (Value(tree, "sha") != commit || Regex.IsMatch(tree, "\"truncated\"\\s*:\\s*true")) return;
+            File.WriteAllText(kept, tree);
+        }
         var wanted = new List<Entry>();
         foreach (Match item in Regex.Matches(tree, "\\{[^{}]*\\}"))
         {
