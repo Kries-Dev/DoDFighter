@@ -128,10 +128,10 @@ export class Effects {
     p.a = a; p.mesh.rotation.z = 0; p.mesh.renderOrder = order; p.u.uAlpha.value = 1; p.u.uFlash.value = 0; p.u.uSwap.value = 0;
     let gx = x, wide = 200, high = 150, power = 0.5;
     switch (s.kind) {
-      case 'pole': { const from = 30, to = K.box[0] + (K.box[1] - K.box[0]) * reach * (end < 1 ? 0.4 + 0.6 * end : 1), cx = x + s.face * (from + to) / 2; p.set('staff', 0, cx, y + 53 * d, s.face, 0.135 * d); p.mesh.scale.x = to - from; p.mesh.position.x = cx; break; }
+      case 'pole': { const from = 30, to = K.box[0] + (K.box[1] - K.box[0]) * reach * (end < 1 ? 0.4 + 0.6 * end : 1), cx = x + s.face * (from + to) / 2; p.set('staff', 0, cx, y + 64 * d, s.face, 0.135 * d); p.mesh.scale.x = to - from; p.mesh.position.x = cx; break; }
       case 'staff': p.set('staff', 0, x, y + 44 * d, s.face, 0.13 * d); p.mesh.rotation.z = -s.face * t * 0.75; break;
       case 'tornado': p.set('tornado', (t * 0.55) % 7, x, y - 5, s.face, (150 / 735) * d * Math.min(1, 0.4 + t * 0.12)); p.u.uSwap.value = s.team ? 5 : 0; p.u.uAlpha.value = end; wide = 280; high = 200; if (s.team) this.tint(g, 0.3, 0.5, 1); break;
-      case 'star': p.set('star', 0, x, y + 53 * d, s.face, 0.115 * d); p.mesh.rotation.z = -s.face * t * 1.3; break;
+      case 'star': p.set('star', 0, x, y + 53 * d, s.face, 0.135 * d); p.mesh.rotation.z = -s.face * t * 1.3; break;
       case 'kunai': p.set('kunai', 0, x, y + 12 * d, s.face, 0.125 * d); p.mesh.rotation.z = s.face * Math.atan2(s.vy, Math.abs(s.vx)) + s.vz * -0.04; break;
       case 'smoke': { const k = Math.min(1, t / 7); p.set('smoke', (t * 0.16) % 4, x, y - 6, s.face, 0.23 * d * (0.5 + 0.5 * k) * (1 + (1 - Math.min(1, (K.life - t) / 20)) * 0.12)); p.u.uAlpha.value = 0.9 * k * Math.min(1, (K.life - t) / 20); p.mesh.renderOrder = order + 25; break; }
       case 'rope': { const tip = x + s.face * (K.box[0] + (K.box[1] - K.box[0]) * reach); this.stretch(x + s.face * 38, y + 58 * d, tip - s.face * 14, y + 52 * d, 3.4, order - 0.5, false); p.set('kunai', 0, tip, y + 52 * d, s.face, 0.12 * d); break; }
@@ -140,8 +140,8 @@ export class Effects {
       case 'guard': p.set('guard', (t * 0.5) % 8, x, y - 1, s.face, (112 / 794) * d); break;
       case 'bullet': this.stretch(x - s.face * 62, y + 69 * d, x + s.face * 6, y + 69 * d, 4.2 * d, order, true); break;
       case 'beam': { const len = K.box[1] * reach, step = 212 * d, n = Math.ceil(len / step), w = d * (0.55 + 0.45 * end) * Math.min(1, 0.4 + t * 0.2);
-        for (let i = 0; i < n; i++) { let q = this.tiles[this.tile++]; if (!q) { q = new Sprite(a, 300); this.group.add(q.mesh); this.tiles.push(q); } q.a = a; q.mesh.visible = true; q.set('laser', (t * 0.7 + i * 3) % 8, x + s.face * (K.box[0] + 16 + step * (i + 0.5)), y + 69 * d, s.face, (step + 0.6) / 666, w); q.mesh.renderOrder = order; q.u.uAlpha.value = end; }
-        gx = x + s.face * 260; wide = 900; high = 230; power = 0.6 * end; if (this.emit > 0.018) this.spray(2, x + s.face * (60 + Math.random() * 480), y + 69 * d, f, s.face, 200, [1, 0.75, 0.2], 7); break; }
+        for (let i = 0; i < n; i++) { let q = this.tiles[this.tile++]; if (!q) { q = new Sprite(a, 300); this.group.add(q.mesh); this.tiles.push(q); } q.a = a; q.mesh.visible = true; q.set('laser', (t * 0.7 + i * 3) % 8, x + s.face * (K.box[0] - 2 + step * (i + 0.5)), y + 69 * d, s.face, (step + 0.6) / 666, w); q.mesh.renderOrder = order; q.u.uAlpha.value = end; }
+        gx = x + s.face * 260; wide = 900; high = 230; power = 0.6 * end; if (this.emit > 0.018) { this.pop(x + s.face * 46, y + 69 * d, 0.2 + 0.05 * Math.random(), 0.07); this.spray(2, x + s.face * (60 + Math.random() * 480), y + 69 * d, f, s.face, 200, [1, 0.75, 0.2], 7); } break; }
       case 'skull': p.set('skull', (t * 0.6) % 8, x, y + (44 + 3 * Math.sin(time * 9 + s.id)) * d, s.face, 0.175 * d); wide = 230; break;
       case 'angel': p.set('angel', (t * 0.4) % 7, x, y + (18 + 4 * Math.sin(time * 5 + s.id)) * d, 1, 0.115 * d); wide = 150; break;
       case 'coin': p.set('coin', 0, x, y + 6 * d, s.face, 0.085 * d); p.mesh.scale.x *= Math.max(0.12, Math.abs(Math.cos(t * 0.7))); break;

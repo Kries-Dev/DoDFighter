@@ -8,7 +8,7 @@ import type { Street } from './street';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 // which colours each side wears (see atlas.ts)
-const LOOK: Record<string, [number, number]> = { darthnox: [0, 1], kries: [3, 4], mathilde: [0, 5], cod1eh: [0, 6], j4jc3: [0, 7], godschalk: [3, 4] };
+const LOOK: Record<string, [number, number]> = { darthnox: [0, 1], kries: [3, 4], mathilde: [0, 5], cod1eh: [8, 6], j4jc3: [0, 7], godschalk: [3, 4] };
 const FAST = ['lunge', 'dashSlash', 'counter', 'runSlash', 'rising', 'rush', 'swap', 'dive', 'vault', 'vault2', 'launcher', 'launcher2', 'behind', 'headbutt', 'vanish', 'izunadrop'];
 
 export class FighterView {

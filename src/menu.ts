@@ -50,7 +50,7 @@ export class Menu {
   }
   private fight() {
     const [me, foe] = this.picks;
-    this.hooks.fight(this.mode === 'team' ? Array.from({ length: 6 }, (_, i) => ({ char: i === 0 ? me : ids[(ids.indexOf(me) + i + (i > 2 ? 1 : 0)) % ids.length], team: i < 3 ? 0 : 1, cpu: i !== 0 }))
+    this.hooks.fight(this.mode === 'team' ? Array.from({ length: 6 }, (_, i) => ({ char: i === 0 ? me : ids[(ids.indexOf(me) + [0, 2, 4, 1, 3, 5][i]) % ids.length], team: i < 3 ? 0 : 1, cpu: i !== 0 }))
       : [{ char: me, team: 0, cpu: false }, { char: foe, team: 1, cpu: this.mode === 'duel' }]);
   }
   private combo(p: number, code: string, face = 'right') {

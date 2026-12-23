@@ -31,7 +31,7 @@ describe('fighting', () => {
   });
   it('parry turns an attack into a counter', () => {
     const m = duel(); const [a, b] = close(m); play(m, 'D . J . A'); wait(m, 1, 0, Btn.attack); wait(m, 30);
-    expect(a.hp).toBe(500); expect(b.hp).toBeLessThan(430);
+    expect(a.hp).toBe(500); expect(b.hp).toBeLessThan(435);
   });
   it('defending from the front blocks, from behind does not', () => {
     let m = duel(); let [, b] = close(m); wait(m, 3, 0, Btn.defend); wait(m, 1, Btn.attack, Btn.defend); wait(m, 12, 0, Btn.defend); expect(b.hp).toBeGreaterThan(490);

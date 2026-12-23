@@ -51,6 +51,7 @@ export interface Shot {
   team: number;
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
+  by: string;             // move that fired it
   off: number;            // distance from the owner, for shots that stay with him
   face: 1 | -1;
   t: number;

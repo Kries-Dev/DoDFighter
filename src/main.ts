@@ -65,7 +65,7 @@ async function gather(chars: string[]) {
   load.hidden = true;
 }
 
-const pair = Object.keys(PACK).sort(() => Math.random() - 0.5);
+const pair = location.hash === '#test' ? ['darthnox', 'kries'] : Object.keys(PACK).sort(() => Math.random() - 0.5);
 let demo: Entry[] = [{ char: pair[0], team: 0, cpu: true }, { char: pair[1], team: 1, cpu: true }];
 let lineup = demo, busy = false;
 

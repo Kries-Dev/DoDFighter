@@ -84,7 +84,7 @@ function fly(m: Match, s: Shot) {
   if (s.t === k.stop) s.vx = 0;
   if (k.follow) {
     const o = m.fighters.find(f => f.id === s.owner);
-    if (!o || o.state !== 'move' || o.hp <= 0) { s.dead = true; return; }
+    if (!o || o.state !== 'move' || o.move !== s.by || o.hp <= 0) { s.dead = true; return; }
     s.x = o.x + o.face * s.off; s.z = o.z; s.y = o.y;
   }
   if (k.homing) {
@@ -300,7 +300,7 @@ function fire(m: Match, f: Fighter, s: ShotSpec, from: { x: number; z: number; f
   if (kind !== 'guard') x = clamp(x, 0, m.width);
   const face: 1 | -1 = s.back ? (from.face === 1 ? -1 : 1) : from.face;
   if (s.back) x = from.x + face * s.x;
-  m.shots.push({ id: m.nextId++, kind, owner: f.id, team: f.team, x, y: y + s.y, z, vx: face * k.vx, vy: k.vy ?? 0, vz: s.vz ?? 0, off: s.x, face, t: 0, hits: {}, dead: false, done: false });
+  m.shots.push({ id: m.nextId++, kind, owner: f.id, team: f.team, x, y: y + s.y, z, vx: face * k.vx, vy: k.vy ?? 0, vz: s.vz ?? 0, off: s.x, by: f.move, face, t: 0, hits: {}, dead: false, done: false });
   const noise = FIRED[kind.replace(/\d$/, '')];
   if (noise) m.events.push({ kind: noise, x: k.follow ? f.x + f.face * 40 : x, y: 40, z, face, power: kind === 'burst3' ? 3 : kind === 'burst2' ? 2 : 1, who: f.id });
 }
@@ -442,7 +442,7 @@ function shotHits(m: Match, s: Shot) {
       const by = m.fighters.find(f => f.id === s.owner);
       if (by && by.state === 'move') { startMove(m, by, 'reel'); by.hold = o.id; enter(o, 'held'); o.freeze = 0; }
     }
-    if (k.drops) m.shots.push({ id: m.nextId++, kind: k.drops, owner: s.owner, team: s.team, x: o.x, y: 230, z: o.z, vx: 0, vy: 0, vz: 0, off: 0, face: s.face, t: 0, hits: {}, dead: false, done: false });
+    if (k.drops) m.shots.push({ id: m.nextId++, kind: k.drops, owner: s.owner, team: s.team, x: o.x, y: 230, z: o.z, vx: 0, vy: 0, vz: 0, off: 0, by: '', face: s.face, t: 0, hits: {}, dead: false, done: false });
     if (!k.pierce) { s.dead = true; return; }
   }
 }

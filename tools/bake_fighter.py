@@ -128,12 +128,12 @@ J4JC3={
  'idle':('guardk',range(4,50,4),'cell','ground'),
  'walk':('walk',[15,17,19,21,23,25,27,28,30,32,34,36,38,40],'cell','ground'),
  'run':('run',[24,25,26,28,29,30,31,32,33,34,36,37],'clip','ground'),
- 'roll':('roll',[10,12,14,16,18,20,22,24,26,28,30,33],'cell','ground'),
+ 'roll':('roll',[10,12,13,14,16,18,22,23,26,28,30,33],'cell','ground'),
  'squat':('jump',[7,10],'cell','ground'),
  'rise':('jump',[15,16],'mid','body'),
  'apex':('jump',[19,24,29],'mid','body'),
  'down':('jump',[32],'mid','body'),
- 'land':('jump',[35,41],'mid','ground'),
+ 'land':('jump',[33,43],'mid','ground'),
  'block':('block',[18,20,30],'cell','ground'),
  'hurt':('hurt',[2,4,6,10,22],'cell','ground'),
  'fly':('knock',[11,16,24,33],'mid','body'),
@@ -141,11 +141,11 @@ J4JC3={
  'thud':('knock',[40,42,44,48],'mid','ground'),
  'lie':('knock',[53],'mid','ground'),
  'wall':('wall',[4,6,8,12,20,32,44],'mid','body'),
- 'getup':('getup',[5,8,11,14,17,20,23,26,29,32,36],'blend','ground'),
- 'jab':('punch',[5,6,7,9,12,13],'cell','ground'),
+ 'getup':('getup',[2,8,13,16,20,25,30,34,38,41,44],'blend','ground'),
+ 'jab':('punch',[4,5,7,9,12,13],'cell','ground'),
  'hook':('punch',[14,15,17,20,22,25,28],'cell','ground'),
  'upper':('punch',[28,30,31,32,33,36,41,43,45],'cell','ground'),
- 'hop':('airs',[18,20,22,24,28,34,40,43,44],'cell','ground'),
+ 'hop':('airs',[18,20,22,24,28,34,40,44,50],'cell','ground'),
  'air':('airs',[18,20,22,24,28,34,40],'mid','body'),
  'ram':('headbutt',[4,6,7,8,12,20,34,37,39],'cell','ground'),
  'call':('call',[3,4,5,6,12,19,20,21,23,28,38,43,45],'cell','ground'),
@@ -204,6 +204,9 @@ for clip,(sh,fr,ax,ay) in C.items():
                 if q!=main and (s[q,4]<60 or f[...,:3][l==q].min(1).mean()>95 or k<=KNOCK and sh=='knock' and s[q,4]<900): f[l==q]=0
         if sh=='blow' and k>=22:                                                                  # his breath is drawn by the game, as fire
             f[cv2.dilate(cv2.morphologyEx(((f[...,:3].min(2)>205)&(f[...,3]>40)).astype('uint8'),cv2.MORPH_OPEN,np.ones((5,5),'uint8')),np.ones((13,13),'uint8'))>0,3]=0
+            n,l,s,_=cv2.connectedComponentsWithStats((f[...,3]>20).astype('uint8'))
+            for q in range(1,n):
+                if s[q,4]<2500: f[l==q]=0
         if WHO=='cod1eh' and sh in('run','roll','flip','izuna','jump'):                           # white holes left by the background removal
             n,l,s,_=cv2.connectedComponentsWithStats(((f[...,:3].min(2)>225)&(f[...,3]>150)).astype('uint8'))
             for q in range(1,n):
