@@ -1,0 +1,9 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three'; import {FighterView,loadModel,GRIP} from '/src/view/fighter.ts'; import url from '/src/assets/darthnox.glb?url';
+const q=new URLSearchParams(location.search),N=12,W=1680,H=230,clips=q.get('c').split(',');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H*clips.length);document.body.append(r.domElement);r.setScissorTest(true);
+const s=new THREE.Scene();s.background=new THREE.Color(0x707c90);s.add(new THREE.HemisphereLight(0xffffff,0x8888aa,1.6));const l=new THREE.DirectionalLight(0xffffff,2.5);l.position.set(-2,4,5);s.add(l);
+if(q.get('g')){const g=q.get('g').split(',').map(Number);GRIP.p.set(...g.slice(0,3));GRIP.r.set(...g.slice(3,6))}
+const model=await loadModel(url),v=new FighterView(s,model,0,{x:0,y:0,z:0,face:1});const cam=new THREE.PerspectiveCamera(24,W/N/H,.1,50);const z=+q.get('z')||6.2;cam.position.set(0,1.1,z);cam.lookAt(0,.95,0);
+clips.forEach((c,row)=>{for(let i=0;i<N;i++){v.show(c,i/(N-1),q.get('yaw')?+q.get('yaw'):Math.PI/2-.42);r.setViewport(i*W/N,(clips.length-1-row)*H,W/N,H);r.setScissor(i*W/N,(clips.length-1-row)*H,W/N,H);r.render(s,cam)}});window.ok=1
+</script>

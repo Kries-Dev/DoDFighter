@@ -1,0 +1,70 @@
+// The whole match is plain data: it can be copied, compared, sent and replayed.
+// World units follow Little-Fighter scale: a fighter is ~80 tall, 30 ticks a second.
+// x runs left-right, y up, z toward the camera (the depth lane).
+
+export const TICK_RATE = 30;
+
+export const Btn = { left: 1, right: 2, up: 4, down: 8, attack: 16, jump: 32, defend: 64 } as const;
+
+export type FighterState =
+  | 'idle' | 'walk' | 'run' | 'skid' | 'squat' | 'air' | 'dash' | 'land'
+  | 'defend' | 'roll' | 'hurt' | 'fall' | 'lie' | 'getup' | 'move' | 'dead';
+
+export interface Fighter {
+  id: number;
+  char: string;
+  team: number;
+  cpu: boolean;
+  x: number; y: number; z: number;
+  vx: number; vy: number; vz: number;
+  face: 1 | -1;
+  state: FighterState;
+  t: number;              // ticks in this state
+  move: string;           // move name while state is 'move'
+  hits: Record<number, number>; // victim id * 8 + hit number -> move tick it may land again
+  hp: number;
+  redHp: number;          // how far health can recover
+  mp: number;
+  guard: number;          // guard damage; breaks above 45
+  stagger: number;        // builds with hits; knocks down above 60
+  invuln: number;
+  freeze: number;         // hit-stop ticks
+  buttons: number;        // held last tick
+  taps: number[];         // recent fresh presses: button * 1000000 + tick
+  buffer: number;         // tick until which a buffered attack stays valid
+  hurtSide: 0 | 1;
+  ai: { until: number; buttons: number };
+}
+
+export interface Shot {
+  id: number;
+  kind: string;
+  owner: number;
+  team: number;
+  x: number; y: number; z: number;
+  vx: number;
+  face: 1 | -1;
+  t: number;
+  hits: Record<number, number>;
+  dead: boolean;
+}
+
+// Things that happened this tick, for the view and the sound. Never read by the simulation.
+export interface GameEvent {
+  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp';
+  x: number; y: number; z: number;
+  face: number; power: number; who: number;
+}
+
+export interface Match {
+  tick: number;
+  rng: number;
+  nextId: number;
+  width: number;
+  depth: number;
+  fighters: Fighter[];
+  shots: Shot[];
+  winner: number;         // team, -1 while fighting, -2 draw
+  overAt: number;
+  events: GameEvent[];
+}

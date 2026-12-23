@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DoD Fighter</title>
+<meta name="claude:search" content="DoD Fighter prototype: a playable 3D cartoon brawler with a depth axis, in the style of classic 2D side-view brawlers. Musketeers with rapiers fight on a neon rooftop at night, 1 vs 1, 3 vs 3 or two players on one keyboard. Combos, blocks and five special moves, with keyboard, gamepad and touch controls.">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="vignette"></div>
+<div id="hud" hidden><div id="left" class="side"></div><div id="right" class="side"></div></div>
+<div id="big"></div>
+<div id="menu">
+  <h1>DoD <span>FIGHTER</span></h1>
+  <nav>
+    <button data-mode="duel">1 vs 1 <small>against the computer</small></button>
+    <button data-mode="team">3 vs 3 <small>two computer allies</small></button>
+    <button data-mode="local">2 players <small>one keyboard or gamepads</small></button>
+  </nav>
+  <div id="help">
+    <p class="keys"><b>Arrows</b> move, twice to run <b>A</b> attack <b>S</b> jump <b>D</b> defend</p>
+    <p class="keys p2"><b>Player 2</b> numpad 8 4 5 6, <b>J</b> attack <b>K</b> jump <b>L</b> defend</p>
+    <ul>
+      <li><b>D → A</b> Crescent wave</li><li><b>D → S</b> Lunge</li><li><b>D ↑ A</b> Rising slash</li><li><b>D ↓ A</b> Moon slash</li><li><b>D S A</b> Parry and counter</li>
+    </ul>
+    <p class="hint">Press the three keys one after the other. M turns sound off, Esc opens this menu.</p>
+  </div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <div id="pads"><button data-b="defend">D</button><button data-b="jump">Jump</button><button data-b="attack">Attack</button></div>
+  <button id="pause" aria-label="Menu">II</button>
+</div>
+<div id="load">Loading</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
