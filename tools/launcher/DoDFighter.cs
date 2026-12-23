@@ -61,6 +61,7 @@ class Updater
         }
         if (repo == "tools/launcher/DoD Fighter.exe") return "DoD Fighter.exe";
         if (repo == "tools/launcher/READ ME - DoD Fighter.txt") return "READ ME - DoD Fighter.txt";
+        if (repo == "tools/launcher/Play without updating.bat") return "Play without updating.bat";
         if (repo == "tools/relay/relay.exe") return "DoD Relay.exe";
         return null;
     }

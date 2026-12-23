@@ -16,8 +16,8 @@ generators would undo them. Before changing files, compare with the user's folde
   others. `install.sh` installs it as a systemd service (prebuilt `relay-linux-*`); it is pasted as the cloud-init
   script of an Oracle Always Free VM, plus one VCN ingress rule (TCP 12345). Rebuild all three binaries after a change.
 - **Server:** Oracle Always Free VM `dod-relay`, Frankfurt, public IP `92.6.195.234` (created 2026-12-23), built in as
-  `network.server` in `net_relay.lua`. Not confirmed reachable yet: the cloud sandbox can't open port 12345, only the
-  user's PC can test it. **NEXT: once he hosts and sees a room code, publish to friends when he says so.** If Oracle
+  `network.server` in `net_relay.lua`. Confirmed 2026-12-23: the user hosted and got a room code (only his PC can test it, the cloud
+  sandbox can't open port 12345). First published to `release` the same day. If Oracle
   reclaims the VM (idle), recreate it with the same script and change the address here.
 - Screen: Host (shows the code) / Join (type it) / Other server (own relay, saved as `dod_server`).
 - **Test:** `python3 tools/nettest/run.py OPENLF2_DIR` (luajit, lua-socket): real relay + real Lua, 5 PCs in 2 rooms.
@@ -25,7 +25,7 @@ generators would undo them. Before changing files, compare with the user's folde
 - **Launcher** (`tools/launcher/DoDFighter.cs`, build with `build.sh`, commit the exe): on each start it makes the folder
   match the newest commit of a branch. Friends follow **`release`**; the user's PC follows **`main`** (`channel.txt`
   holding `main` next to the exe). So pushing to `main` installs on the user's PC; **publish to friends only when he
-  says so: `git push origin main:release`**. The `release` branch doesn't exist until the first publish.
+  says so: `git push origin main:release`**.
   Log: `config/launcher.log`; files edited by hand are copied to `config/replaced` before an update.
   Build ONLY with `build.sh` (Microsoft's .NET 4.5 reference files): the first versions, built against Mono's libraries,
   crashed on Windows at once (MissingMethodException: string.TrimEnd(char)). Crashes show in Windows' Application log.

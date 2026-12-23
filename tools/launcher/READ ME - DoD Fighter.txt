@@ -12,6 +12,14 @@ START
   If Windows shows "Windows protected your PC": click "More info", then
   "Run anyway" (the launcher isn't signed).
 
+THE FIRST TIME
+  1. Unzip the whole folder first. Don't start the game from inside the zip.
+  2. Had an older DoD Fighter? Unzip over it and replace everything, or use
+     this new folder instead. From now on it updates itself.
+  3. Double-click "DoD Fighter.exe". Windows may show a blue screen, because
+     the program has no paid signature: More info -> Run anyway.
+     If nothing opens, use "Play without updating.bat".
+
 UPDATES
   "DoD Fighter.exe" looks for a new version every time you start it and
   downloads only what changed. Without internet the game starts as it is.
