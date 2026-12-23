@@ -67,7 +67,14 @@ export interface GameEvent {
   face: number; power: number; who: number;
 }
 
+/** Practice: nobody can be beaten, and one fighter is the dummy. */
+export interface Practice {
+  dummy: number; does: 'stand' | 'block' | 'jump' | 'fight'; energy: boolean; // energy: never runs out
+  last: number; total: number; hits: number; best: number; over: boolean;     // damage done to the dummy; over: it has recovered, the next hit starts a new count
+}
+
 export interface Match {
+  practice?: Practice;
   tick: number;
   rng: number;
   nextId: number;

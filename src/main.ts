@@ -13,7 +13,7 @@ import j4jc3Data from './assets/hd/j4jc3.json';
 import godschalkData from './assets/hd/godschalk.json';
 import mfxData from './assets/hd/mfx.json';
 import gfxData from './assets/hd/gfx.json';
-import { createMatch, Entry, step } from './sim/sim';
+import { createMatch, practice, toMiddle, Entry, step } from './sim/sim';
 import { CHARACTERS } from './sim/moves';
 import { Btn, Match, TICK_RATE } from './sim/types';
 import { Effects } from './view/fx';
@@ -22,7 +22,7 @@ import { Atlas, atlas, loading } from './view/atlas';
 import { Input } from './view/input';
 import { Sound } from './view/audio';
 import { Street } from './view/street';
-import { Menu, pads } from './menu';
+import { Menu, drill, pads } from './menu';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -69,7 +69,7 @@ const pair = location.hash === '#test' ? ['darthnox', 'kries'] : Object.keys(PAC
 let demo: Entry[] = [{ char: pair[0], team: 0, cpu: true }, { char: pair[1], team: 1, cpu: true }];
 let lineup = demo, busy = false;
 
-async function start(entries: Entry[] | null) {
+async function start(entries: Entry[] | null, train = false) {
   if (busy) return; busy = true;
   // behind the menu the last two keep fighting, so nothing needs loading there
   if (entries) demo = [{ ...entries[0], cpu: true }, { ...entries.find(e => e.team === 1)!, cpu: true }];
@@ -78,11 +78,12 @@ async function start(entries: Entry[] | null) {
   busy = false; playing = !!entries; lineup = next; paused = false; endShown = false;
   input.clear();
   match = createMatch(lineup, (Math.random() * 4294967295) >>> 0);
+  if (train) practice(match, drill.does, drill.energy);
   views = []; sync();
   slots = match.fighters.filter(f => !f.cpu).map(f => f.id);
   accumulator = 0; combos.clear(); buildHud();
   $('#hud').hidden = !playing; $('#touch').hidden = !(playing && coarse); $('#big').className = '';
-  if (playing) { menus.hide(); say('Fight!'); (document.activeElement as HTMLElement)?.blur(); } else menus.show(false);
+  if (playing) { menus.hide(); say(train ? 'Practice' : 'Fight!'); (document.activeElement as HTMLElement)?.blur(); } else menus.show(false);
 }
 /** One view for each fighter; helpers come and go during a match. */
 function sync() {
@@ -96,16 +97,20 @@ function menu() { if (menus.open) { menus.back(); return; } if (match.winner !==
 
 const bars = new Map<number, { el: HTMLElement; hp: HTMLElement; red: HTMLElement; mp: HTMLElement; box: HTMLElement; ammo: HTMLElement | null }>();
 function buildHud() {
+  if (match.practice) { $('#sheet').innerHTML = menus.sheet(match.fighters[0].char); shownScore = ''; }
   bars.clear(); $('#left').replaceChildren(); $('#right').replaceChildren();
   for (const f of match.fighters) {
-    const n = slots.indexOf(f.id), who = f.cpu ? 'CPU' : slots.length > 1 ? `Player ${n + 1}` : 'You';
+    const n = slots.indexOf(f.id), who = match.practice?.dummy === f.id ? 'Dummy' : f.cpu ? 'CPU' : slots.length > 1 ? `Player ${n + 1}` : 'You';
     const el = document.createElement('div'); el.className = 'bar' + (match.fighters.length > 2 && f.cpu ? ' small' : '');
     el.innerHTML = `<div class="n">${CHARACTERS[f.char].name}<em>${who}</em></div><div class="hp"><i class="r"></i><i class="h"></i></div><div class="mp"><i></i></div>${CHARACTERS[f.char].magazine ? '<div class="ammo"></div>' : ''}`;
     $(f.team === 0 ? '#left' : '#right').append(el);
     bars.set(f.id, { el, hp: el.querySelector('.h')!, red: el.querySelector('.r')!, mp: el.querySelector('.mp i')!, box: el.querySelector('.hp')!, ammo: el.querySelector('.ammo') });
   }
 }
+let shownScore = '';
 function drawHud() {
+  const p = playing ? match.practice : undefined, box = $('#drill'); box.hidden = $('#sheet').hidden = !p || menus.open;
+  if (p) { const s = `<p><b>${p.last}</b>Last hit</p><p><b>${p.total}</b>Combo, ${p.hits} ${p.hits === 1 ? 'hit' : 'hits'}</p><p><b>${p.best}</b>Best combo</p>`; if (s !== shownScore) box.innerHTML = shownScore = s; }
   [0, 1].forEach(n => { const el = $(n ? '#comboR' : '#comboL'); if (el.innerHTML !== comboText[n] && time < comboUntil[n]) { el.innerHTML = comboText[n]; el.className = 'combo'; void el.offsetWidth; el.className = 'combo on'; } if (time > comboUntil[n]) { el.className = 'combo'; } });
   for (const f of match.fighters) {
     const b = bars.get(f.id), c = CHARACTERS[f.char];
@@ -124,7 +129,8 @@ const input = new Input(e => {
   if ((e.code === 'Enter' || e.code === 'Space') && playing && match.winner !== -1 && match.tick > match.overAt + 60) start(lineup);
 });
 input.active = () => playing && !menus.open;
-const menus = new Menu(input, { fight: e => { sound.unlock(); start(e); }, resume, quit: () => start(null), sound, pads: () => {} }); pads.load();
+const menus = new Menu(input, { fight: (e, train) => { sound.unlock(); start(e, train); }, resume,
+  practising: () => playing && !!match.practice, drill: () => { if (match.practice) { match.practice.does = drill.does; match.practice.energy = drill.energy; } }, middle: () => { toMiddle(match); fx.reset(); combos.clear(); resume(); }, quit: () => start(null), sound, pads: () => {} }); pads.load();
 addEventListener('pointerdown', () => { sound.unlock(); if (playing && match.winner !== -1 && match.tick > match.overAt + 60) start(lineup); });
 $('#pause').onclick = e => { e.stopPropagation(); menu(); };
 document.querySelectorAll<HTMLButtonElement>('[data-b]').forEach(b => { const bit = Btn[b.dataset.b as keyof typeof Btn]; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); input.press(bit); }; b.onpointerup = b.onpointercancel = () => input.release(bit); });

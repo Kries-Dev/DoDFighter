@@ -53,6 +53,10 @@ describe('J4Jc3', () => {
   it('is a small target: a high star flies over nobody, a low hit still lands', () => { const m = duel('kries', 45, 700, 'j4jc3'); expect(play(m, 'A', 10)).toContain('hit:2'); });
 });
 describe('Godschalk', () => {
+  it('does not shoot past somebody right in front of him, and clubs him instead of going on shooting', () => {
+    for (const gap of [35, 50, 80, 120, 300]) { const m = duel('godschalk', gap); m.fighters[0].move = 'shoot'; m.fighters[0].state = 'move'; m.fighters[0].t = 0; play(m, '', 14); expect(lost(m), String(gap)).toBeGreaterThan(8); }
+    const m = duel('godschalk', 300); play(m, 'A', 3); m.fighters[1].x = m.fighters[0].x + 45; let clubbed = false; for (let i = 0; i < 20; i++) { step(m, { 1: i % 4 === 0 ? Btn.attack : 0 }); clubbed ||= m.fighters[0].move === 'slash1'; } expect(clubbed).toBe(true);
+  });
   it('has five free shots, then pays, and reloads', () => {
     const m = duel('godschalk', 500); const g = m.fighters[0]; for (let i = 0; i < 45; i++) step(m, { 1: i % 4 === 0 ? Btn.attack : 0 }); expect(g.ammo).toBeLessThan(2);
     for (let i = 0; i < 170; i++) step(m, {}); expect(g.ammo).toBe(5);

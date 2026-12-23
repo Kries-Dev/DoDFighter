@@ -1,4 +1,4 @@
-import { Btn, Fighter, GameEvent, Match, Shot } from './types';
+import { Btn, Fighter, GameEvent, Match, Practice, Shot } from './types';
 import { CHARACTERS, Hit, Move, SHOTS, ShotSpec } from './moves';
 import { think } from './ai';
 
@@ -32,6 +32,42 @@ function fighter(m: Match, e: Entry, x: number, z: number, face: 1 | -1): Fighte
     hurtSide: 0, charge: 0, shadow: null, slow: 0, hold: 0, ammo: c.magazine ?? 0, reload: 0, summon: 0, ai: { until: 0, buttons: 0 } };
 }
 
+/** Turns a fresh match into practice: the first fighter of team 2 becomes the dummy. */
+export function practice(m: Match, does: Practice['does'], energy: boolean) {
+  m.practice = { dummy: m.fighters.find(f => f.team === 1)!.id, does, energy, last: 0, total: 0, hits: 0, best: 0, over: true };
+  toMiddle(m);
+}
+/** Puts both back in the middle of the street. */
+export function toMiddle(m: Match) {
+  m.shots = []; m.fighters = m.fighters.filter(f => !f.summon);
+  for (const f of m.fighters) {
+    enter(f, 'idle'); const side = f.team === 0 ? -1 : 1;
+    f.x = m.width / 2 + side * 36; f.z = m.depth / 2; f.y = f.vx = f.vy = f.vz = 0; f.face = side === -1 ? 1 : -1;
+    f.hold = f.stagger = f.juggle = f.wall = f.freeze = f.invuln = f.slow = f.guard = 0; f.shadow = null;
+  }
+}
+const REELING: Fighter['state'][] = ['hurt', 'fall', 'wall', 'lie', 'held', 'dizzy'];
+function drill(m: Match, p: Practice) {
+  for (const f of m.fighters) {
+    if (f.summon) continue;
+    const c = CHARACTERS[f.char], reeling = REELING.includes(f.state);
+    if (!reeling) { f.hp = f.redHp = c.hp; if (f.id === p.dummy) p.over = true; }
+    if (p.energy) f.mp = c.mp;
+  }
+}
+function score(m: Match, o: Fighter, dmg: number, hit: number) {
+  const p = m.practice; if (!p || o.id !== p.dummy) return;
+  if (p.over) { p.over = false; p.total = p.hits = 0; }
+  if (hit) p.last = dmg;
+  p.total += dmg; p.hits += hit; p.best = Math.max(p.best, p.total);
+}
+function dummyButtons(m: Match, f: Fighter, does: Practice['does']): number {
+  if (does === 'fight') return think(m, f);
+  const foe = m.fighters.find(o => o.team !== f.team && !o.summon);
+  if (foe && ['idle', 'walk', 'defend'].includes(f.state)) f.face = foe.x >= f.x ? 1 : -1;
+  return does === 'block' ? Btn.defend : does === 'jump' && f.state === 'idle' && f.t > 8 ? Btn.jump : 0;
+}
+
 export const cloneMatch = (m: Match): Match => structuredClone(m);
 
 // xorshift32: the same sequence on every machine
@@ -59,7 +95,7 @@ export function step(m: Match, inputs: Record<number, number>): void {
   m.tick++;
   m.events = [];
   const held: Record<number, number> = {};
-  for (const f of m.fighters) held[f.id] = f.cpu ? think(m, f) : (inputs[f.id] ?? 0);
+  for (const f of m.fighters) held[f.id] = m.practice?.dummy === f.id ? dummyButtons(m, f, m.practice.does) : f.cpu ? think(m, f) : (inputs[f.id] ?? 0);
   for (const f of m.fighters) control(m, f, held[f.id]);
   for (const f of m.fighters) physics(m, f);
   grips(m);
@@ -72,6 +108,7 @@ export function step(m: Match, inputs: Record<number, number>): void {
   separate(m);
   for (const f of m.fighters) if (f.summon && (--f.summon === 0 || f.hp <= 0 || m.winner !== -1)) { f.summon = -1; emit(m, 'swap', f, 0, 40); }
   if (m.fighters.some(f => f.summon < 0)) m.fighters = m.fighters.filter(f => f.summon >= 0);
+  if (m.practice) drill(m, m.practice);
   if (m.winner === -1) {
     const alive = [...new Set(m.fighters.filter(f => f.hp > 0 && !f.summon).map(f => f.team))];
     if (alive.length <= 1) { m.winner = alive.length ? alive[0] : -2; m.overAt = m.tick; }
@@ -268,11 +305,13 @@ function startSpecial(m: Match, f: Fighter, input: string): boolean {
   return true;
 }
 
+/** Somebody stands within reach of the fists. */
+const foeNear = (m: Match, f: Fighter) => m.fighters.some(o => o.team !== f.team && o.hp > 0 && o.state !== 'lie' && Math.abs(o.z - f.z) < 20 && (o.x - f.x) * f.face > -10 && (o.x - f.x) * f.face < CHARACTERS[f.char].far!.gap);
 /** The plain attack: from a distance some fighters shoot or throw instead. */
 function startAttack(m: Match, f: Fighter) {
   const c = CHARACTERS[f.char];
   if (!c.far) { startMove(m, f, 'slash1'); return; }
-  const near = m.fighters.some(o => o.team !== f.team && o.hp > 0 && o.state !== 'lie' && Math.abs(o.z - f.z) < 20 && (o.x - f.x) * f.face > -10 && (o.x - f.x) * f.face < c.far!.gap);
+  const near = foeNear(m, f);
   startMove(m, f, near ? 'slash1' : c.far.move);
 }
 
@@ -349,7 +388,7 @@ function runMove(m: Match, f: Fighter, held: number, special: string, pressed: n
   if (v.next && f.t >= v.next.from && f.buffer >= m.tick) {
     const dx = (held & Btn.right ? 1 : 0) - (held & Btn.left ? 1 : 0);
     if (dx) f.face = dx as 1 | -1;
-    startMove(m, f, v.next.move);
+    if (v.shots?.length && CHARACTERS[f.char].far && !f.y && foeNear(m, f)) startMove(m, f, 'slash1'); else startMove(m, f, v.next.move);
     return;
   }
   if (f.t >= v.ticks) enter(f, f.y > 0 ? 'air' : 'idle');
@@ -366,7 +405,7 @@ function physics(m: Match, f: Fighter) {
     f.wall++;
     enter(f, 'wall');
     f.vx = f.vy = f.vz = 0; f.freeze = 5;
-    if (f.hp > 0) f.hp = Math.max(1, f.hp - WALL.dmg);
+    if (f.hp > 0) { f.hp = Math.max(1, f.hp - WALL.dmg); score(m, f, WALL.dmg, 0); }
     f.redHp = Math.max(f.hp, f.redHp - 5);
     emit(m, 'wall', f, -14, 44, 2);
     return;
@@ -429,7 +468,7 @@ function shotHits(m: Match, s: Shot) {
   }
   if (k.slow) { for (const o of m.fighters) if (o.team !== s.team && Math.abs(o.z - s.z) < k.z && Math.abs(o.x - s.x) < k.box[1]) o.slow = 8; return; }
   if (s.t < (k.from ?? 0) || s.done) return;
-  const reach = k.grow ? Math.min(1, s.t / k.grow) : 1, box = [k.box[0], k.box[0] + (k.box[1] - k.box[0]) * reach, k.box[2], k.box[3]];
+  const reach = k.grow ? Math.min(1, s.t / k.grow) : 1, box = [s.t === 1 && k.vx >= 20 && !k.follow ? k.box[0] - k.vx - Math.max(0, s.off - 12) : k.box[0], k.box[0] + (k.box[1] - k.box[0]) * reach, k.box[2], k.box[3]];
   const closing = !!k.last && s.t >= k.last.at; // everyone inside takes the closing cut once
   if (closing) { s.done = true; s.hits = {}; }
   for (const o of m.fighters) {
@@ -482,7 +521,7 @@ function strike(m: Match, o: Fighter, fromX: number, dir: number, h: Hit, by: Fi
   const airborne = o.state === 'fall' || o.state === 'wall';
   if (airborne) o.juggle++;
   const dmg = Math.round(h.dmg * CHARACTERS[o.char].armor * Math.max(0.4, 1 - o.juggle * 0.09));
-  o.hp = Math.max(0, o.hp - dmg);
+  o.hp = Math.max(m.practice && !o.summon ? 1 : 0, o.hp - dmg); score(m, o, dmg, 1);
   o.redHp = Math.max(o.hp, o.redHp - Math.round(dmg / 3));
   o.stagger += h.stagger;
   o.freeze = stop;

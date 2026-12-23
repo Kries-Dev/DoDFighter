@@ -56,3 +56,6 @@ J4Jc3 is about 71% of a normal height on purpose (Kries asked for it): `SIZE` in
 - New in the engine: grabs (`hold`, `carry`, `reel`, state `held`, `dizzy`), helpers (`summon`), seeking and falling shots, smoke that slows, magazine, heals.
 - `main.ts` `gather()` loads only the fighters of the match, at the size the screen needs, and frees the rest.
 - Balance, 40 computer fights per pair: all between 44% and 57%; median fight 51 s. Pictures: `node tools/play.mjs OUT 1280x720 hero:NAME | pair:NAME | all`.
+
+## Practice
+Menu > Practice. `practice(m, does, energy)` in `sim.ts` marks a match: no one drops below 1 health and everybody refills on recovery; the dummy stands, blocks, jumps or fights. `Match.practice` also counts last hit, combo and best combo. On screen: move list left, damage right; settings in the pause menu.

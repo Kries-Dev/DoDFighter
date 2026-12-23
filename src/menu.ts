@@ -1,5 +1,6 @@
 import { CHARACTERS } from './sim/moves';
 import type { Entry } from './sim/sim';
+import type { Practice } from './sim/types';
 import { Action, ACTIONS, Input } from './view/input';
 import noxFace from './assets/ui/darthnox.webp?inline';
 import kriesFace from './assets/ui/kries.webp?inline';
@@ -19,12 +20,14 @@ const ROSTER: Record<string, { face: string; line: string; moves: Record<string,
 };
 const ids = Object.keys(ROSTER);
 const TITLES: Record<Action, string> = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', attack: 'Attack', jump: 'Jump', defend: 'Defend' };
-export type Mode = 'duel' | 'team' | 'local';
+export type Mode = 'duel' | 'team' | 'local' | 'practice';
+/** What the dummy does and whether energy runs out; kept from one practice to the next. */
+export const drill: { does: Practice['does']; energy: boolean } = { does: 'stand', energy: true };
 
 /** Main menu, fighter choice and controls. */
 export class Menu {
   private page = 'main'; private mode: Mode = 'duel'; private picks: string[] = []; private shown = ids[0]; paused = false;
-  constructor(private input: Input, private hooks: { fight(entries: Entry[]): void; resume(): void; quit(): void; sound: { muted: boolean }; pads(): void }) {
+  constructor(private input: Input, private hooks: { fight(entries: Entry[], practice: boolean): void; practising(): boolean; drill(): void; middle(): void; resume(): void; quit(): void; sound: { muted: boolean }; pads(): void }) {
     input.onLabels = () => this.draw();
     $('#menu').onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do]'); if (b) this.act(b.dataset.do!, b.dataset.v ?? ''); };
     const look = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do=pick]'); if (b && b.dataset.v !== this.shown) { this.shown = b.dataset.v!; this.info(); } };
@@ -41,6 +44,9 @@ export class Menu {
     if (what === 'page') this.go(v);
     if (what === 'back') this.back();
     if (what === 'resume') this.hooks.resume();
+    if (what === 'does') { drill.does = v as Practice['does']; this.hooks.drill(); this.draw(v); }
+    if (what === 'energy') { drill.energy = v === 'endless'; this.hooks.drill(); this.draw(v); }
+    if (what === 'middle') this.hooks.middle();
     if (what === 'quit') this.hooks.quit();
     if (what === 'pick') { this.picks.push(v === 'random' ? ids[Math.floor(Math.random() * ids.length)] : v); if (this.picks.length === (this.mode === 'team' ? 1 : 2)) this.fight(); else this.draw(); }
     if (what === 'key') { const [p, a] = v.split('.'), el = $(`[data-v="${v}"]`); document.querySelectorAll('.wait').forEach(o => o.classList.remove('wait')); this.input.rebind(+p, a as Action).then(() => { if (this.page === 'keys') this.draw(v); }); el.classList.add('wait'); el.textContent = 'Press a key'; }
@@ -51,7 +57,7 @@ export class Menu {
   private fight() {
     const [me, foe] = this.picks;
     this.hooks.fight(this.mode === 'team' ? Array.from({ length: 6 }, (_, i) => ({ char: i === 0 ? me : ids[(ids.indexOf(me) + [0, 2, 4, 1, 3, 5][i]) % ids.length], team: i < 3 ? 0 : 1, cpu: i !== 0 }))
-      : [{ char: me, team: 0, cpu: false }, { char: foe, team: 1, cpu: this.mode === 'duel' }]);
+      : [{ char: me, team: 0, cpu: false }, { char: foe, team: 1, cpu: this.mode !== 'local' }], this.mode === 'practice');
   }
   private combo(p: number, code: string, face = 'right') {
     const a: Record<string, Action> = { D: 'defend', F: face as Action, U: 'up', A: 'attack', J: 'jump' };
@@ -59,13 +65,19 @@ export class Menu {
   }
   private moves(id: string, p: number) { const c = CHARACTERS[id]; return '<ul class="moves">' + Object.entries(c.specials).map(([k, m]) => `<li><span>${this.combo(p, k)}</span>${ROSTER[id].moves[m]}</li>`).join('') + '</ul>'; }
   private info() { const el = document.querySelector('#info'); if (!el) return; const id = ROSTER[this.shown] ? this.shown : ids[0], p = this.mode === 'local' ? this.picks.length : 0; el.innerHTML = this.shown === 'random' ? '<h3>Random</h3><p>Let fate decide.</p>' : `<h3>${CHARACTERS[id].name}</h3><p>${ROSTER[id].line}</p>${this.moves(id, p)}${ROSTER[id].hint ? `<p class="hint">${ROSTER[id].hint}</p>` : ''}`; }
+  /** The move list that stays on screen in practice. */
+  sheet(id: string) { return this.moves(id, 0) + (ROSTER[id].hint ? `<p>${ROSTER[id].hint}</p>` : ''); }
+  private drillRows() {
+    const row = (title: string, what: string, now: string, all: [string, string][]) => `<div class="row"><p>${title}</p>${all.map(([v, t]) => `<button data-do="${what}" data-v="${v}" aria-pressed="${v === now}">${t}</button>`).join('')}</div>`;
+    return `<div class="drill">${row('Dummy', 'does', drill.does, [['stand', 'Stands still'], ['block', 'Blocks'], ['jump', 'Jumps'], ['fight', 'Fights back']])}${row('Energy', 'energy', drill.energy ? 'endless' : 'normal', [['endless', 'Never runs out'], ['normal', 'As in a fight']])}</div>`;
+  }
   draw(focus = '') {
     const m = $('#menu'); m.className = 'on-' + this.page; const L = (a: Action) => `<b>${this.input.label(0, a)}</b>`, back = '<button class="back" data-do="back">Back</button>';
-    if (this.page === 'main') m.innerHTML = `<h1>DoD <span>FIGHTER</span></h1><nav>${this.paused ? '<button data-do="resume">Continue</button><button data-do="page" data-v="keys">Controls</button><button data-do="quit">Stop this fight</button>'
-      : '<button data-do="mode" data-v="duel">1 vs 1 <small>against the computer</small></button><button data-do="mode" data-v="team">3 vs 3 <small>two computer allies</small></button><button class="nokeys" data-do="mode" data-v="local">2 players <small>one keyboard or gamepads</small></button><button data-do="page" data-v="keys">Controls</button>'}</nav>
+    if (this.page === 'main') m.innerHTML = `<h1>DoD <span>FIGHTER</span></h1><nav>${this.paused ? '<button data-do="resume">Continue</button>' + (this.hooks.practising() ? '<button data-do="middle">Back to the middle</button><button data-do="mode" data-v="practice">Other fighters</button>' : '') + `<button data-do="page" data-v="keys">Controls</button><button data-do="quit">${this.hooks.practising() ? 'Stop practice' : 'Stop this fight'}</button>`
+      : '<button data-do="mode" data-v="duel">1 vs 1 <small>against the computer</small></button><button data-do="mode" data-v="team">3 vs 3 <small>two computer allies</small></button><button class="nokeys" data-do="mode" data-v="local">2 players <small>one keyboard or gamepads</small></button><button data-do="mode" data-v="practice">Practice <small>a dummy that never goes down</small></button><button data-do="page" data-v="keys">Controls</button>'}</nav>${this.paused && this.hooks.practising() ? this.drillRows() : ''}
       <p class="hint keys">${L('left')}${L('right')}${L('up')}${L('down')} move, tap a side twice to run. ${L('attack')} attack ${L('jump')} jump ${L('defend')} defend. Esc pauses.</p>`;
     if (this.page === 'pick') {
-      const n = this.picks.length, title = this.mode === 'local' ? `Player ${n + 1}, choose your fighter` : n ? 'Choose your opponent' : 'Choose your fighter';
+      const n = this.picks.length, title = this.mode === 'local' ? `Player ${n + 1}, choose your fighter` : n ? (this.mode === 'practice' ? 'Choose the dummy' : 'Choose your opponent') : 'Choose your fighter';
       m.innerHTML = `${back}<h2>${title}</h2><div class="cards">${ids.map(id => `<button data-do="pick" data-v="${id}"><img src="${ROSTER[id].face}" alt=""><span>${CHARACTERS[id].name}</span></button>`).join('')}<button data-do="pick" data-v="random"><i>?</i><span>Random</span></button></div><div id="info"></div>`; this.info();
     }
     if (this.page === 'keys') m.innerHTML = `${back}<h2>Controls</h2><div class="keys"><p>Click a key, then press the one you want. A key that is already taken trades places.</p>
