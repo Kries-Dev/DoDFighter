@@ -5,11 +5,14 @@ import { think } from './ai';
 const GRAVITY = 1.7;
 const BODY: [number, number, number, number] = [-17, 17, 0, 78];
 const LYING_TICKS = 24;
+const EDGE = 42;
+const WALL = { speed: 6, ticks: 9, dmg: 15, max: 2, vx: 5.5, vy: 9 };
+const JUGGLE_MAX = 12;
 
 export interface Entry { char: string; team: number; cpu: boolean }
 
 export function createMatch(entries: Entry[], seed: number): Match {
-  const m: Match = { tick: 0, rng: (seed >>> 0) || 1, nextId: 1, width: 1500, depth: 190,
+  const m: Match = { tick: 0, rng: (seed >>> 0) || 1, nextId: 1, width: 1600, depth: 190,
     fighters: [], shots: [], winner: -1, overAt: 0, events: [] };
   const counts: Record<number, number> = {};
   for (const e of entries) {
@@ -20,7 +23,7 @@ export function createMatch(entries: Entry[], seed: number): Match {
     m.fighters.push({ id: m.nextId++, char: e.char, team: e.team, cpu: e.cpu,
       x: m.width / 2 + side * (170 + (n % 2) * 40), y: 0, z: (m.depth * n) / (size + 1),
       vx: 0, vy: 0, vz: 0, face: side === -1 ? 1 : -1, state: 'idle', t: 0, move: '', hits: {},
-      hp: c.hp, redHp: c.hp, mp: 200, guard: 0, stagger: 0, invuln: 0, freeze: 0, buttons: 0, taps: [], buffer: 0,
+      hp: c.hp, redHp: c.hp, mp: 200, guard: 0, stagger: 0, wall: 0, juggle: 0, invuln: 0, freeze: 0, buttons: 0, taps: [], buffer: 0,
       hurtSide: 0, ai: { until: 0, buttons: 0 } });
   }
   return m;
@@ -147,7 +150,12 @@ function control(m: Match, f: Fighter, held: number) {
       f.vx *= 0.82; f.vz *= 0.8;
       if (f.t >= 12) { enter(f, 'idle'); }
       return;
+    case 'wall':          // stuck against the wall for a moment, open to a follow-up, then back into the fight
+      f.vx = f.vz = 0;
+      if (f.t >= WALL.ticks) { enter(f, 'fall'); f.vx = f.face * WALL.vx; f.vy = WALL.vy; }
+      return;
     case 'lie':
+      f.wall = f.juggle = 0;
       f.vx *= 0.7; f.vz = 0;
       if (f.t >= LYING_TICKS) { if (f.hp <= 0) enter(f, 'dead'); else { enter(f, 'getup'); f.invuln = 32; f.stagger = 0; } }
       return;
@@ -205,7 +213,7 @@ function startMove(m: Match, f: Fighter, name: string) {
 
 function runMove(m: Match, f: Fighter, held: number, special: string) {
   const v = moveOf(f)!;
-  if (v.swing?.includes(f.t)) emit(m, 'swing', f, 30, 44, f.move === 'slash3' ? 2 : 1);
+  if (v.swing?.includes(f.t)) emit(m, 'swing', f, 30, 44, f.move === 'slash3' || f.move === 'cyclone' ? 2 : 1);
   if (v.invuln && f.t >= v.invuln[0] && f.t <= v.invuln[1]) f.invuln = Math.max(f.invuln, 1);
   if (f.y <= 0 && !v.air) { f.vx *= 0.75; f.vz = 0; }
   for (const d of v.drive ?? []) if (f.t >= d.from && f.t <= d.to) f.vx = f.face * d.vx;
@@ -228,7 +236,19 @@ function runMove(m: Match, f: Fighter, held: number, special: string) {
 
 function physics(m: Match, f: Fighter) {
   if (f.freeze > 0) { f.freeze--; return; }
-  f.x = clamp(f.x + f.vx, 20, m.width - 20);
+  if (f.state === 'wall') { f.y = Math.max(0.1, f.y - 1.2); return; }
+  const to = f.x + f.vx;
+  f.x = clamp(to, EDGE, m.width - EDGE);
+  if (f.state === 'fall' && f.y > 0 && to !== f.x && Math.abs(f.vx) >= WALL.speed && f.wall < WALL.max) {
+    f.face = f.vx > 0 ? -1 : 1;
+    f.wall++;
+    enter(f, 'wall');
+    f.vx = f.vy = f.vz = 0; f.freeze = 5;
+    if (f.hp > 0) f.hp = Math.max(1, f.hp - WALL.dmg);
+    f.redHp = Math.max(f.hp, f.redHp - 5);
+    emit(m, 'wall', f, -14, 44, 2);
+    return;
+  }
   f.z = clamp(f.z + f.vz, 0, m.depth);
   if (f.y > 0 || f.vy > 0) {
     f.y += f.vy;
@@ -267,7 +287,7 @@ function attack(m: Match, f: Fighter) {
       if ((f.hits[key] ?? -1) > f.t) continue;
       if (Math.abs(o.z - f.z) > (h.z ?? 16) || !overlap(f.x, f.y, f.face, h.box, o.x, o.y, BODY)) continue;
       f.hits[key] = h.every ? f.t + h.every : 9999;
-      strike(m, o, f.x, f.face, h, f);
+      strike(m, o, f.x, h.box[0] < -40 ? (o.x >= f.x ? 1 : -1) : f.face, h, f);
       f.freeze = h.stop ?? 3;
     }
   }
@@ -288,7 +308,7 @@ function shotHits(m: Match, s: Shot) {
 function clash(m: Match) {
   for (let i = 0; i < m.shots.length; i++) for (let j = i + 1; j < m.shots.length; j++) {
     const a = m.shots[i], b = m.shots[j];
-    if (a.team === b.team || a.dead || b.dead || a.kind === 'roof' || b.kind === 'roof') continue;
+    if (a.team === b.team || a.dead || b.dead) continue;
     if (Math.abs(a.x - b.x) < 34 && Math.abs(a.z - b.z) < 30) {
       a.dead = b.dead = true;
       m.events.push({ kind: 'break', x: (a.x + b.x) / 2, y: 40, z: a.z, face: 1, power: 2, who: 0 });
@@ -316,7 +336,9 @@ function strike(m: Match, o: Fighter, fromX: number, dir: number, h: Hit, by: Fi
     else { emit(m, 'block', o, 18, 46); }
     return;
   }
-  const dmg = Math.round(h.dmg * CHARACTERS[o.char].armor);
+  const airborne = o.state === 'fall' || o.state === 'wall';
+  if (airborne) o.juggle++;
+  const dmg = Math.round(h.dmg * CHARACTERS[o.char].armor * Math.max(0.4, 1 - o.juggle * 0.09));
   o.hp = Math.max(0, o.hp - dmg);
   o.redHp = Math.max(o.hp, o.redHp - Math.round(dmg / 3));
   o.stagger += h.stagger;
@@ -328,7 +350,8 @@ function strike(m: Match, o: Fighter, fromX: number, dir: number, h: Hit, by: Fi
   if (down) {
     o.face = dir > 0 ? -1 : 1;
     enter(o, 'fall');
-    o.vy = (h.lift ?? 0) > 0 ? h.lift! : 7;
+    o.vy = ((h.lift ?? 0) > 0 ? h.lift! : 7) * Math.max(0.55, 1 - o.juggle * 0.05);
+    if (o.juggle >= JUGGLE_MAX) o.invuln = 60;
     o.y = Math.max(o.y, 0.1);
   } else enter(o, 'hurt');
   m.events.push({ kind: down ? 'knock' : 'hit', x: o.x - dir * 8, y: o.y + 46, z: o.z, face: dir, power: dmg / 30, who: o.id });
@@ -344,7 +367,7 @@ function separate(m: Match) {
     const gap = 26 - Math.abs(a.x - b.x);
     if (gap <= 0) continue;
     const s = a.x < b.x || (a.x === b.x && a.id < b.id) ? -1 : 1;
-    a.x = clamp(a.x + s * Math.min(2, gap / 2), 20, m.width - 20);
-    b.x = clamp(b.x - s * Math.min(2, gap / 2), 20, m.width - 20);
+    a.x = clamp(a.x + s * Math.min(2, gap / 2), EDGE, m.width - EDGE);
+    b.x = clamp(b.x - s * Math.min(2, gap / 2), EDGE, m.width - EDGE);
   }
 }

@@ -28,3 +28,12 @@ The user finds the chibi 3D version fluid but not good looking: fighters too lar
 modern arcade brawler look (ink lines, painted streets, tall slim fighters, smaller on screen) with Little Fighter
 combat. Concepts in `art/concept/`: AutoSprite characters DarthNox Street A `cmy08wkfe00488opjgwzg7krw`, Street B
 `cmy08wx7o0008ymx0wld14amy`; fighters at 27% of the screen height in the mock-up. Waiting for his choice.
+
+## The hand-drawn version (2026-12-23, evening)
+Replaces the 3D look. Chosen by Kries: DarthNox "B", painted rainy street, close to a modern hand-drawn brawler.
+- `art/source/` holds the originals (AutoSprite clips, street panels). The bakers read them from `raw/b` and `raw/fx` (same names; `raw/` is not in git, copy them there first).
+- `tools/bake_fighter.py`, `bake_stage.py`, `bake_fx.py` upscale (Real-ESRGAN animevideo v3, expected in /home/claude/esr), trim, anchor at the feet and pack into `src/assets/hd/`.
+- `src/view/clips.ts` says which drawing shows at which tick. `atlas.ts` = sprite shader (light from the lamps, outline light, red coat for team 2, reflections). `street.ts` = everything that moves in the street. `fx.ts` = wave, impacts, sparks, splashes, cracks.
+- Wall bounce: a falling fighter that reaches the stage edge at speed 6+ sticks 9 ticks (`state 'wall'`), then flies back 5.5/9. Max 2 per juggle, damage drops 9% per air hit, free after 12.
+- `node tools/play.mjs OUT 1920x1080 moves|wall|menu` photographs the real game.
+- One page file is 16 MB; more fighters need their art in separate files.

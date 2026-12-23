@@ -39,7 +39,7 @@ export function think(m: Match, f: Fighter): number {
 
   const down = foe.state === 'lie' || foe.state === 'getup' || foe.invuln > 0;
   if (ready && !down && f.mp > 60) {
-    if (foe.y > 45 && ax < 80 && az < 20 && f.mp > 75 && chance(0.12)) return seq(Btn.defend, Btn.down, Btn.attack);
+    if (ax < 75 && az < 20 && f.mp > 75 && chance(foe.y > 30 ? 0.12 : 0.012)) return seq(Btn.defend, Btn.down, Btn.attack);
     if (ax < 65 && az < 16 && f.mp > 140 && chance(0.02)) return seq(Btn.defend, Btn.up, Btn.attack);
     if (ax > 140 && ax < 400 && az < 14 && f.mp > 120 && chance(0.03)) return seq(Btn.defend, toward, Btn.attack);
     if (ax > 90 && ax < 200 && az < 16 && f.mp > 150 && chance(0.025)) return seq(Btn.defend, toward, Btn.jump);

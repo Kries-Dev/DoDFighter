@@ -2,40 +2,45 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import darthnoxUrl from './assets/darthnox.glb?url&inline';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import n0 from './assets/hd/nox0.webp?url&inline';
+import n1 from './assets/hd/nox1.webp?url&inline';
+import n2 from './assets/hd/nox2.webp?url&inline';
+import n3 from './assets/hd/nox3.webp?url&inline';
+import n4 from './assets/hd/nox4.webp?url&inline';
+import n5 from './assets/hd/nox5.webp?url&inline';
+import n6 from './assets/hd/nox6.webp?url&inline';
+import noxData from './assets/hd/nox.json';
+import fxUrl from './assets/hd/fx.webp?url&inline';
+import fxData from './assets/hd/fx.json';
 import { createMatch, Entry, step } from './sim/sim';
 import { CHARACTERS } from './sim/moves';
 import { Btn, Match, TICK_RATE } from './sim/types';
 import { Effects } from './view/fx';
-import { FighterView, loadModel, Model } from './view/fighter';
+import { FighterView } from './view/fighter';
+import { Atlas, atlas } from './view/atlas';
 import { Input } from './view/input';
-import { S } from './view/scale';
 import { Sound } from './view/audio';
-import { createStage } from './view/stage';
+import { Street } from './view/street';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const coarse = matchMedia('(pointer: coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $<HTMLCanvasElement>('#view'), antialias: false, powerPreference: 'high-performance' });
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x130d3a); scene.fog = new THREE.Fog(0x1d1450, 16, 34);
-const camera = new THREE.PerspectiveCamera(27, 1, 0.5, 90);
-scene.add(new THREE.HemisphereLight(0x8f8cff, 0x53305e, 1.5));
-const key = new THREE.DirectionalLight(0xffe2c4, 2.7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
-Object.assign(key.shadow.camera, { left: -11, right: 11, top: 6, bottom: -6, near: 1, far: 24 }); scene.add(key, key.target);
-
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 }));
-const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.5, 1);
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the paintings keep their own colours
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05060f);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.16, 0.4, 0.86);
+// last touch: a little contrast, soft dark corners, and colours split for a moment on a heavy hit
+const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPunch: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float uPunch; varying vec2 vUv; void main(){ vec2 d = (vUv - .5) * uPunch * .0035; vec3 c = vec3(texture2D(tDiffuse, vUv + d).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - d).b); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), .22); float v = length((vUv - .5) * vec2(1.1, .95)); c *= 1. - .5 * smoothstep(.38, .86, v); gl_FragColor = vec4(c, 1.); }' });
+composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(grade);
 let quality = Math.min(devicePixelRatio, coarse ? 1.5 : 2);
-function resize() { composer.setPixelRatio(quality); renderer.setPixelRatio(quality); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { composer.setPixelRatio(quality); renderer.setPixelRatio(quality); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); }
 addEventListener('resize', resize);
 
-const sound = new Sound(), fx = new Effects(); scene.add(fx.group);
-const stage = createStage(renderer, scene, 1500, 190);
-const models: Record<string, Model> = {};
+const sound = new Sound(), street = new Street(); street.onThunder = () => { if (playing) sound.thunder(); };
+let fx: Effects; const art: Record<string, Atlas> = {};
 let match: Match, views: FighterView[] = [], playing = false, paused = false, mode = 'duel', slots: number[] = [], endShown = false;
 
 const MODES: Record<string, Entry[]> = {
@@ -49,9 +54,9 @@ function start(name: string) {
   mode = name; playing = name !== 'demo'; paused = false; endShown = false;
   for (const v of views) v.dispose(); fx.reset();
   match = createMatch(MODES[name], (Math.random() * 4294967295) >>> 0);
-  views = match.fighters.map(f => new FighterView(scene, models[f.char], f.team, f));
+  views = match.fighters.map(f => new FighterView(scene, art[f.char], f.team, f));
   slots = match.fighters.filter(f => !f.cpu).map(f => f.id);
-  accumulator = 0; buildHud();
+  accumulator = 0; combos.clear(); buildHud();
   $('#menu').hidden = playing; $('#hud').hidden = !playing; $('#touch').hidden = !(playing && coarse); $('#big').className = '';
   if (playing) { say('Fight!'); (document.activeElement as HTMLElement)?.blur(); }
 }
@@ -70,6 +75,7 @@ function buildHud() {
   }
 }
 function drawHud() {
+  [0, 1].forEach(n => { const el = $(n ? '#comboR' : '#comboL'); if (el.innerHTML !== comboText[n] && time < comboUntil[n]) { el.innerHTML = comboText[n]; el.className = 'combo'; void el.offsetWidth; el.className = 'combo on'; } if (time > comboUntil[n]) { el.className = 'combo'; } });
   for (const f of match.fighters) {
     const b = bars.get(f.id)!, c = CHARACTERS[f.char];
     b.hp.style.transform = `scaleX(${f.hp / c.hp})`; b.red.style.transform = `scaleX(${f.redHp / c.hp})`; b.mp.style.transform = `scaleX(${f.mp / c.mp})`;
@@ -101,17 +107,25 @@ document.querySelectorAll<HTMLButtonElement>('[data-b]').forEach(b => { const bi
 }
 
 let accumulator = 0, last = 0, time = 0, slow = 0;
-const cam = { x: 15, y: 1.5, d: 13 };
+const cam = { x: 800, h: 300 };
+// hits in a row on one fighter, shown on the side of the one who deals them
+const combos = new Map<number, number>();
+let comboText = ['', ''], comboUntil = [0, 0];
 function tick() {
   const inputs: Record<number, number> = {}; slots.forEach((id, i) => { inputs[id] = input.read(i); });
   step(match, inputs);
   match.fighters.forEach((f, i) => views[i].snap(f));
+  for (const f of match.fighters) if (['idle', 'walk', 'run', 'getup', 'defend', 'dead'].includes(f.state)) combos.delete(f.id);
   for (const e of match.events) {
     const i = match.fighters.findIndex(f => f.id === e.who);
     // a hit shows in the attacker's color
     fx.event(e, i < 0 ? 0 : match.fighters[i].team);
     if (e.kind === 'hit' || e.kind === 'knock') views[i]?.hit(e.power);
-    if (e.kind === 'ko') slow = 0.9;
+    if (e.kind === 'hit' || e.kind === 'knock' || e.kind === 'wall') {
+      street.excite(e.kind === 'hit' ? 0.4 : 1); const n = (combos.get(e.who) ?? 0) + (e.kind === 'wall' ? 0 : 1); combos.set(e.who, n);
+      const side = 1 - match.fighters[i].team; if (playing && (n > 1 || e.kind === 'wall')) { comboText[side] = (n > 1 ? `<b>${n}</b> hits` : '') + (e.kind === 'wall' ? ' <u>Wall bounce!</u>' : ''); comboUntil[side] = time + 1.3; }
+    }
+    if (e.kind === 'ko') { slow = 0.9; street.excite(1.6); }
     if (playing) sound.play(e);
   }
 }
@@ -119,14 +133,15 @@ function aim(dt: number) {
   const alive = match.fighters.map((f, i) => ({ f, p: views[i].pos })).filter(o => o.f.hp > 0 || match.winner !== -1);
   let lo = 1e9, hi = -1e9, top = 0; for (const { p } of alive) { lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); top = Math.max(top, p.y); }
   const me = slots.length === 1 ? views[match.fighters.findIndex(f => f.id === slots[0])]?.pos : null;
-  const span = Math.min(1000, hi - lo) * S, t = Math.tan((camera.fov * Math.PI) / 360) * 2;
-  const d = Math.max(9.4, Math.min(19, (span + 4.2) / (t * camera.aspect))), half = (d * t * camera.aspect) / 2;
-  let x = ((lo + hi) / 2) * S; if (me) x = Math.max(me.x * S - half + 1.6, Math.min(me.x * S + half - 1.6, x));
-  x = Math.max(Math.min(half - 1.5, 15), Math.min(Math.max(31.5 - half, 15), x)); if (!playing || paused) x -= d * t * camera.aspect * 0.17;
-  const k = 1 - Math.exp(-dt * 4.5); cam.x += (x - cam.x) * k; cam.d += (d - cam.d) * k; cam.y += (1.15 + Math.min(1.1, top * S * 0.35) + cam.d * 0.018 - cam.y) * k;
-  const s = fx.shake, j = () => (Math.random() - 0.5) * s;
-  camera.position.set(cam.x + j(), cam.y + cam.d * 0.17 + j(), 1.9 + cam.d); camera.lookAt(cam.x + j() * 0.5, cam.y, 1.9);
-  key.target.position.set(cam.x, 0, 1.9); key.position.set(cam.x - 4.5, 9, 9);
+  const aspect = innerWidth / innerHeight, span = Math.min(720, hi - lo);
+  let h = Math.max(286, Math.min(365, Math.max((span + 190) / aspect, 200 + top * 0.9))); if (!playing || paused) h = 330;
+  const half = (h * aspect) / 2; let x = (lo + hi) / 2; if (me) x = Math.max(me.x - half + 95, Math.min(me.x + half - 95, x));
+  if (!playing || paused) x -= half * 0.32;
+  const k = 1 - Math.exp(-dt * 4.5); cam.x += (x - cam.x) * k; cam.h += (h - cam.h) * k;
+  const H = cam.h * (1 - fx.zoom * 0.035), W = H * aspect; cam.x = W >= 1600 ? 800 : Math.max(W / 2, Math.min(1600 - W / 2, cam.x));
+  const s = fx.shake, X = cam.x + (Math.random() - 0.5) * s, Y = H / 2 - 134 + (Math.random() - 0.5) * s;
+  camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2; camera.position.set(X, Y, 5); camera.updateProjectionMatrix();
+  grade.uniforms.uPunch.value = Math.min(1, fx.zoom); return { x: X, y: Y, w: W, h: H };
 }
 let frames = 0, spent = 0;
 function frame(now: number) {
@@ -138,9 +153,9 @@ function frame(now: number) {
 function advance(real: number, render = true) {
   slow = Math.max(0, slow - real); const dt = paused ? 0 : real * (slow > 0 ? 0.35 : 1); time += dt; accumulator += dt * TICK_RATE;
   while (accumulator >= 1) { accumulator--; tick(); }
-  match.fighters.forEach((f, i) => views[i].update(f, accumulator, dt));
-  fx.sync(match, accumulator, time, id => views[match.fighters.findIndex(f => f.id === id)].pos); fx.update(dt);
-  aim(real); stage.update(cam.x, time); drawHud();
+  match.fighters.forEach((f, i) => views[i].update(f, accumulator, dt, time, street, fx.glow));
+  fx.sync(match, accumulator, time, dt, id => views[match.fighters.findIndex(f => f.id === id)].pos); fx.update(dt);
+  street.update(aim(real), time, dt, match); drawHud();
   if (match.winner !== -1 && match.tick > match.overAt + 45 && !endShown) {
     endShown = true;
     if (playing) say(match.winner === -2 ? 'Draw' : slots.length > 1 ? `Player ${match.winner + 1} wins` : match.winner === 0 ? 'You win' : 'You lose', true);
@@ -150,8 +165,14 @@ function advance(real: number, render = true) {
 }
 
 (async () => {
-  try { models.darthnox = await loadModel(darthnoxUrl); } catch (e) { $('#load').textContent = 'The game could not start. Try another browser.'; throw e; }
-  await stage.ready; resize(); start('demo'); $('#load').remove();
+  try {
+    // the full-size drawings only where the screen can show them
+    const half = coarse || Math.min(screen.width, screen.height) * devicePixelRatio < 1000 || renderer.capabilities.maxTextureSize < 4096;
+    const effects = await atlas(fxData, [fxUrl], 1, half); await street.load(scene, effects, half); fx = new Effects(effects); scene.add(fx.group);
+    art.darthnox = await atlas(noxData, [n0, n1, n2, n3, n4, n5, n6], noxData.ppu, half);
+    for (const a of [effects, art.darthnox]) for (const t of a.tex) renderer.initTexture(t);
+  } catch (e) { $('#load').textContent = 'The game could not start. Try another browser.'; throw e; }
+  resize(); start('demo'); $('#load').remove();
   if (location.hash === '#test') (window as unknown as Record<string, unknown>).dod = { start, advance, get match() { return match; }, input, views, camera };
   else requestAnimationFrame(t => { last = t; frame(t); });
 })();

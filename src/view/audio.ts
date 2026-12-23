@@ -30,6 +30,8 @@ export class Sound {
     o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + 0.02);
   }
 
+  thunder() { if (!this.ctx || this.muted) return; const d = 0.5 + Math.random(); this.burst(2.6, 0.3, 'lowpass', 420, 50, 1, d); this.tone(2.2, 0.22, 'sine', 60, 26, d + 0.1); }
+
   play(e: GameEvent) {
     if (!this.ctx || this.muted) return;
     const v = 0.94 + Math.random() * 0.12;
@@ -37,6 +39,7 @@ export class Sound {
       case 'swing': this.burst(0.16, 0.32, 'bandpass', 900 * v, 3200 * v, 1.6); break;
       case 'hit': this.burst(0.1, 0.8, 'lowpass', 2600, 300); this.tone(0.12, 0.5, 'triangle', 190 * v, 60); this.burst(0.06, 0.25, 'highpass', 5000, 7000); break;
       case 'knock': this.burst(0.18, 1, 'lowpass', 3200, 200); this.tone(0.24, 0.8, 'sine', 170 * v, 38); this.burst(0.12, 0.35, 'highpass', 4200, 8000); break;
+      case 'wall': this.tone(0.45, 1, 'sine', 110 * v, 26); this.burst(0.3, 1, 'lowpass', 1500, 90); this.burst(0.5, 0.35, 'bandpass', 2400, 500, 0.7, 0.05); break;
       case 'block': this.tone(0.14, 0.22, 'square', 1500 * v, 1100); this.tone(0.2, 0.18, 'triangle', 2700 * v, 2400); this.burst(0.05, 0.4, 'highpass', 3000, 6000); break;
       case 'break': this.burst(0.35, 0.7, 'bandpass', 3800, 700, 0.8); this.tone(0.3, 0.3, 'square', 900, 120); break;
       case 'parry': this.tone(0.5, 0.35, 'triangle', 1800, 1750); this.tone(0.6, 0.25, 'sine', 2700, 2650); this.burst(0.08, 0.5, 'highpass', 5000, 9000); break;

@@ -1,6 +1,0 @@
-<body style="margin:0"><script type="module">
-import * as THREE from 'three'; import {FighterView,loadModel} from '/src/view/fighter.ts'; import url from '/src/assets/darthnox.glb?url';
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,600);document.body.append(r.domElement);r.setScissorTest(true);
-const s=new THREE.Scene();s.background=new THREE.Color(0x5b5a90);s.add(new THREE.HemisphereLight(0x8f8cff,0x53305e,1.5));const l=new THREE.DirectionalLight(0xffe2c4,2.7);l.position.set(-4,8,7);s.add(l);
-const src=new URLSearchParams(location.search).get('m');const m=await loadModel(src||url);const c=new THREE.PerspectiveCamera(24,500/600,.1,50);c.position.set(0,1.1,5);c.lookAt(0,.9,0);
-[[1.15,0],[-1.15,1],[3.6,0]].forEach(([y,t],i)=>{const v=new FighterView(s,m,t,{x:0,y:0,z:0,face:1});v.show('sword_idle',0.3,y);r.setViewport(i*500,0,500,600);r.setScissor(i*500,0,500,600);r.render(s,c);v.dispose()});window.ok=1</script>

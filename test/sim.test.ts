@@ -23,7 +23,7 @@ describe('fighting', () => {
     const m = duel(); const [a, b] = close(m); b.z = a.z + 30; play(m, 'A . . . . . . . . . . . . .'); expect(b.hp).toBe(500);
   });
   it('every special starts, costs MP and does its job', () => {
-    for (const [script, name] of [['D . R . A', 'crescent'], ['D . R . J', 'lunge'], ['D . U . A', 'rising'], ['D . V . A', 'moon'], ['D . J . A', 'parry']] as const) {
+    for (const [script, name] of [['D . R . A', 'crescent'], ['D . R . J', 'lunge'], ['D . U . A', 'rising'], ['D . V . A', 'cyclone'], ['D . J . A', 'parry']] as const) {
       const m = duel(); const [a, b] = close(m, name === 'crescent' ? 250 : 60);
       play(m, script); expect(a.move, name).toBe(name); expect(a.mp).toBeLessThan(200);
       wait(m, 40); if (name !== 'parry') expect(b.hp, name).toBeLessThan(500);
@@ -36,6 +36,22 @@ describe('fighting', () => {
   it('defending from the front blocks, from behind does not', () => {
     let m = duel(); let [, b] = close(m); wait(m, 3, 0, Btn.defend); wait(m, 1, Btn.attack, Btn.defend); wait(m, 12, 0, Btn.defend); expect(b.hp).toBeGreaterThan(490);
     m = duel(); [, b] = close(m); b.face = 1; wait(m, 3, 0, Btn.defend); wait(m, 1, Btn.attack, Btn.defend); wait(m, 12, 0, Btn.defend); expect(b.hp).toBeLessThan(480);
+  });
+  it('a finisher near the edge bounces off the wall and can be followed up', () => {
+    const m = duel(); const [a, b] = close(m); a.x = 1400; b.x = 1450; const seen: string[] = []; let atWall = 0, after = 0;
+    for (let i = 0; i < 90; i++) {
+      step(m, { 1: (i % 5 === 0 && i < 40) || i % 9 === 0 ? Btn.attack : 0 }); for (const e of m.events) if (e.who === 2) { seen.push(e.kind); if (atWall && (e.kind === 'hit' || e.kind === 'knock')) after++; }
+      if (b.state === 'wall') { atWall++; expect(b.face).toBe(-1); expect(b.x).toBe(1558); }
+    }
+    expect(seen).toContain('wall'); expect(atWall).toBeGreaterThan(5); expect(after).toBeGreaterThan(0);
+  });
+  it('no endless juggle: at most two wall bounces, and the victim always lands', () => {
+    const m = duel(); const [a, b] = close(m); let walls = 0, landed = false;
+    for (let i = 0; i < 900 && !landed; i++) {
+      a.x = Math.min(1540, Math.max(60, b.x - 40 * a.face)); a.z = b.z; a.mp = 500; if (a.state === 'idle') a.face = b.x > a.x ? 1 : -1;
+      b.hp = 500; step(m, { 1: i % 3 === 0 ? Btn.attack : 0 }); walls += m.events.filter(e => e.kind === 'wall').length; landed = b.state === 'lie';
+    }
+    expect(landed).toBe(true); expect(walls).toBeLessThanOrEqual(2);
   });
   it('double tap runs, run + jump dashes', () => {
     const m = duel(); const [a] = m.fighters; play(m, 'R . R R R'); expect(a.state).toBe('run'); wait(m, 1, Btn.right | Btn.jump); expect(a.state).toBe('dash');

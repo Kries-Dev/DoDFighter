@@ -8,7 +8,7 @@ export const Btn = { left: 1, right: 2, up: 4, down: 8, attack: 16, jump: 32, de
 
 export type FighterState =
   | 'idle' | 'walk' | 'run' | 'skid' | 'squat' | 'air' | 'dash' | 'land'
-  | 'defend' | 'roll' | 'hurt' | 'fall' | 'lie' | 'getup' | 'move' | 'dead';
+  | 'defend' | 'roll' | 'hurt' | 'fall' | 'wall' | 'lie' | 'getup' | 'move' | 'dead';
 
 export interface Fighter {
   id: number;
@@ -27,6 +27,8 @@ export interface Fighter {
   mp: number;
   guard: number;          // guard damage; breaks above 45
   stagger: number;        // builds with hits; knocks down above 60
+  wall: number;           // wall bounces since last standing
+  juggle: number;         // hits taken in the air since last standing
   invuln: number;
   freeze: number;         // hit-stop ticks
   buttons: number;        // held last tick
@@ -51,7 +53,7 @@ export interface Shot {
 
 // Things that happened this tick, for the view and the sound. Never read by the simulation.
 export interface GameEvent {
-  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp';
+  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp' | 'wall';
   x: number; y: number; z: number;
   face: number; power: number; who: number;
 }
