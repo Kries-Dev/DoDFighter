@@ -10,8 +10,11 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 - **Relay** (`tools/relay/main.go`): many rooms side by side, 4-character codes, a room ends without touching the
   others. `install.sh` installs it as a systemd service (prebuilt `relay-linux-*`); it is pasted as the cloud-init
   script of an Oracle Always Free VM, plus one VCN ingress rule (TCP 12345). Rebuild all three binaries after a change.
-- **Game:** `net_relay.lua` has `network.server = ""`. **NEXT: once the user sends the server's public IP, test it and
-  put it there.** Screen: Host (shows the code) / Join (type it) / Other server (own relay, saved as `dod_server`).
+- **Server:** Oracle Always Free VM `dod-relay`, Frankfurt, public IP `92.6.195.234` (created 2026-12-23), built in as
+  `network.server` in `net_relay.lua`. Not confirmed reachable yet: the cloud sandbox can't open port 12345, only the
+  user's PC can test it. **NEXT: once he hosts and sees a room code, publish to friends when he says so.** If Oracle
+  reclaims the VM (idle), recreate it with the same script and change the address here.
+- Screen: Host (shows the code) / Join (type it) / Other server (own relay, saved as `dod_server`).
 - **Test:** `python3 tools/nettest/run.py OPENLF2_DIR` (luajit, lua-socket): real relay + real Lua, 5 PCs in 2 rooms.
   The screen itself has not been seen in the real game yet.
 - **Launcher** (`tools/launcher/DoDFighter.cs`, build with `build.sh`, commit the exe): on each start it makes the folder
