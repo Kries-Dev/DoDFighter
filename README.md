@@ -22,3 +22,9 @@ built in `src/view/fighter.ts` and sits in the right hand bone. Hips are pinned 
 
 ## Not there yet
 Online play, more fighters, items, grabs, stage mode, music. Speed on real machines is unmeasured.
+
+## Art direction (2026-12-23)
+The user finds the chibi 3D version fluid but not good looking: fighters too large, not sleek. Wanted: a hand-drawn
+modern arcade brawler look (ink lines, painted streets, tall slim fighters, smaller on screen) with Little Fighter
+combat. Concepts in `art/concept/`: AutoSprite characters DarthNox Street A `cmy08wkfe00488opjgwzg7krw`, Street B
+`cmy08wx7o0008ymx0wld14amy`; fighters at 27% of the screen height in the mock-up. Waiting for his choice.
