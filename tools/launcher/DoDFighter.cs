@@ -109,21 +109,43 @@ class Updater
     public void Run()
     {
         try { Update(); }
-        catch (Exception) { }           // offline, GitHub down, ...: play what is here
+        catch (Exception problem) { Log("no update: " + problem.Message); }   // offline, GitHub down, ...: play what is here
+    }
+
+    // config\launcher.log: what the last few starts did
+    public static void Log(string line)
+    {
+        try
+        {
+            string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config", "launcher.log");
+            if (File.Exists(file) && new FileInfo(file).Length > 20000) File.Delete(file);
+            File.AppendAllText(file, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + line + "\r\n");
+        }
+        catch (Exception) { }
+    }
+
+    // every version of a file this launcher installed or expected: anything else is the player's own work
+    static HashSet<string> ShasIn(string tree)
+    {
+        var shas = new HashSet<string>();
+        foreach (Match item in Regex.Matches(tree, "[0-9a-f]{40}")) shas.Add(item.Value);
+        return shas;
     }
 
     void Update()
     {
         string channel = Channel();
+        Log("channel " + channel);
         if (channel == "off") return;
         Match head = Regex.Match(Encoding.UTF8.GetString(Get(Refs, null)),
             "([0-9a-f]{40}) refs/heads/" + Regex.Escape(channel) + "[\\n\\0]");
-        if (!head.Success) return;
+        if (!head.Success) { Log("nothing published on this channel"); return; }
         string commit = head.Groups[1].Value;
 
         // the file list of a version never changes: asked for once, then kept
         string kept = Path.Combine(root, "config", "version.json");
         string tree = File.Exists(kept) ? File.ReadAllText(kept) : "";
+        var known = ShasIn(tree);
         if (Value(tree, "sha") != commit)
         {
             tree = Encoding.UTF8.GetString(Get(Api + "git/trees/" + commit + "?recursive=1", null));
@@ -140,6 +162,7 @@ class Updater
             if (local == null || sha == null) continue;
             if (!Matches(Path.Combine(root, local), sha)) wanted.Add(new Entry { Repo = repo, Local = local, Sha = sha });
         }
+        Log("version " + commit.Substring(0, 8) + ", files to update: " + wanted.Count);
         if (wanted.Count == 0) return;
 
         Total = wanted.Count;
@@ -167,9 +190,17 @@ class Updater
 
         try
         {
+            string saved = Path.Combine(root, "config", "replaced", DateTime.Now.ToString("yyyy-MM-dd HHmmss"));
             foreach (Entry entry in wanted)
             {
                 string target = Path.Combine(root, entry.Local);
+                if (File.Exists(target) && !entry.Local.EndsWith(".exe") && !known.Contains(GitSha(File.ReadAllBytes(target))))
+                {
+                    // changed by hand, or from before the updater: keep a copy
+                    string copy = Path.Combine(saved, entry.Local);
+                    Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                    File.Copy(target, copy, true);
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(target));
                 if (entry.Local.EndsWith(".exe") && File.Exists(target))
                 {
@@ -181,10 +212,12 @@ class Updater
                 File.Copy(Path.Combine(staging, entry.Sha), target, true);
             }
             Directory.Delete(staging, true);
+            Log("updated" + (Directory.Exists(saved) ? ", old files kept in " + saved : ""));
         }
         catch (Exception problem)
         {
             Fatal = problem.Message;
+            Log("update stopped: " + problem.Message);
         }
     }
 
@@ -205,24 +238,29 @@ static class Launcher
         var updater = new Updater(root);
         var worker = new Thread(updater.Run) { IsBackground = true };
         worker.Start();
-        Form form = null;
-        ProgressBar bar = null;
+        // shown at once: a slow connection or a virus scanner must not look like nothing happens
+        var form = new Form { Text = "DoD Fighter", ClientSize = new Size(360, 80), MaximizeBox = false, MinimizeBox = false,
+            FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen };
+        var label = new Label { Text = "Looking for a new version...", Location = new Point(16, 14), AutoSize = true };
+        var bar = new ProgressBar { Location = new Point(16, 40), Size = new Size(328, 22), Style = ProgressBarStyle.Marquee };
+        form.Controls.Add(label);
+        form.Controls.Add(bar);
+        form.FormClosing += delegate { updater.Cancel = true; };
+        form.Show();
         while (!worker.Join(30))
         {
-            if (updater.Total > 0 && form == null)
+            if (updater.Total > 0 && !form.IsDisposed)
             {
-                form = new Form { Text = "DoD Fighter", ClientSize = new Size(360, 80), MaximizeBox = false,
-                    FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen };
-                form.Controls.Add(new Label { Text = "Downloading the newest version...", Location = new Point(16, 14), AutoSize = true });
-                bar = new ProgressBar { Location = new Point(16, 40), Size = new Size(328, 22), Maximum = updater.Total };
-                form.Controls.Add(bar);
-                form.FormClosing += delegate { updater.Cancel = true; };
-                form.Show();
+                if (bar.Style == ProgressBarStyle.Marquee)
+                {
+                    bar.Style = ProgressBarStyle.Blocks; bar.Maximum = updater.Total;
+                    label.Text = "Downloading the newest version...";
+                }
+                bar.Value = Math.Min(updater.Done, bar.Maximum);
             }
-            if (form != null && !form.IsDisposed) bar.Value = Math.Min(updater.Done, bar.Maximum);
             Application.DoEvents();
         }
-        if (form != null) form.Dispose();
+        form.Dispose();
         if (updater.Fatal != null)
         {
             MessageBox.Show("The update could not be finished. Close DoD Fighter if it is still open, " +
@@ -247,6 +285,7 @@ static class Launcher
         }
         string config = Path.Combine(root, "config");
         Directory.CreateDirectory(config);
+        Updater.Log("launcher started");
         RunUpdate(root);
         if (!File.Exists(Path.Combine(root, "mods", "darthnox", "package.manifest")))
         {
@@ -269,6 +308,7 @@ static class Launcher
         Console.WriteLine("LAUNCH " + info.Arguments);
 #else
         Process.Start(info);
+        Updater.Log("game started");
 #endif
     }
 }
