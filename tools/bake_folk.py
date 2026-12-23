@@ -9,4 +9,4 @@ for n in ('walkw','walkm'):
     for i in range(12):
         f=F[round(i*per/12)]; M=np.float32([[k,0,72-cx*k],[0,k,184-bot*k]]); row.append(cv2.warpAffine(f,M,(144,192),flags=cv2.INTER_CUBIC))
     rows.append(np.hstack(row))
-g=np.vstack(rows); cv2.imwrite('src/assets/hd/folk.webp',cv2.merge([g,g,g]),[cv2.IMWRITE_WEBP_QUALITY,80]); cv2.imwrite('/tmp/folk.png',g); print(g.shape,os.path.getsize('src/assets/hd/folk.webp'))
+g=np.vstack(rows); cv2.imwrite('public/art/folk.webp',cv2.merge([g,g,g]),[cv2.IMWRITE_WEBP_QUALITY,80]); cv2.imwrite('/tmp/folk.png',g); print(g.shape,os.path.getsize('public/art/folk.webp'))

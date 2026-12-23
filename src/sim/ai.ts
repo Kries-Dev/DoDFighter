@@ -31,14 +31,21 @@ export function think(m: Match, f: Fighter): number {
 
   if (f.state === 'defend') return threat || incoming || f.t < 10 ? Btn.defend : 0;
   if (ready && (threat || incoming)) {
-    if (f.mp >= 100 && chance(0.05)) return seq(Btn.defend, Btn.jump, Btn.attack);
+    if (f.mp >= 100 && (f.char !== 'kries' || f.shadow) && chance(0.05)) return seq(Btn.defend, Btn.jump, Btn.attack);
     if (chance(0.16)) return Btn.defend | (f.face * dx < 0 ? toward : 0);
   }
+  if (f.state === 'move' && f.move === 'surge') return f.charge < 40 && ax > 40 && chance(0.93) ? Btn.attack : 0;
   if (f.state === 'move') return (f.move === 'slash1' || f.move === 'slash2') && ax < 90 && az < 18 && m.tick % 4 === 0 && chance(0.7) ? Btn.attack : 0;
   if (f.state === 'air' || f.state === 'dash') return ax < 85 && az < 18 && chance(0.4) ? Btn.attack : 0;
 
   const down = foe.state === 'lie' || foe.state === 'getup' || foe.invuln > 0;
-  if (ready && !down && f.mp > 60) {
+  if (ready && !down && f.mp > 60 && f.char === 'kries') {
+    if (ax < 80 && az < 16 && f.mp > 110 && chance(foe.y > 20 ? 0.09 : 0.018)) return seq(Btn.defend, Btn.down, Btn.jump);
+    if (ax < 90 && az < 28 && f.mp > 120 && chance(0.012)) return seq(Btn.defend, Btn.up, Btn.attack, Btn.attack);
+    if (ax > 60 && ax < 170 && az < 14 && f.mp > 80 && chance(0.025)) return seq(Btn.defend, toward, Btn.attack);
+    if (ax > 90 && ax < 280 && az < 16 && f.mp > 120 && chance(0.03)) return seq(Btn.defend, toward, Btn.jump);
+    if (ax > 130 && ax < 440 && az < 60 && f.mp > 220 && f.face * dx > 0 && chance(0.03)) return seq(Btn.defend, Btn.down, Btn.attack);
+  } else if (ready && !down && f.mp > 60) {
     if (ax < 75 && az < 20 && f.mp > 75 && chance(foe.y > 30 ? 0.12 : 0.012)) return seq(Btn.defend, Btn.down, Btn.attack);
     if (ax < 65 && az < 16 && f.mp > 140 && chance(0.02)) return seq(Btn.defend, Btn.up, Btn.attack);
     if (ax > 140 && ax < 400 && az < 14 && f.mp > 120 && chance(0.03)) return seq(Btn.defend, toward, Btn.attack);

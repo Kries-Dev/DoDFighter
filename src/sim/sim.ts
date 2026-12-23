@@ -1,5 +1,5 @@
 import { Btn, Fighter, GameEvent, Match, Shot } from './types';
-import { CHARACTERS, Hit, Move, SHOTS } from './moves';
+import { CHARACTERS, Hit, Move, SHOTS, ShotSpec } from './moves';
 import { think } from './ai';
 
 const GRAVITY = 1.7;
@@ -8,6 +8,7 @@ const LYING_TICKS = 24;
 const EDGE = 42;
 const WALL = { speed: 6, ticks: 9, dmg: 15, max: 2, vx: 5.5, vy: 9 };
 const JUGGLE_MAX = 12;
+export const SHADOW_TICKS = 75;
 
 export interface Entry { char: string; team: number; cpu: boolean }
 
@@ -24,7 +25,7 @@ export function createMatch(entries: Entry[], seed: number): Match {
       x: m.width / 2 + side * (170 + (n % 2) * 40), y: 0, z: (m.depth * n) / (size + 1),
       vx: 0, vy: 0, vz: 0, face: side === -1 ? 1 : -1, state: 'idle', t: 0, move: '', hits: {},
       hp: c.hp, redHp: c.hp, mp: 200, guard: 0, stagger: 0, wall: 0, juggle: 0, invuln: 0, freeze: 0, buttons: 0, taps: [], buffer: 0,
-      hurtSide: 0, ai: { until: 0, buttons: 0 } });
+      hurtSide: 0, charge: 0, shadow: null, ai: { until: 0, buttons: 0 } });
   }
   return m;
 }
@@ -59,7 +60,8 @@ export function step(m: Match, inputs: Record<number, number>): void {
   for (const f of m.fighters) held[f.id] = f.cpu ? think(m, f) : (inputs[f.id] ?? 0);
   for (const f of m.fighters) control(m, f, held[f.id]);
   for (const f of m.fighters) physics(m, f);
-  for (const s of m.shots) { s.t++; s.x += s.vx; if (s.t >= SHOTS[s.kind].life || s.x < -80 || s.x > m.width + 80) s.dead = true; }
+  for (const f of m.fighters) if (f.shadow && (++f.shadow.t > SHADOW_TICKS || f.hp <= 0)) f.shadow = null;
+  for (const s of m.shots) { s.t++; if (s.t === SHOTS[s.kind].stop) s.vx = 0; s.x += s.vx; if (s.t >= SHOTS[s.kind].life || s.x < -80 || s.x > m.width + 80) s.dead = true; }
   for (const f of m.fighters) attack(m, f);
   for (const s of m.shots) shotHits(m, s);
   clash(m);
@@ -112,7 +114,7 @@ function control(m: Match, f: Fighter, held: number) {
       if (f.t % 7 === 0) emit(m, 'step', f, -6, 0);
       if (pressed & Btn.jump) { f.vy = c.dashV; f.vx = f.face * c.dashVx; f.vz = dz * c.jumpVz; f.y = 0.1; enter(f, 'dash'); emit(m, 'jump', f, 0, 0); return; }
       if (f.buffer >= m.tick) { startMove(m, f, 'runSlash'); return; }
-      if (pressed & Btn.defend) { enter(f, 'roll'); f.invuln = 12; return; }
+      if (pressed & Btn.defend) { enter(f, 'roll'); f.invuln = 12; if (c.step) { leaveShadow(f); emit(m, 'swap', f, 0, 40); } return; }
       if (dx === -f.face) { enter(f, 'skid'); emit(m, 'step', f, 12, 0, 2); }
       return;
     }
@@ -137,7 +139,7 @@ function control(m: Match, f: Fighter, held: number) {
       if (f.t >= 5) enter(f, 'idle');
       return;
     case 'roll':
-      f.vx = f.face * 9 * (f.t < 12 ? 1 : 0.4); f.vz = dz * 1.5;
+      f.vx = f.face * (c.step ?? 9) * (f.t < 12 ? 1 : 0.4); f.vz = dz * 1.5;
       if (f.t >= 16) enter(f, 'idle');
       return;
     case 'defend':
@@ -195,8 +197,8 @@ function startSpecial(m: Match, f: Fighter, input: string): boolean {
   if (!input) return false;
   const name = CHARACTERS[f.char].specials[input.slice(0, 3)];
   if (!name) return false;
-  const cost = CHARACTERS[f.char].moves[name].mp ?? 0;
-  if (f.mp < cost) { emit(m, 'nomp', f, 0, 90); return false; }
+  const v = CHARACTERS[f.char].moves[name], cost = v.mp ?? 0;
+  if (f.mp < cost || (v.swap && !f.shadow)) { emit(m, 'nomp', f, 0, 90); return false; }
   if (input[3]) f.face = input[3] === '+' ? 1 : -1;
   f.mp -= cost;
   startMove(m, f, name);
@@ -206,22 +208,43 @@ function startSpecial(m: Match, f: Fighter, input: string): boolean {
 
 function startMove(m: Match, f: Fighter, name: string) {
   enter(f, 'move', name);
-  f.buffer = 0;
+  f.buffer = 0; f.charge = 0;
   f.taps = [];
   if (!CHARACTERS[f.char].moves[name].air) { f.vx *= 0.3; f.vz = 0; }
 }
 
+const leaveShadow = (f: Fighter) => { f.shadow = { x: f.x, z: f.z, face: f.face, t: 0 }; };
+
+function fire(m: Match, f: Fighter, s: ShotSpec, from: { x: number; z: number; face: 1 | -1 }, y: number) {
+  const lv = CHARACTERS[f.char].moves[f.move].charge?.levels, kind = s.levels && lv ? s.kind + (f.charge >= lv[1] ? 3 : f.charge >= lv[0] ? 2 : 1) : s.kind, k = SHOTS[kind];
+  let x = from.x + from.face * s.x, z = from.z, best = s.seek ?? 0;
+  if (s.seek) for (const o of m.fighters) {
+    const d = (o.x - from.x) * from.face;
+    if (o.team !== f.team && o.hp > 0 && d > -20 && d < best && Math.abs(o.z - from.z) < 70) { best = d; x = o.x; z = o.z; }
+  }
+  x = clamp(x, 0, m.width);
+  m.shots.push({ id: m.nextId++, kind, owner: f.id, team: f.team, x, y: y + s.y, z, vx: from.face * k.vx, face: from.face, t: 0, hits: {}, dead: false, done: false });
+  if (!k.vx) m.events.push({ kind: kind.startsWith('burst') ? 'burst' : 'tear', x, y: 40, z, face: from.face, power: kind === 'burst3' ? 3 : kind === 'burst2' ? 2 : 1, who: f.id });
+}
+
 function runMove(m: Match, f: Fighter, held: number, special: string) {
   const v = moveOf(f)!;
+  if (v.charge && f.t === v.charge.at + 1 && held & Btn.attack && f.charge < 60) { f.charge++; f.t--; f.vx = f.vz = 0; return; }
   if (v.swing?.includes(f.t)) emit(m, 'swing', f, 30, 44, f.move === 'slash3' || f.move === 'cyclone' ? 2 : 1);
+  for (const [at, kind] of v.sounds ?? []) if (f.t === at) emit(m, kind, f, 10, 44);
+  if (v.leaves === f.t) leaveShadow(f);
+  if (v.swap === f.t && f.shadow) {
+    emit(m, 'swap', f, 0, 40);
+    const s = f.shadow; f.shadow = { x: f.x, z: f.z, face: f.face, t: Math.min(s.t, 20) }; f.x = s.x; f.z = s.z;
+    emit(m, 'swap', f, 0, 40);
+  }
   if (v.invuln && f.t >= v.invuln[0] && f.t <= v.invuln[1]) f.invuln = Math.max(f.invuln, 1);
   if (f.y <= 0 && !v.air) { f.vx *= 0.75; f.vz = 0; }
   for (const d of v.drive ?? []) if (f.t >= d.from && f.t <= d.to) f.vx = f.face * d.vx;
   if (v.leap && f.t === v.leap.at) { f.vy = v.leap.vy; f.vx = f.face * v.leap.vx; f.y = 0.1; }
-  if (v.shot && f.t === v.shot.at) {
-    const k = SHOTS[v.shot.kind];
-    m.shots.push({ id: m.nextId++, kind: v.shot.kind, owner: f.id, team: f.team, x: f.x + f.face * v.shot.x, y: f.y + v.shot.y,
-      z: f.z, vx: f.face * k.vx, face: f.face, t: 0, hits: {}, dead: false });
+  for (const s of v.shots ?? []) if (f.t === s.at) {
+    fire(m, f, s, f, f.y);
+    if (s.echo && f.shadow) fire(m, f, s, f.shadow, 0);
   }
   for (const c of v.cancel ?? [])
     if (f.t >= c.from && f.t <= c.to && special.startsWith(c.input) && startSpecial(m, f, special)) return;
@@ -296,11 +319,15 @@ function attack(m: Match, f: Fighter) {
 function shotHits(m: Match, s: Shot) {
   if (s.dead) return;
   const k = SHOTS[s.kind];
+  if (s.t < (k.from ?? 0) || s.done) return;
+  const closing = !!k.last && s.t >= k.last.at; // everyone inside takes the closing cut once
+  if (closing) { s.done = true; s.hits = {}; }
   for (const o of m.fighters) {
     if (o.team === s.team || !canBeHit(o) || (s.hits[o.id] ?? -1) > m.tick) continue;
     if (Math.abs(o.z - s.z) > k.z || !overlap(s.x, s.y, s.face, k.box, o.x, o.y, BODY)) continue;
     s.hits[o.id] = m.tick + k.every;
-    strike(m, o, k.vx ? s.x - s.face * 30 : s.x, s.face, { from: 0, to: 0, box: k.box, dmg: k.dmg, stagger: k.stagger, push: k.push, lift: k.lift, stop: 4 }, null);
+    const dir = !k.vx && k.push > 5 ? (o.x === s.x ? s.face : o.x > s.x ? 1 : -1) : s.face, c = closing ? k.last! : k;
+    strike(m, o, k.vx ? s.x - s.face * 30 : s.x, closing ? s.face : dir, { from: 0, to: 0, box: k.box, dmg: c.dmg, stagger: closing ? 90 : k.stagger, push: c.push, lift: c.lift || undefined, stop: closing ? 9 : k.every < 9 ? 2 : 5 }, null);
     if (!k.pierce) { s.dead = true; return; }
   }
 }
@@ -308,7 +335,7 @@ function shotHits(m: Match, s: Shot) {
 function clash(m: Match) {
   for (let i = 0; i < m.shots.length; i++) for (let j = i + 1; j < m.shots.length; j++) {
     const a = m.shots[i], b = m.shots[j];
-    if (a.team === b.team || a.dead || b.dead) continue;
+    if (a.team === b.team || a.dead || b.dead || !SHOTS[a.kind].vx || !SHOTS[b.kind].vx || a.vx * b.vx >= 0) continue;
     if (Math.abs(a.x - b.x) < 34 && Math.abs(a.z - b.z) < 30) {
       a.dead = b.dead = true;
       m.events.push({ kind: 'break', x: (a.x + b.x) / 2, y: 40, z: a.z, face: 1, power: 2, who: 0 });

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Clips -> upscaled, trimmed, foot-anchored frames on big pages. python3 tools/bake_fighter.py"""
+"""Clips -> upscaled, trimmed, foot-anchored frames on big pages. python3 tools/bake_fighter.py nox|kries"""
 import sys; sys.path.insert(0,'/home/claude/esr')
 import numpy as np, cv2, json, os
 from fast import up
-os.chdir(os.path.dirname(__file__)+'/..'); O='src/assets/hd/'
+os.chdir(os.path.dirname(__file__)+'/..'); O='public/art/'
 PPU=7.4; NAT={768:5.28,1024:4.815}; FOOT={768:674,1024:967}
 # clip: (sheet, frames, x anchor, y anchor). x: cell | feet | mid | clip   y: ground | body
-C={
+NOX={
  'idle':('guard',range(4,50,4),'cell','ground'),
  'walk':('swalk',range(14,41,2),'cell','ground'),
  'run':('srun',range(21,33),'clip','ground'),
@@ -34,9 +34,39 @@ C={
  'wave':('wave',[18,22,28,34,36,37,38,39,40,42,47],'feet','ground'),
  'lunge':('lunge',[17,21,24,25,26,27,28,30,33,37],'feet','ground'),
 }
+KRIES={
+ 'idle':('guardk',range(4,50,4),'cell','ground'),
+ 'walk':('walk',range(10,50,3),'cell','ground'),
+ 'run':('run',range(32,46),'clip','ground'),
+ 'roll':('roll',[12,13,14,16,20,24,28,31,34],'cell','ground'),
+ 'squat':('jump',[4,8],'cell','ground'),
+ 'rise':('jump',[12,14],'mid','body'),
+ 'apex':('jump',[18,22,26],'mid','body'),
+ 'down':('jump',[29],'mid','body'),
+ 'land':('jump',[36,41],'mid','ground'),
+ 'block':('block',[18,20,28],'cell','ground'),
+ 'hurt':('hurt',[8,10,12,14,18],'cell','ground'),
+ 'fly':('knock',[20,24,28,32],'mid','body'),
+ 'drop':('knock',[36,39,41],'mid','body'),
+ 'thud':('knock',[43,45,46,48],'mid','ground'),
+ 'lie':('knock',[52],'mid','ground'),
+ 'wall':('wall',[12,13,14,15,16,17,18],'mid','body'),
+ 'getup':('getup',[5,8,11,14,18,22,25,28,31,33,36],'blend','ground'),
+ 'jab':('punch',[8,10,14,16,19,22],'cell','ground'),
+ 'cross':('punch',[24,26,28,30,34,38,40],'cell','ground'),
+ 'finish':('finish',[7,9,13,17,19,21,25,29,31,33,35,38],'cell','ground'),
+ 'cut':('flurry',[3,9,10,11,16,17,22,23,24,28,29,30,32,34,36,37,38,40],'cell','ground'),
+ 'kick':('kick',[8,10,11,12,16,24,32,36,38,40],'cell','ground'),
+ 'round':('round',[7,10,13,16,18,19,22,25,28,31],'mid','body'),
+ 'drawcut':('drawcut',[19,21,22,23,24,26,30,38],'cell','ground'),
+ 'sheathe':('sword1',[24,34,38,39,40,42,46],'cell','ground'),
+ 'surge':('surge',[8,11,14,20,21,22,24,25,26,28,34,44,46,48],'cell','ground'),
+ 'rush':('rush',[6,8,12,18,24,30,48],'cell','ground'),
+}
+WHO=sys.argv[1] if len(sys.argv)>1 else 'nox'; C,DIR,KNOCK={'nox':(NOX,'raw/b',30),'kries':(KRIES,'raw/k',15)}[WHO]
 sheets={}
 def sheet(n):
-    if n not in sheets: sheets[n]=(cv2.imread(f'raw/b/{n}.png',cv2.IMREAD_UNCHANGED),json.load(open(f'raw/b/{n}.json'))['frames'])
+    if n not in sheets: sheets[n]=(cv2.imread(f'{DIR}/{n}.png',cv2.IMREAD_UNCHANGED),json.load(open(f'{DIR}/{n}.json'))['frames'])
     return sheets[n]
 def body(f):
     m=((f[...,3]>170)&(f[...,:3].max(2)<165)).astype('uint8'); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((9,9),'uint8'))
@@ -46,7 +76,7 @@ for clip,(sh,fr,ax,ay) in C.items():
     im,at=sheet(sh); L=[]
     for k in fr:
         r=at[str(k)]; f=im[r['y']:r['y']+r['h'],r['x']:r['x']+r['w']].copy(); N=r['w']; b=body(f); ys,xs=np.where(b)
-        if sh=='knock' and k>30:                                    # loose white dust blobs
+        if (sh=='knock' and k>KNOCK) or sh in('punch','wall'):                                    # loose white dust blobs
             n,l,s,_=cv2.connectedComponentsWithStats((f[...,3]>20).astype('uint8')); f[l!=l[ys[len(ys)//2],xs[len(xs)//2]]]=0
         if clip=='air':                                             # landing dust doesn't belong in the air
             low=(f[...,:3].min(2)>120)&(np.arange(N)[:,None]>bot-N*.09); f[low]=0
@@ -76,5 +106,5 @@ for f,c,i,ax,ay in items:
     pg[Y:Y+h,X:X+w]=f; meta[c][i]=[len(pages)-1,X,Y,w,h,round(ax,1),round(ay,1)]; X+=w+4; used=Y+SH
 for n,p in enumerate(pages):
     if n==len(pages)-1: p=p[:(used+3)//4*4]
-    cv2.imwrite(O+f'nox{n}.webp',p,[cv2.IMWRITE_WEBP_QUALITY,86]); print('page',n,p.shape,os.path.getsize(O+f'nox{n}.webp')//1024,'KB')
-json.dump({'ppu':PPU,'pages':len(pages),'h':[4096]*(len(pages)-1)+[(used+3)//4*4],'clips':meta},open(O+'nox.json','w'),separators=(',',':'))
+    cv2.imwrite(O+f'{WHO}{n}.webp',p,[cv2.IMWRITE_WEBP_QUALITY,86]); print('page',n,p.shape,os.path.getsize(O+f'{WHO}{n}.webp')//1024,'KB')
+json.dump({'ppu':PPU,'pages':len(pages),'h':[4096]*(len(pages)-1)+[(used+3)//4*4],'clips':meta},open(f'src/assets/hd/{WHO}.json','w'),separators=(',',':'))

@@ -3,7 +3,7 @@
 import sys; sys.path.insert(0,'/home/claude/esr')
 import numpy as np, cv2, json, os
 from fast import up
-os.chdir(os.path.dirname(__file__)+'/..'); R='raw/fx/'; O='src/assets/hd/'
+os.chdir(os.path.dirname(__file__)+'/..'); R='raw/fx/'; O='public/art/'
 S=6; PW=400; UP,DN=240,150                      # px per unit, panel width, units above/below the facade foot
 # facade foot and curb line in the 1024 px pictures
 P=[('bar',586,684),('lot',658,760),('arcade',634,746),('corner',563,686)]

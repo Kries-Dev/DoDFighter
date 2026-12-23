@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import type { Match } from '../sim/types';
 import { Atlas, BLEND, quad, Sprite, texture, VERT } from './atlas';
-import u0 from '../assets/hd/street0.webp?url&inline';
-import u1 from '../assets/hd/street1.webp?url&inline';
-import u2 from '../assets/hd/street2.webp?url&inline';
-import u3 from '../assets/hd/street3.webp?url&inline';
-import folkUrl from '../assets/hd/folk.webp?url&inline';
-import skyUrl from '../assets/hd/skyline.webp?url&inline';
+const u0 = 'art/street0.webp';
+const u1 = 'art/street1.webp';
+const u2 = 'art/street2.webp';
+const u3 = 'art/street3.webp';
+const folkUrl = 'art/folk.webp';
+const skyUrl = 'art/skyline.webp';
 
 // Units: x 0..1600 along the street, y up from the foot of the houses. The painting is 1600 x 390 (240 up, 150 down).
 // Lights: x, y, reach, colour, flicker (0 steady, 1 breathing, 2 neon, 3 broken, 4 lantern)

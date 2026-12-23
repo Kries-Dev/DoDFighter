@@ -35,6 +35,8 @@ export interface Fighter {
   taps: number[];         // recent fresh presses: button * 1000000 + tick
   buffer: number;         // tick until which a buffered attack stays valid
   hurtSide: 0 | 1;
+  charge: number;         // ticks a held special has been charged
+  shadow: { x: number; z: number; face: 1 | -1; t: number } | null; // Kries leaves one behind; it copies some specials
   ai: { until: number; buttons: number };
 }
 
@@ -49,11 +51,12 @@ export interface Shot {
   t: number;
   hits: Record<number, number>;
   dead: boolean;
+  done: boolean;          // the closing cut has landed
 }
 
 // Things that happened this tick, for the view and the sound. Never read by the simulation.
 export interface GameEvent {
-  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp' | 'wall';
+  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp' | 'wall' | 'draw' | 'burst' | 'click' | 'swap' | 'tear';
   x: number; y: number; z: number;
   face: number; power: number; who: number;
 }

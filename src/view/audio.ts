@@ -40,6 +40,11 @@ export class Sound {
       case 'hit': this.burst(0.1, 0.8, 'lowpass', 2600, 300); this.tone(0.12, 0.5, 'triangle', 190 * v, 60); this.burst(0.06, 0.25, 'highpass', 5000, 7000); break;
       case 'knock': this.burst(0.18, 1, 'lowpass', 3200, 200); this.tone(0.24, 0.8, 'sine', 170 * v, 38); this.burst(0.12, 0.35, 'highpass', 4200, 8000); break;
       case 'wall': this.tone(0.45, 1, 'sine', 110 * v, 26); this.burst(0.3, 1, 'lowpass', 1500, 90); this.burst(0.5, 0.35, 'bandpass', 2400, 500, 0.7, 0.05); break;
+      case 'draw': this.burst(0.16, 0.35, 'highpass', 3200, 7800); this.tone(0.3, 0.1, 'triangle', 2300, 3600); break;
+      case 'click': this.burst(0.035, 0.5, 'highpass', 4200, 2600); this.tone(0.09, 0.22, 'triangle', 1650, 1400, 0.01); break;
+      case 'burst': this.tone(0.9, 1, 'sine', 95, 24); this.burst(0.7, 0.9, 'lowpass', 1100 + e.power * 500, 70); this.tone(0.5, 0.22, 'sawtooth', 160, 45); break;
+      case 'tear': this.burst(0.5, 0.45, 'bandpass', 900, 5200, 1.4); this.tone(0.5, 0.25, 'sine', 70, 40); break;
+      case 'swap': this.burst(0.28, 0.5, 'bandpass', 2600, 300, 1.2); this.tone(0.25, 0.3, 'sine', 210, 60); break;
       case 'block': this.tone(0.14, 0.22, 'square', 1500 * v, 1100); this.tone(0.2, 0.18, 'triangle', 2700 * v, 2400); this.burst(0.05, 0.4, 'highpass', 3000, 6000); break;
       case 'break': this.burst(0.35, 0.7, 'bandpass', 3800, 700, 0.8); this.tone(0.3, 0.3, 'square', 900, 120); break;
       case 'parry': this.tone(0.5, 0.35, 'triangle', 1800, 1750); this.tone(0.6, 0.25, 'sine', 2700, 2650); this.burst(0.08, 0.5, 'highpass', 5000, 9000); break;

@@ -37,4 +37,13 @@ Replaces the 3D look. Chosen by Kries: DarthNox "B", painted rainy street, close
 - Wall bounce: a falling fighter that reaches the stage edge at speed 6+ sticks 9 ticks (`state 'wall'`), then flies back 5.5/9. Max 2 per juggle, damage drops 9% per air hit, free after 12.
 - `node tools/play.mjs OUT 1920x1080 moves|wall|menu` photographs the real game.
 - Window shadows are real walk clips (`tools/bake_folk.py`), laundry in the washers is drawn in the street shader.
-- One page file is 16 MB; more fighters need their art in separate files.
+- The art is in `public/art/` as separate files next to the page (fetched at start, with a loading bar); `index.html` holds only code.
+
+## Kries (2026-12-23)
+AutoSprite "Kries Street B" `cmy0h5fkf0014cwqq8408dmxu`, poses "Guard HD" `cmy0h6jnr005uxx6suzso5icx`, "Blade guard" `cmy0hd0bc002il241x38pbwon` (start sword attacks from this one), "Lying" `cmy0hco1t001bl2413gjdj92h`. Originals in `art/source/kries` (the bakers read `raw/k`).
+Bake: `tools/bake_fighter.py kries`, `tools/bake_fx.py kfx`. Moves follow the mod: fists, sword finisher, Draw Cut (D>A), Void Surge (D^A, hold), Severed Space (DvA), Shadow Rush (D>J), Phantom Flurry (DvJ), Swap (DJA). `Fighter.shadow` is plain data, 75 ticks; moves with `echo` are repeated by it.
+New fighter: character in `sim/moves.ts`, clips in the baker, drawings in `view/clips.ts`, card in `menu.ts`, colours for team 2 in `view/atlas.ts` (uSwap).
+Balance check, 200 computer fights: Kries 58%, DarthNox 42%.
+
+## Menus
+`src/menu.ts`: modes, fighter choice, controls. Keys can be changed for both players (`src/view/input.ts`), are remembered in the browser and shown as printed on the keyboard (AZERTY too, in browsers that tell). Touch: button size and side.

@@ -3,25 +3,20 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import n0 from './assets/hd/nox0.webp?url&inline';
-import n1 from './assets/hd/nox1.webp?url&inline';
-import n2 from './assets/hd/nox2.webp?url&inline';
-import n3 from './assets/hd/nox3.webp?url&inline';
-import n4 from './assets/hd/nox4.webp?url&inline';
-import n5 from './assets/hd/nox5.webp?url&inline';
-import n6 from './assets/hd/nox6.webp?url&inline';
 import noxData from './assets/hd/nox.json';
-import fxUrl from './assets/hd/fx.webp?url&inline';
+import kriesData from './assets/hd/kries.json';
 import fxData from './assets/hd/fx.json';
+import kfxData from './assets/hd/kfx.json';
 import { createMatch, Entry, step } from './sim/sim';
 import { CHARACTERS } from './sim/moves';
 import { Btn, Match, TICK_RATE } from './sim/types';
 import { Effects } from './view/fx';
 import { FighterView } from './view/fighter';
-import { Atlas, atlas } from './view/atlas';
+import { Atlas, atlas, loading } from './view/atlas';
 import { Input } from './view/input';
 import { Sound } from './view/audio';
 import { Street } from './view/street';
+import { Menu, pads } from './menu';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -41,27 +36,24 @@ addEventListener('resize', resize);
 
 const sound = new Sound(), street = new Street(); street.onThunder = () => { if (playing) sound.thunder(); };
 let fx: Effects; const art: Record<string, Atlas> = {};
-let match: Match, views: FighterView[] = [], playing = false, paused = false, mode = 'duel', slots: number[] = [], endShown = false;
+let match: Match, views: FighterView[] = [], playing = false, paused = false, slots: number[] = [], endShown = false;
 
-const MODES: Record<string, Entry[]> = {
-  demo: [0, 1].map(team => ({ char: 'darthnox', team, cpu: true })),
-  duel: [{ char: 'darthnox', team: 0, cpu: false }, { char: 'darthnox', team: 1, cpu: true }],
-  local: [0, 1].map(team => ({ char: 'darthnox', team, cpu: false })),
-  team: Array.from({ length: 6 }, (_, i) => ({ char: 'darthnox', team: i < 3 ? 0 : 1, cpu: i !== 0 })),
-};
+const DEMO: Entry[] = [{ char: 'kries', team: 0, cpu: true }, { char: 'darthnox', team: 1, cpu: true }];
+let lineup = DEMO;
 
-function start(name: string) {
-  mode = name; playing = name !== 'demo'; paused = false; endShown = false;
-  for (const v of views) v.dispose(); fx.reset();
-  match = createMatch(MODES[name], (Math.random() * 4294967295) >>> 0);
+function start(entries: Entry[] | null) {
+  playing = !!entries; lineup = entries ?? DEMO; paused = false; endShown = false;
+  for (const v of views) v.dispose(); fx.reset(); input.clear();
+  match = createMatch(lineup, (Math.random() * 4294967295) >>> 0);
   views = match.fighters.map(f => new FighterView(scene, art[f.char], f.team, f));
   slots = match.fighters.filter(f => !f.cpu).map(f => f.id);
   accumulator = 0; combos.clear(); buildHud();
-  $('#menu').hidden = playing; $('#hud').hidden = !playing; $('#touch').hidden = !(playing && coarse); $('#big').className = '';
-  if (playing) { say('Fight!'); (document.activeElement as HTMLElement)?.blur(); }
+  $('#hud').hidden = !playing; $('#touch').hidden = !(playing && coarse); $('#big').className = '';
+  if (playing) { menus.hide(); say('Fight!'); (document.activeElement as HTMLElement)?.blur(); } else menus.show(false);
 }
+const resume = () => { paused = false; input.clear(); menus.hide(); $('#touch').hidden = !coarse; };
 function say(text: string, stay = false) { const b = $('#big'); b.textContent = text; b.className = ''; void b.offsetWidth; b.className = stay ? 'stay' : 'show'; }
-function menu() { if (!playing) return; if (match.winner !== -1) { start('demo'); return; } paused = !paused; $('#menu').hidden = !paused; }
+function menu() { if (menus.open) { menus.back(); return; } if (match.winner !== -1) { start(null); return; } paused = true; $('#touch').hidden = true; menus.show(true); }
 
 const bars = new Map<number, { el: HTMLElement; hp: HTMLElement; red: HTMLElement; mp: HTMLElement; box: HTMLElement }>();
 function buildHud() {
@@ -86,11 +78,13 @@ function drawHud() {
 const input = new Input(e => {
   sound.unlock();
   if (e.code === 'Escape') menu();
-  if (e.code === 'KeyM' && !e.repeat) sound.muted = !sound.muted;
-  if ((e.code === 'Enter' || e.code === 'Space') && playing && match.winner !== -1 && match.tick > match.overAt + 60) start(mode);
+  if (e.code === 'KeyM' && !e.repeat && !input.uses('KeyM')) { sound.muted = !sound.muted; if (menus.open) menus.draw(); }
+  if (menus.open) menus.key(e);
+  if ((e.code === 'Enter' || e.code === 'Space') && playing && match.winner !== -1 && match.tick > match.overAt + 60) start(lineup);
 });
-document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.onclick = () => { sound.unlock(); start(b.dataset.mode!); });
-addEventListener('pointerdown', () => { sound.unlock(); if (playing && match.winner !== -1 && match.tick > match.overAt + 60) start(mode); });
+input.active = () => playing && !menus.open;
+const menus = new Menu(input, { fight: e => { sound.unlock(); start(e); }, resume, quit: () => start(null), sound, pads: () => {} }); pads.load();
+addEventListener('pointerdown', () => { sound.unlock(); if (playing && match.winner !== -1 && match.tick > match.overAt + 60) start(lineup); });
 $('#pause').onclick = e => { e.stopPropagation(); menu(); };
 document.querySelectorAll<HTMLButtonElement>('[data-b]').forEach(b => { const bit = Btn[b.dataset.b as keyof typeof Btn]; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); input.press(bit); }; b.onpointerup = b.onpointercancel = () => input.release(bit); });
 {
@@ -143,6 +137,8 @@ function aim(dt: number) {
   camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2; camera.position.set(X, Y, 5); camera.updateProjectionMatrix();
   grade.uniforms.uPunch.value = Math.min(1, fx.zoom); return { x: X, y: Y, w: W, h: H };
 }
+// the fight behind the menu starts again without touching the menu
+function restartDemo() { for (const v of views) v.dispose(); fx.reset(); match = createMatch(DEMO, (Math.random() * 4294967295) >>> 0); views = match.fighters.map(f => new FighterView(scene, art[f.char], f.team, f)); accumulator = 0; endShown = false; combos.clear(); buildHud(); }
 let frames = 0, spent = 0;
 function frame(now: number) {
   requestAnimationFrame(frame);
@@ -160,7 +156,7 @@ function advance(real: number, render = true) {
     endShown = true;
     if (playing) say(match.winner === -2 ? 'Draw' : slots.length > 1 ? `Player ${match.winner + 1} wins` : match.winner === 0 ? 'You win' : 'You lose', true);
   }
-  if (!playing && match.winner !== -1 && match.tick > match.overAt + 120) start('demo');
+  if (!playing && match.winner !== -1 && match.tick > match.overAt + 120) restartDemo();
   if (render) composer.render(dt);
 }
 
@@ -168,11 +164,13 @@ function advance(real: number, render = true) {
   try {
     // the full-size drawings only where the screen can show them
     const half = coarse || Math.min(screen.width, screen.height) * devicePixelRatio < 1000 || renderer.capabilities.maxTextureSize < 4096;
-    const effects = await atlas(fxData, [fxUrl], 1, half); await street.load(scene, effects, half); fx = new Effects(effects); scene.add(fx.group);
-    art.darthnox = await atlas(noxData, [n0, n1, n2, n3, n4, n5, n6], noxData.ppu, half);
-    for (const a of [effects, art.darthnox]) for (const t of a.tex) renderer.initTexture(t);
+    const pages = (id: string, n: number) => Array.from({ length: n }, (_, i) => `art/${id}${i}.webp`);
+    loading.total = 8 + noxData.pages + kriesData.pages; loading.onStep = () => { const p = Math.min(100, Math.round((loading.done / loading.total) * 100)); $('#load b').style.width = p + '%'; };
+    const effects = await atlas(fxData, ['art/fx.webp'], 1, half), dark = await atlas(kfxData, ['art/kfx.webp'], 1, half); await street.load(scene, effects, half); fx = new Effects(effects, dark); scene.add(fx.group);
+    art.darthnox = await atlas(noxData, pages('nox', noxData.pages), noxData.ppu, half); art.kries = await atlas(kriesData, pages('kries', kriesData.pages), kriesData.ppu, half);
+    for (const a of [effects, dark, art.darthnox, art.kries]) for (const t of a.tex) renderer.initTexture(t);
   } catch (e) { $('#load').textContent = 'The game could not start. Try another browser.'; throw e; }
-  resize(); start('demo'); $('#load').remove();
-  if (location.hash === '#test') (window as unknown as Record<string, unknown>).dod = { start, advance, get match() { return match; }, input, views, camera };
+  resize(); start(null); $('#load').remove();
+  if (location.hash === '#test') (window as unknown as Record<string, unknown>).dod = { start, menus, advance, get match() { return match; }, input, views, camera };
   else requestAnimationFrame(t => { last = t; frame(t); });
 })();
