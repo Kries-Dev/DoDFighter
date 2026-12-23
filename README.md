@@ -47,3 +47,12 @@ Balance check, 200 computer fights: Kries 58%, DarthNox 42%.
 
 ## Menus
 `src/menu.ts`: modes, fighter choice, controls. Keys can be changed for both players (`src/view/input.ts`), are remembered in the browser and shown as printed on the keyboard (AZERTY too, in browsers that tell). Touch: button size and side.
+
+## Mathilde, Cod1eh, J4Jc3, Godschalk (2026-12-23, night)
+AutoSprite characters: Mathilde `cmy0jv9r6000x130v2isnjc5o`, Cod1eh `cmy0ju097005vjtdbyw2s8okr`, J4Jc3 `cmy0k9nhp009gjtdb5t1cxh7v` (the short one; "J4Jc3 Street" is an obsolete giant), Godschalk `cmy0jume4000e130v1zp8p56m`. Each has the poses "Guard HD" and "Lying".
+J4Jc3 is about 71% of a normal height on purpose (Kries asked for it): `SIZE` in the baker, `tall: 58` in `moves.ts`.
+- Originals in `art/source/{m,c,j,g}` as webp; the bakers read png from `raw/{m,c,j,g}`, convert first. `bake_fighter.py NAME [proof.png]` keeps upscaled frames in `raw/cache`, so a second run is fast. `find_loop.py` finds a clean stride, `make_portrait.py` the menu card.
+- Effects: `bake_fx.py mfx` (Mathilde, J4Jc3) and `gfx` (Cod1eh, Godschalk).
+- New in the engine: grabs (`hold`, `carry`, `reel`, state `held`, `dizzy`), helpers (`summon`), seeking and falling shots, smoke that slows, magazine, heals.
+- `main.ts` `gather()` loads only the fighters of the match, at the size the screen needs, and frees the rest.
+- Balance, 40 computer fights per pair: all between 44% and 57%; median fight 51 s. Pictures: `node tools/play.mjs OUT 1280x720 hero:NAME | pair:NAME | all`.
