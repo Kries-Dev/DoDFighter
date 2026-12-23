@@ -27,7 +27,8 @@ generators would undo them. Before changing files, compare with the user's folde
   holding `main` next to the exe). So pushing to `main` installs on the user's PC; **publish to friends only when he
   says so: `git push origin main:release`**. The `release` branch doesn't exist until the first publish.
   Log: `config/launcher.log`; files edited by hand are copied to `config/replaced` before an update.
-  2026-12-23: on the user's PC the first version showed nothing at all; Avast is suspected (unsigned new exe).
+  Build ONLY with `build.sh` (Microsoft's .NET 4.5 reference files): the first versions, built against Mono's libraries,
+  crashed on Windows at once (MissingMethodException: string.TrimEnd(char)). Crashes show in Windows' Application log.
   `Play without updating.bat` starts the engine directly. The engine (openlf2.exe) is not updated by it. The user and friends can only play together on the same version.
 
 **How the last sessions worked (cloud chat linked to the user's PC):**

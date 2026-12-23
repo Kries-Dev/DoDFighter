@@ -1,0 +1,3 @@
+using System;using System.IO;using System.Linq;using Mono.Cecil;
+class C{static void Main(string[] a){var r=new DefaultAssemblyResolver();foreach(var d in r.GetSearchDirectories())r.RemoveSearchDirectory(d);r.AddSearchDirectory(a[1]);
+var m=ModuleDefinition.ReadModule(a[0],new ReaderParameters{AssemblyResolver=r});int ok=0,bad=0;foreach(var x in m.GetMemberReferences()){object d=null;try{d=x is MethodReference?(object)((MethodReference)x).Resolve():((FieldReference)x).Resolve();}catch(Exception e){Console.WriteLine(e.Message);}if(d==null){bad++;Console.WriteLine("MISSING "+x.FullName);}else ok++;}Console.WriteLine("ok "+ok+" missing "+bad);}}
