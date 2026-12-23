@@ -39,7 +39,8 @@ export interface Fighter {
   shadow: { x: number; z: number; face: 1 | -1; t: number } | null; // Kries leaves one behind; it copies some specials
   slow: number;           // ticks left in smoke: walks and runs at half speed
   hold: number;           // id of the fighter in this one's grip, 0 = nobody
-  ammo: number; reload: number;
+  ammo: number; reload: number; // reload: ticks without doing anything
+  shot: number; shotUntil: number; // bullets taken in this exchange, and the tick when that is forgotten
   summon: number;         // 0 = a real fighter, else ticks this helper still stays
   ai: { until: number; buttons: number };
 }

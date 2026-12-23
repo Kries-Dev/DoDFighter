@@ -16,7 +16,7 @@ const ROSTER: Record<string, { face: string; line: string; moves: Record<string,
   mathilde: { face: mathildeFace, line: 'Jester with a staff. The fastest, but she breaks easily.', hint: 'Press jump during Long staff to vault, attack in the air to launch, then jump again to follow.', moves: { extend: 'Long staff', toss: 'Staff that seeks', whirl: 'Whirling staff', twister: 'Card twister', double: 'Double that fights along', dive: 'Dive' } },
   cod1eh: { face: cod1ehFace, line: 'Ninja. Stars from afar, a hidden blade up close.', hint: 'Attack throws a star when nobody is near. The rope leaves its victim dizzy, so follow up.', moves: { fan: 'Three kunai', vanish: 'Smoke and gone', ropethrow: 'Rope pull', behind: 'Appear behind', izuna: 'Head-first drop' } },
   j4jc3: { face: j4jc3Face, line: 'Short, round and hard to stop. Slow, but every hit hurts.', hint: 'Keep pressing attack during Hammer for up to three blows. Grabs go through a block.', moves: { headbutt: 'Headbutt', thunder: 'Lightning', grab: 'Giant swing', fire: 'Fire breath', hammer: 'Hammer', guard: 'Call the bodyguard' } },
-  godschalk: { face: godschalkFace, line: 'Pistol, gold and good manners. Keeps his distance and his friends alive.', hint: 'Five shots are free, after that each costs energy until he reloads. Up close, attack uses the gun as a club.', moves: { laser: 'Golden beam', chasers: 'Two hunting skulls', milk: 'Milk, heals him', angels: 'Money angels, heal the team', coin: 'Coin that brings a safe', spin: 'Bullets all around' } },
+  godschalk: { face: godschalkFace, line: 'Pistol, gold and good manners. Keeps his distance and his friends alive.', hint: 'Five shots are free, after that each costs energy. He reloads after eight seconds without attacking. The second bullet knocks down. Up close, attack uses the gun as a club.', moves: { laser: 'Golden beam', chasers: 'Two hunting skulls', milk: 'Milk, heals him', angels: 'Money angels, heal the team', coin: 'Coin that brings a safe', spin: 'Bullets all around' } },
 };
 const ids = Object.keys(ROSTER);
 const TITLES: Record<Action, string> = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', attack: 'Attack', jump: 'Jump', defend: 'Defend' };
@@ -27,7 +27,7 @@ export const drill: { does: Practice['does']; energy: boolean } = { does: 'stand
 /** Main menu, fighter choice and controls. */
 export class Menu {
   private page = 'main'; private mode: Mode = 'duel'; private picks: string[] = []; private shown = ids[0]; paused = false;
-  constructor(private input: Input, private hooks: { fight(entries: Entry[], practice: boolean): void; practising(): boolean; drill(): void; middle(): void; resume(): void; quit(): void; sound: { muted: boolean }; pads(): void }) {
+  constructor(private input: Input, private hooks: { fight(entries: Entry[], practice: boolean): void; practising(): boolean; drill(): void; middle(): void; resume(): void; quit(): void; sound: { muted: boolean; music: boolean }; pads(): void }) {
     input.onLabels = () => this.draw();
     $('#menu').onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do]'); if (b) this.act(b.dataset.do!, b.dataset.v ?? ''); };
     const look = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-do=pick]'); if (b && b.dataset.v !== this.shown) { this.shown = b.dataset.v!; this.info(); } };
@@ -52,6 +52,7 @@ export class Menu {
     if (what === 'key') { const [p, a] = v.split('.'), el = $(`[data-v="${v}"]`); document.querySelectorAll('.wait').forEach(o => o.classList.remove('wait')); this.input.rebind(+p, a as Action).then(() => { if (this.page === 'keys') this.draw(v); }); el.classList.add('wait'); el.textContent = 'Press a key'; }
     if (what === 'reset') { this.input.reset(); this.draw(); }
     if (what === 'sound') { this.hooks.sound.muted = !this.hooks.sound.muted; this.draw('sound'); }
+    if (what === 'music') { this.hooks.sound.music = !this.hooks.sound.music; this.draw('music'); }
     if (what === 'pads') { pads.set(v); this.hooks.pads(); this.draw(v); }
   }
   private fight() {
@@ -83,7 +84,7 @@ export class Menu {
     if (this.page === 'keys') m.innerHTML = `${back}<h2>Controls</h2><div class="keys"><p>Click a key, then press the one you want. A key that is already taken trades places.</p>
       <table><thead><tr><th></th><th>Player 1</th><th>Player 2</th></tr></thead><tbody>${ACTIONS.map(a => `<tr><th>${TITLES[a]}</th>${[0, 1].map(p => `<td><button data-do="key" data-v="${p}.${a}" aria-label="${TITLES[a]}, player ${p + 1}">${this.input.label(p, a)}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="touchonly"><p>Buttons on the screen</p><div class="row">${[['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']].map(([v, t]) => `<button data-do="pads" data-v="${v}" aria-pressed="${pads.size === v}">${t}</button>`).join('')}<button data-do="pads" data-v="swap" aria-pressed="${pads.swap}">Stick on the right</button></div></div>
-      <div class="row"><button class="keys" data-do="reset">Standard keys</button><button data-do="sound" data-v="sound" aria-pressed="${!this.hooks.sound.muted}">Sound ${this.hooks.sound.muted ? 'off' : 'on'}</button></div>
+      <div class="row"><button class="keys" data-do="reset">Standard keys</button><button data-do="sound" data-v="sound" aria-pressed="${!this.hooks.sound.muted}">Sound ${this.hooks.sound.muted ? 'off' : 'on'}</button><button data-do="music" data-v="music" aria-pressed="${this.hooks.sound.music}">Music ${this.hooks.sound.music ? 'on' : 'off'}</button></div>
       <p class="hint">Gamepad: stick or cross to move, X or square attacks, A or cross jumps, B or circle defends. The first pad is player 1.</p>`;
     if (this.open) (focus ? m.querySelector<HTMLElement>(`[data-v="${focus}"]`) : m.querySelector<HTMLElement>('nav button, .cards button, td button, .touchonly button'))?.focus({ preventScroll: true });
   }

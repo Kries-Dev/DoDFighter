@@ -29,12 +29,13 @@ export const ground = (z: number) => -13 - z * 0.56;
 export const depthScale = (z: number) => 0.94 + (0.12 * z) / 190;
 
 const FRAG = `
-uniform sampler2D map; uniform vec4 uR; uniform vec2 uTexel, uRimDir; uniform float uFlip, uSwap, uFlash, uAlpha, uMirror, uTime, uLit, uArc; uniform vec3 uRim, uAmb, uFlashColor;
+uniform sampler2D map; uniform vec4 uR; uniform vec2 uTexel, uRimDir; uniform float uFlip, uSwap, uFlash, uAlpha, uMirror, uTime, uLit, uArc, uTail; uniform vec3 uRim, uAmb, uFlashColor;
 varying vec2 vUv; varying vec2 vW;
 vec4 at(vec2 p){ p = clamp(p, 0., 1.); return texture2D(map, vec2(uR.x + p.x * uR.z, uR.y - (1. - p.y) * uR.w)); }
 void main(){
   vec2 p = vUv; p.x = mix(p.x, 1. - p.x, uFlip); float k = 1.;
   if (uMirror > .5) { p.x += (sin(vW.y * .9 + uTime * 5.) * .010 + sin(vW.y * .37 - uTime * 3.1) * .012) * (.4 + p.y); k = (.62 - p.y * .5) * (.8 + .2 * sin(vW.y * 1.7 + uTime * 4.)); }
+  if (uTail > .0) k *= 1. - smoothstep(1. - uTail, 1., p.x + abs(p.y - .5) * .5); // thins out toward its far end
   vec4 c = at(p); if (c.a < .004) discard; vec3 col = c.rgb / c.a;
   bool dark = uSwap > 2.5 && uSwap < 4.5; float hi = max(col.r, max(col.g, col.b)), lo2 = min(col.r, min(col.g, col.b));
   if (uSwap > 7.5) { float d = smoothstep(.015, .07, col.b - col.r) * step(col.r, .62); col = mix(col, col * vec3(.52, .66, .98), d); }                                                             // deeper navy
@@ -59,7 +60,7 @@ export class Sprite {
   mat: THREE.ShaderMaterial; mesh: THREE.Mesh;
   constructor(public a: Atlas, order = 0, lit = false) {
     this.mat = new THREE.ShaderMaterial({ ...BLEND, vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: null }, uR: { value: new THREE.Vector4() }, uTexel: { value: new THREE.Vector2() }, uRimDir: { value: new THREE.Vector2(0.7, 0.7) },
-      uFlip: { value: 0 }, uSwap: { value: 0 }, uFlash: { value: 0 }, uAlpha: { value: 1 }, uMirror: { value: 0 }, uTime: { value: 0 }, uLit: { value: lit ? 1 : 0 }, uArc: { value: 0 }, uRim: { value: new THREE.Vector3(1, 0.8, 0.5) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uFlashColor: { value: new THREE.Vector3(1, 1, 1) } } });
+      uFlip: { value: 0 }, uSwap: { value: 0 }, uFlash: { value: 0 }, uAlpha: { value: 1 }, uMirror: { value: 0 }, uTime: { value: 0 }, uLit: { value: lit ? 1 : 0 }, uArc: { value: 0 }, uTail: { value: 0 }, uRim: { value: new THREE.Vector3(1, 0.8, 0.5) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uFlashColor: { value: new THREE.Vector3(1, 1, 1) } } });
     this.mesh = quad(this.mat, order);
   }
   get u() { return this.mat.uniforms; }

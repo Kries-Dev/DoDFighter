@@ -49,6 +49,7 @@ describe('J4Jc3', () => {
   });
   it('swings a foe around and throws him away', () => { const m = duel('j4jc3', 50, 500); play(m, 'DUA', 8); expect(m.fighters[1].state).toBe('held'); play(m, '', 60); expect(m.fighters[1].x).toBeGreaterThan(700); expect(lost(m)).toBeGreaterThan(40); });
   it('swings the hammer up to three times', () => { const m = duel('j4jc3', 90); play(m, 'DVJ', 50, { 25: 'A' }); expect(m.fighters[0].move).toBe('hammer2'); expect(lost(m)).toBeGreaterThan(50); });
+  it('the shock of the hammer stays close', () => { const m = duel('j4jc3', 175); play(m, 'DVJ', 45); expect(lost(m)).toBe(0); const n = duel('j4jc3', 90); play(n, 'DVJ', 45); expect(lost(n)).toBeGreaterThan(50); });
   it('the guard runs through from outside', () => { const m = duel('j4jc3', 200); expect(play(m, 'DJA', 95)).toContain('knock:2'); expect(m.shots.length).toBe(0); });
   it('is a small target: a high star flies over nobody, a low hit still lands', () => { const m = duel('kries', 45, 700, 'j4jc3'); expect(play(m, 'A', 10)).toContain('hit:2'); });
 });
@@ -57,12 +58,29 @@ describe('Godschalk', () => {
     for (const gap of [35, 50, 80, 120, 300]) { const m = duel('godschalk', gap); m.fighters[0].move = 'shoot'; m.fighters[0].state = 'move'; m.fighters[0].t = 0; play(m, '', 14); expect(lost(m), String(gap)).toBeGreaterThan(8); }
     const m = duel('godschalk', 300); play(m, 'A', 3); m.fighters[1].x = m.fighters[0].x + 45; let clubbed = false; for (let i = 0; i < 20; i++) { step(m, { 1: i % 4 === 0 ? Btn.attack : 0 }); clubbed ||= m.fighters[0].move === 'slash1'; } expect(clubbed).toBe(true);
   });
+  it('the second bullet knocks down, and no more than two land before the victim is up', () => {
+    for (const gap of [90, 200, 330]) {
+      const m = duel('godschalk', gap); const foe = m.fighters[1]; let hits = 0, down = 0;
+      for (let i = 0; i < 60; i++) { step(m, { 1: i % 3 === 0 ? Btn.attack : 0 }); for (const e of m.events) if (e.who === foe.id && (e.kind === 'hit' || e.kind === 'knock')) { hits++; if (e.kind === 'knock' && !down) down = hits; } if (foe.state === 'lie') break; }
+      expect(down, String(gap)).toBe(2); expect(hits, String(gap)).toBe(2);
+    }
+  });
+  it('only two bullets can hit somebody who is already in the air', () => {
+    const m = duel('godschalk', 150); const foe = m.fighters[1]; foe.state = 'fall'; foe.y = 30; foe.vy = 16; m.fighters[0].ammo = 5; let hits = 0;
+    for (let i = 0; i < 80 && (foe.state as string) !== 'lie'; i++) { foe.y = Math.max(foe.y, 12); if (i > 60) foe.y = 0.1; if (m.tick % 7 === 0) { m.fighters[0].ammo = 5; } step(m, { 1: i % 3 === 0 ? Btn.attack : 0 }); hits += m.events.filter(e => e.who === foe.id && e.kind === 'knock').length; }
+    expect(hits).toBeLessThanOrEqual(2); expect(hits).toBeGreaterThan(0);
+  });
+  it('the beam takes its time and ends at medium range', () => {
+    const near = duel('godschalk', 250); play(near, 'DFA', 20); expect(lost(near)).toBe(0); play(near, '', 40); expect(lost(near)).toBeGreaterThan(25);
+    const far = duel('godschalk', 340); play(far, 'DFA', 80); expect(lost(far)).toBe(0);
+  });
+  it('skulls leave late', () => { const m = duel('godschalk', 400); play(m, 'DUA', 22); expect(m.shots.length).toBe(0); play(m, '', 14); expect(m.shots.filter(s => s.kind === 'skull').length).toBe(2); });
   it('has five free shots, then pays, and reloads', () => {
     const m = duel('godschalk', 500); const g = m.fighters[0]; for (let i = 0; i < 45; i++) step(m, { 1: i % 4 === 0 ? Btn.attack : 0 }); expect(g.ammo).toBeLessThan(2);
-    for (let i = 0; i < 170; i++) step(m, {}); expect(g.ammo).toBe(5);
+    for (let i = 0; i < 225; i++) step(m, {}); expect(g.ammo).toBeLessThan(5); step(m, { 1: Btn.jump }); for (let i = 0; i < 230; i++) step(m, {}); expect(g.ammo).toBeLessThan(5); for (let i = 0; i < 60; i++) step(m, {}); expect(g.ammo).toBe(5);
   });
   it('laser, chasers, spin and coin all hurt', () => {
-    for (const [k, gap] of [['DFA', 350], ['DUA', 300], ['DJA', 90], ['DVJ', 150]] as [string, number][]) { const m = duel('godschalk', gap); play(m, k, 100); expect(lost(m), k).toBeGreaterThan(25); }
+    for (const [k, gap] of [['DFA', 250], ['DUA', 300], ['DJA', 90], ['DVJ', 150]] as [string, number][]) { const m = duel('godschalk', gap); play(m, k, 100); expect(lost(m), k).toBeGreaterThan(25); }
   });
   it('milk heals, angels heal the ally who needs it most', () => {
     const m = duel('godschalk', 500); m.fighters[0].hp = m.fighters[0].redHp = 200; play(m, 'DVA', 40); expect(m.fighters[0].hp).toBeGreaterThanOrEqual(290);

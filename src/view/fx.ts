@@ -76,7 +76,9 @@ export class Effects {
       case 'gun': this.pop(e.x + e.face * 6, ground(e.z) + 69 * s, 0.17, 0.1); this.spray(3, e.x - e.face * 30, ground(e.z) + 68 * s, f, -e.face, 110, gold, 4, 1.4); this.glowFor(e.x, 0.08, [1, 0.8, 0.45]); break;
       case 'bolt': this.shake = 7; this.zoom = 1; this.put(2, e.x, f, 260, 76, 0.45, new THREE.Vector3(0.75, 0.45, 1)); this.spray(26, e.x, f + 8, f, 1, 420, [0.75, 0.5, 1], 13, 1.2); this.spray(14, e.x, f + 8, f, -1, 420, [1, 0.9, 0.6], 11, 1.2); break;
       case 'beam': this.shake = Math.max(this.shake, 4); this.put(2, e.x + e.face * 14, ground(e.z) + 68 * s, 120, 120, 0.3, new THREE.Vector3(1, 0.8, 0.3)); break;
-      case 'slam': this.shake = Math.max(this.shake, 8); this.zoom = Math.max(this.zoom, 0.8); this.put(3, e.x, f, 230, 74, 0.8, new THREE.Vector3(0.7, 0.75, 0.9)); this.put(2, e.x, f, 280, 82, 0.42, new THREE.Vector3(0.6, 0.75, 1)); this.splash(e.x, f, 26, 300, water); this.spray(12, e.x, f + 4, f, 1, 300, [0.35, 0.36, 0.44], 8, 1.3); this.spray(12, e.x, f + 4, f, -1, 300, [0.35, 0.36, 0.44], 8, 1.3); break;
+      case 'slam': { const q = e.power < 1 ? 0.5 : 1, n = Math.round(12 * q); // the hammer's shock is half the size of a real fall
+        this.shake = Math.max(this.shake, q < 1 ? 5 : 8); this.zoom = Math.max(this.zoom, 0.8 * q); this.put(3, e.x, f, 230 * q, 74 * q, 0.8, new THREE.Vector3(0.7, 0.75, 0.9)); this.put(2, e.x, f, 280 * q, 82 * q, 0.42, new THREE.Vector3(0.6, 0.75, 1)); this.splash(e.x, f, 26 * q, 300 * q, water);
+        this.spray(n, e.x, f + 4, f, 1, 300 * q, [0.35, 0.36, 0.44], 8, 1.3); this.spray(n, e.x, f + 4, f, -1, 300 * q, [0.35, 0.36, 0.44], 8, 1.3); break; }
       case 'heal': for (let i = 0; i < 22; i++) this.spray(1, e.x + (Math.random() - 0.5) * 50, f + Math.random() * 60, -999, 1, 26, i % 3 ? [0.35, 1, 0.5] : [1, 0.9, 0.4], 7, 6, -90); this.put(2, e.x, y, 110, 110, 0.45, new THREE.Vector3(0.45, 1, 0.55)); break;
       case 'smoke': for (let i = 0; i < 16; i++) this.spray(1, e.x + (Math.random() - 0.5) * 60, y, f, i % 2 ? 1 : -1, 150, [0.24, 0.22, 0.32], 12, 0.7, 40); break;
       case 'coin': this.pop(e.x, ground(e.z) + 60 * s, 0.1, 0.16); this.spray(6, e.x, ground(e.z) + 58 * s, f, e.face, 140, gold, 5); break;
@@ -106,6 +108,12 @@ export class Effects {
     const waves = m.shots.filter(s => s.kind === 'crescent'), odd = m.shots.filter(s => s.kind !== 'crescent');
     while (this.waves.length < waves.length) { const s = new Sprite({ ...this.a, ppu: 6.4 }, 300), r = new Sprite({ ...this.a, ppu: 6.4 }, 41); r.u.uMirror.value = 1; r.u.uAlpha.value = 0.8; this.group.add(s.mesh, r.mesh); this.waves.push({ s, m: r, g: this.shape(0, 46) }); }
     this.glow = null; this.emit += dt;
+    // sparks gather at the muzzle before the beam and the skulls, so the other side sees them coming
+    for (const f of m.fighters) if (f.state === 'move' && (f.move === 'laser' || f.move === 'chasers') && f.t < 24 && this.emit > 0.018) {
+      const p = at(f.id), d = depthScale(p.z), x = p.x + f.face * 44, y = ground(p.z) + 69 * d, k = f.t / 24, green = f.move === 'chasers';
+      if (Math.random() < 0.7) this.pop(x, y, 0.05 + 0.13 * k, 0.07); this.put(2, x, y, 14 + 60 * (1 - (f.t % 8) / 8), 14 + 60 * (1 - (f.t % 8) / 8), 0.08, new THREE.Vector3(...(green ? [0.4, 1, 0.25] : [1, 0.8, 0.3]) as [number, number, number]));
+      this.spray(1, x, y, ground(p.z), Math.random() < 0.5 ? 1 : -1, 60 + 90 * k, green ? [0.4, 1, 0.25] : [1, 0.8, 0.3], 5); this.glow = { x, c: green ? new THREE.Vector3(0.4, 1, 0.25) : new THREE.Vector3(1, 0.8, 0.3) };
+    }
     this.waves.forEach((w, i) => {
       const s = waves[i]; w.s.mesh.visible = w.m.mesh.visible = w.g.visible = !!s; if (!s) return;
       const x = s.x - s.vx * (1 - part), k = depthScale(s.z) * Math.min(1, 0.55 + (s.t + part) * 0.12), y = ground(s.z) + 43 * k, c = TEAM[s.team] ?? TEAM[0], fr = (time * 24) % 10;
@@ -139,9 +147,9 @@ export class Effects {
       case 'flame': { const k = (0.35 + 0.65 * reach) * (0.7 + 0.3 * end); p.set('fire', (t * 0.6) % 8, x + s.face * (15 + 96 * k), y + 45 * d, s.face, (205 / 768) * k * d); p.u.uAlpha.value = end; gx = x + s.face * 110; wide = 420; high = 240; power = 0.6 * end; break; }
       case 'guard': p.set('guard', (t * 0.5) % 8, x, y - 1, s.face, (112 / 794) * d); break;
       case 'bullet': this.stretch(x - s.face * 62, y + 69 * d, x + s.face * 6, y + 69 * d, 4.2 * d, order, true); break;
-      case 'beam': { const len = K.box[1] * reach, step = 212 * d, n = Math.ceil(len / step), w = d * (0.55 + 0.45 * end) * Math.min(1, 0.4 + t * 0.2);
-        for (let i = 0; i < n; i++) { let q = this.tiles[this.tile++]; if (!q) { q = new Sprite(a, 300); this.group.add(q.mesh); this.tiles.push(q); } q.a = a; q.mesh.visible = true; q.set('laser', (t * 0.7 + i * 3) % 8, x + s.face * (K.box[0] - 2 + step * (i + 0.5)), y + 69 * d, s.face, (step + 0.6) / 666, w); q.mesh.renderOrder = order; q.u.uAlpha.value = end; }
-        gx = x + s.face * 260; wide = 900; high = 230; power = 0.6 * end; if (this.emit > 0.018) { this.pop(x + s.face * 46, y + 69 * d, 0.2 + 0.05 * Math.random(), 0.07); this.spray(2, x + s.face * (60 + Math.random() * 480), y + 69 * d, f, s.face, 200, [1, 0.75, 0.2], 7); } break; }
+      case 'beam': { const len = (K.box[1] - K.box[0] + 24) * reach, n = Math.max(1, Math.round(len / 230)), step = len / n, w = d * (0.55 + 0.45 * end) * Math.min(1, 0.4 + t * 0.2);
+        for (let i = 0; i < n; i++) { let q = this.tiles[this.tile++]; if (!q) { q = new Sprite(a, 300); this.group.add(q.mesh); this.tiles.push(q); } q.a = a; q.mesh.visible = true; q.set('laser', (t * 0.7 + i * 3) % 8, x + s.face * (K.box[0] - 2 + step * (i + 0.5)), y + 69 * d, s.face, (step + 0.6) / 666, w * 212 * d / step); q.u.uTail.value = i === n - 1 ? 0.3 : 0; q.mesh.renderOrder = order; q.u.uAlpha.value = end; }
+        gx = x + s.face * 170; wide = 460; high = 230; power = 0.6 * end; if (this.emit > 0.018) { this.pop(x + s.face * 46, y + 69 * d, 0.2 + 0.05 * Math.random(), 0.07); this.spray(2, x + s.face * (60 + Math.random() * 220), y + 69 * d, f, s.face, 200, [1, 0.75, 0.2], 7); } break; }
       case 'skull': p.set('skull', (t * 0.6) % 8, x, y + (44 + 3 * Math.sin(time * 9 + s.id)) * d, s.face, 0.175 * d); wide = 230; break;
       case 'angel': p.set('angel', (t * 0.4) % 7, x, y + (18 + 4 * Math.sin(time * 5 + s.id)) * d, 1, 0.115 * d); wide = 150; break;
       case 'coin': p.set('coin', 0, x, y + 6 * d, s.face, 0.085 * d); p.mesh.scale.x *= Math.max(0.12, Math.abs(Math.cos(t * 0.7))); break;

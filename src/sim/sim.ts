@@ -29,7 +29,7 @@ function fighter(m: Match, e: Entry, x: number, z: number, face: 1 | -1): Fighte
   const c = CHARACTERS[e.char];
   return { id: m.nextId++, char: e.char, team: e.team, cpu: e.cpu, x, y: 0, z, vx: 0, vy: 0, vz: 0, face, state: 'idle', t: 0, move: '', hits: {},
     hp: c.hp, redHp: c.hp, mp: 200, guard: 0, stagger: 0, wall: 0, juggle: 0, invuln: 0, freeze: 0, buttons: 0, taps: [], buffer: 0,
-    hurtSide: 0, charge: 0, shadow: null, slow: 0, hold: 0, ammo: c.magazine ?? 0, reload: 0, summon: 0, ai: { until: 0, buttons: 0 } };
+    hurtSide: 0, charge: 0, shadow: null, slow: 0, hold: 0, ammo: c.magazine ?? 0, reload: 0, shot: 0, shotUntil: 0, summon: 0, ai: { until: 0, buttons: 0 } };
 }
 
 /** Turns a fresh match into practice: the first fighter of team 2 becomes the dummy. */
@@ -46,6 +46,9 @@ export function toMiddle(m: Match) {
     f.hold = f.stagger = f.juggle = f.wall = f.freeze = f.invuln = f.slow = f.guard = 0; f.shadow = null;
   }
 }
+const CALM: Fighter['state'][] = ['idle', 'walk', 'run', 'skid'];
+const RELOAD = 240;       // eight seconds without attacking, jumping, blocking or being hit
+const BULLETS = 2;        // as many as can hit one fighter before he is back on his feet
 const REELING: Fighter['state'][] = ['hurt', 'fall', 'wall', 'lie', 'held', 'dizzy'];
 function drill(m: Match, p: Practice) {
   for (const f of m.fighters) {
@@ -180,7 +183,11 @@ function control(m: Match, f: Fighter, held: number) {
   f.t++;
   if (f.invuln > 0) f.invuln--;
   if (f.slow > 0) f.slow--;
-  if (c.magazine && f.ammo < c.magazine && ++f.reload > 150) { f.ammo = c.magazine; f.reload = 0; emit(m, 'click', f, 20, 50); }
+  if (c.magazine && f.ammo < c.magazine) {
+    if (!CALM.includes(f.state)) f.reload = 0;
+    else if (++f.reload >= RELOAD) { f.ammo = c.magazine; f.reload = 0; emit(m, 'click', f, 20, 50); }
+  }
+  if (f.shot && m.tick > f.shotUntil && !REELING.includes(f.state)) f.shot = 0;
   if (f.guard > 0 && m.tick % 3 === 0) f.guard--;
   if (f.stagger > 0 && f.state !== 'hurt') f.stagger = Math.max(0, f.stagger - 1);
   if (f.hp > 0) {
@@ -256,7 +263,7 @@ function control(m: Match, f: Fighter, held: number) {
       if (f.t >= WALL.ticks) { enter(f, 'fall'); f.vx = f.face * WALL.vx; f.vy = WALL.vy; }
       return;
     case 'lie':
-      f.wall = f.juggle = 0;
+      f.wall = f.juggle = f.shot = 0;
       f.vx *= 0.7; f.vz = 0;
       if (f.t >= LYING_TICKS) { if (f.hp <= 0) enter(f, 'dead'); else { enter(f, 'getup'); f.invuln = 32; f.stagger = 0; } }
       return;
@@ -341,7 +348,7 @@ function fire(m: Match, f: Fighter, s: ShotSpec, from: { x: number; z: number; f
   if (s.back) x = from.x + face * s.x;
   m.shots.push({ id: m.nextId++, kind, owner: f.id, team: f.team, x, y: y + s.y, z, vx: face * k.vx, vy: k.vy ?? 0, vz: s.vz ?? 0, off: s.x, by: f.move, face, t: 0, hits: {}, dead: false, done: false });
   const noise = FIRED[kind.replace(/\d$/, '')];
-  if (noise) m.events.push({ kind: noise, x: k.follow ? f.x + f.face * 40 : x, y: 40, z, face, power: kind === 'burst3' ? 3 : kind === 'burst2' ? 2 : 1, who: f.id });
+  if (noise) m.events.push({ kind: noise, x: k.follow ? f.x + f.face * 40 : x, y: 40, z, face, power: kind === 'burst3' ? 3 : kind === 'burst2' ? 2 : kind === 'quake' ? 0.5 : 1, who: f.id });
 }
 
 function runMove(m: Match, f: Fighter, held: number, special: string, pressed: number) {
@@ -474,9 +481,13 @@ function shotHits(m: Match, s: Shot) {
   for (const o of m.fighters) {
     if (o.team === s.team || !canBeHit(o) || (s.hits[o.id] ?? -1) > m.tick) continue;
     if (Math.abs(o.z - s.z) > k.z || !overlap(s.x, s.y, s.face, box, o.x, o.y, body(o))) continue;
+    const bullet = s.kind === 'bullet', flying = o.state === 'fall' || o.state === 'wall' || o.y > 0;
+    if (bullet && flying && o.shot >= BULLETS) continue; // it flies past
     s.hits[o.id] = m.tick + k.every;
+    const drops = bullet && s.by === 'shoot' && !flying && o.shot >= BULLETS - 1; // the second one in a row knocks down
     const dir = !k.vx && !k.follow && k.push > 5 ? (o.x === s.x ? s.face : o.x > s.x ? 1 : -1) : s.face, c = closing ? k.last! : k;
-    strike(m, o, k.vx ? s.x - s.face * 30 : s.x, closing ? s.face : dir, { from: 0, to: 0, box: k.box, dmg: c.dmg, stagger: closing ? 90 : k.stagger, push: c.push, lift: c.lift || undefined, stop: closing ? 9 : k.every < 9 ? 2 : 5 }, null);
+    strike(m, o, k.vx ? s.x - s.face * 30 : s.x, closing ? s.face : dir, { from: 0, to: 0, box: k.box, dmg: c.dmg, stagger: closing || drops ? 90 : k.stagger, push: drops ? 9 : c.push, lift: drops ? 6 : c.lift || undefined, stop: closing ? 9 : k.every < 9 ? 2 : 5 }, null);
+    if (bullet && (o.state === 'hurt' || o.state === 'fall')) { o.shot++; o.shotUntil = m.tick + 45; }
     if (k.hook && o.state !== 'defend' && o.hp > 0) {
       const by = m.fighters.find(f => f.id === s.owner);
       if (by && by.state === 'move') { startMove(m, by, 'reel'); by.hold = o.id; enter(o, 'held'); o.freeze = 0; }

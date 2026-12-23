@@ -40,7 +40,7 @@ let quality = Math.min(devicePixelRatio, coarse ? 1.5 : 2);
 function resize() { composer.setPixelRatio(quality); renderer.setPixelRatio(quality); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); }
 addEventListener('resize', resize);
 
-const sound = new Sound(), street = new Street(); street.onThunder = () => { if (playing) sound.thunder(); };
+const sound = new Sound('music/urban_jungle.mp3'), street = new Street(); street.onThunder = () => { if (playing) sound.thunder(); };
 let fx: Effects; const art: Record<string, Atlas> = {};
 let match: Match, views: FighterView[] = [], playing = false, paused = false, slots: number[] = [], endShown = false;
 
@@ -196,6 +196,7 @@ function frame(now: number) {
 }
 function advance(real: number, render = true) {
   if (busy) return;
+  sound.mood = !playing ? 0.6 : paused ? 0.35 : 1;
   slow = Math.max(0, slow - real); const dt = paused ? 0 : real * (slow > 0 ? 0.35 : 1); time += dt; accumulator += dt * TICK_RATE;
   while (accumulator >= 1) { accumulator--; tick(); }
   match.fighters.forEach((f, i) => views[i].update(f, accumulator, dt, time, street, fx.glow, f.state === 'held' ? match.fighters.find(o => o.hold === f.id) : undefined));

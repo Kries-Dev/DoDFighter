@@ -59,3 +59,9 @@ J4Jc3 is about 71% of a normal height on purpose (Kries asked for it): `SIZE` in
 
 ## Practice
 Menu > Practice. `practice(m, does, energy)` in `sim.ts` marks a match: no one drops below 1 health and everybody refills on recovery; the dummy stands, blocks, jumps or fights. `Match.practice` also counts last hit, combo and best combo. On screen: move list left, damage right; settings in the pause menu.
+
+## Music
+`public/music/urban_jungle.mp3` is Kries's own track "Urban Jungle" (Suno, from the mod's Sunset Rooftop stage), fetched after the first click, looped whole. Its on/off is in Controls and remembered.
+
+## Godschalk after his first playtest (2026-12-23)
+A bullets: the second in a row knocks down; at most 2 bullets hit one fighter until he is back up (`Fighter.shot`). Beam starts at tick 24 and reaches 300 (was 11 and 640). Skulls at 25 and 34 (was 11 and 16). Reload after 240 ticks (8 s) without attacking, jumping, blocking or being hit. J4Jc3's hammer shock: 55 to each side (was 110).

@@ -12,7 +12,7 @@ const HABITS: Record<string, Habit[]> = {
   mathilde: [['DVA', 0, 80, 16, 70, 0.1, up(20)], ['DVA', 0, 80, 16, 70, 0.02, low], ['DFA', 90, 205, 12, 80, 0.045], ['DUA', 160, 520, 70, 150, 0.03], ['DUJ', 60, 200, 22, 190, 0.03], ['DVJ', 180, 700, 190, 300, 0.02, (f, _, m) => !m.fighters.some(o => o.team === f.team && o.summon)], ['DJA', 90, 210, 16, 60, 0.02]],
   cod1eh: [['DFA', 90, 300, 30, 60, 0.03], ['DVA', 90, 215, 14, 80, 0.04], ['DVJ', 120, 480, 150, 180, 0.02], ['DUJ', 0, 90, 40, 130, 0.015], ['DJA', 0, 60, 14, 140, 0.04]],
   j4jc3: [['DUA', 0, 72, 18, 90, 0.04], ['DVJ', 30, 100, 18, 120, 0.02], ['DFA', 90, 210, 16, 70, 0.04], ['DVA', 80, 170, 34, 120, 0.03], ['DFJ', 60, 180, 20, 120, 0.025], ['DJA', 120, 600, 22, 200, 0.02]],
-  godschalk: [['DFA', 100, 560, 13, 190, 0.03], ['DUA', 150, 600, 120, 220, 0.02], ['DUJ', 150, 900, 190, 260, 0.05, hurt], ['DVA', 220, 900, 190, 160, 0.02, f => f.hp < 330], ['DVJ', 100, 230, 24, 80, 0.025], ['DJA', 0, 110, 40, 170, 0.025]],
+  godschalk: [['DFA', 130, 285, 13, 190, 0.04], ['DUA', 220, 600, 120, 220, 0.02], ['DUJ', 150, 900, 190, 260, 0.05, hurt], ['DVA', 220, 900, 190, 160, 0.02, f => f.hp < 330], ['DVJ', 100, 230, 24, 80, 0.025], ['DJA', 0, 110, 40, 170, 0.025]],
 };
 
 // The computer plays by pressing buttons, like a person. It uses the match's own random
@@ -66,7 +66,7 @@ export function think(m: Match, f: Fighter): number {
   }
   // a new intention now and then: press in, circle, or give ground
   if (m.tick >= f.ai.until) { f.ai.until = m.tick + 15 + Math.floor(random(m) * 30); }
-  const keep = CHARACTERS[f.char].range;
+  const keep = f.char === 'godschalk' && !f.ammo ? undefined : CHARACTERS[f.char].range; // out of bullets: go in
   let b = 0;
   if (down) { if (ax < 110) b |= away; }
   else if (f.state === 'run') { if (ax < 95 && az < 18 && chance(0.4)) b |= Btn.attack; else if (ax < 60) b |= away; }

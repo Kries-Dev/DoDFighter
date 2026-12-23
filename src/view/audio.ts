@@ -1,11 +1,33 @@
 import type { GameEvent } from '../sim/types';
 
-// All sounds are made here from noise and tones, so nothing is borrowed from another game.
+// The music is Kries's own track, "Urban Jungle". All sounds are made here from noise and tones, so nothing is borrowed from another game.
 export class Sound {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
   private noise!: AudioBuffer;
-  muted = false;
+  private off = false; private song: GainNode | null = null; private level = 1; private tune = true;
+  get muted() { return this.off; }
+  set muted(v: boolean) { this.off = v; this.mix(); }
+  /** Music on or off, remembered in this browser. */
+  get music() { return this.tune; }
+  set music(v: boolean) { this.tune = v; try { localStorage.setItem('dod-music-1', v ? '1' : '0'); } catch { /* not remembered */ } this.mix(); if (v) void this.startSong(); }
+  /** 1 during a fight, lower in the menus. */
+  set mood(v: number) { if (v !== this.level) { this.level = v; this.mix(); } }
+  constructor(private track: string) {
+    try { this.tune = localStorage.getItem('dod-music-1') !== '0'; } catch { /* on */ }
+    document.addEventListener('visibilitychange', () => { if (this.ctx) void (document.hidden ? this.ctx.suspend() : this.ctx.resume()); });
+  }
+  private mix() { if (this.song && this.ctx) this.song.gain.setTargetAtTime(this.off || !this.tune ? 0 : 0.5 * this.level, this.ctx.currentTime, 0.25); }
+  private loading = false;
+  /** The song is fetched only when it will be heard; the game goes on without it if that fails. */
+  private async startSong() {
+    if (this.loading || !this.ctx || !this.tune) return; this.loading = true;
+    try {
+      const c = this.ctx, r = await fetch(this.track); if (!r.ok) throw new Error(String(r.status));
+      const s = c.createBufferSource(); s.buffer = await c.decodeAudioData(await r.arrayBuffer()); s.loop = true;
+      this.song = c.createGain(); this.song.gain.value = 0; s.connect(this.song).connect(c.destination); s.start(); this.mix();
+    } catch { this.loading = false; }
+  }
 
   /** Browsers only allow sound after a click or key press. */
   unlock() {
@@ -15,6 +37,7 @@ export class Sound {
     this.out = c.createGain(); this.out.gain.value = 0.5; this.out.connect(comp).connect(c.destination);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    void this.startSong();
   }
 
   private burst(dur: number, vol: number, type: BiquadFilterType, f0: number, f1: number, q = 1, delay = 0) {
