@@ -6,6 +6,11 @@ github.com/Kries-Dev/DoDFighter first."* Then clone the repo and read this file,
 
 ## Start here (state at 2026-12-06, end of the J4Jc3 session)
 
+**Kries changes made on the user's PC (2026-12-22 evening), saved here 2026-12-23:** Phantom Flurry in the air (hit_Dj 290,
+`physics.lua`), softer and slower phantom blades, shadow throws blades, bigger cross slash, new sphere/burst/blade/wave
+sprites. They were edited in the game folder directly: `tools/make_kries*.py` does NOT know them, so rerunning those
+generators would undo them. Before changing files, compare with the user's folder.
+
 **Online server, room codes, auto-updater (2026-12-23):** the user doesn't want Radmin VPN.
 - **Relay** (`tools/relay/main.go`): many rooms side by side, 4-character codes, a room ends without touching the
   others. `install.sh` installs it as a systemd service (prebuilt `relay-linux-*`); it is pasted as the cloud-init

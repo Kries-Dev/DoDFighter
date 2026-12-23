@@ -769,40 +769,40 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 210 jump
-   pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 24  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
 <frame_end>
 
 <frame> 211 jump
-   pic: 25  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 25  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
 <frame_end>
 
 <frame> 212 jump
-   pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 26  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
 <frame_end>
 
 <frame> 213 dash
-   pic: 45  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 45  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
    opoint:
       kind: 1  x: 40  y: 82  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 214 dash
-   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
    opoint:
       kind: 1  x: 60  y: 92  action: 6  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 216 dash
-   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
    opoint:
       kind: 1  x: 60  y: 92  action: 6  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 217 dash
-   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 46  state: 0  wait: 0  next: 0  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_Dj: 290
    opoint:
       kind: 1  x: 60  y: 92  action: 6  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -1036,21 +1036,21 @@ rowing_distance 5.000000
 # D>J  Shadow Rush: a long ground dash that cuts through at the end (Rudolf's sword sounds);
 # the shadow stays where he started.
 <frame> 273 shadow_rush
-   pic: 44  state: 3  wait: 1  next: 274  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 75  sound: data\017.wav
+   pic: 44  state: 3  wait: 1  next: 274  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  mp: 75  sound: data\017.wav  hit_a: 85
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
    bdy_end:
 <frame_end>
 
 <frame> 274 shadow_rush
-   pic: 45  state: 3  wait: 1  next: 275  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 45  state: 3  wait: 1  next: 275  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 85
    opoint:
       kind: 1  x: 60  y: 92  action: 0  dvx: 0  dvy: 0  oid: 93  facing: 0
    opoint_end:
 <frame_end>
 
 <frame> 275 shadow_rush
-   pic: 45  state: 3  wait: 1  next: 276  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 45  state: 3  wait: 1  next: 276  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 85
    opoint:
       kind: 1  x: 40  y: 82  action: 0  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
@@ -1060,7 +1060,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 276 shadow_rush
-   pic: 46  state: 3  wait: 1  next: 277  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 46  state: 3  wait: 1  next: 277  dvx: 30  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 85
    opoint:
       kind: 1  x: 60  y: 92  action: 6  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -1073,7 +1073,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 277 shadow_rush
-   pic: 50  state: 3  wait: 2  next: 278  dvx: 8  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav
+   pic: 50  state: 3  wait: 2  next: 278  dvx: 8  dvy: 0  dvz: 0  centerx: 60  centery: 92  sound: data\028.wav  hit_a: 85
    opoint:
       kind: 1  x: 60  y: 92  action: 9  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -1086,7 +1086,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 278 shadow_rush
-   pic: 51  state: 3  wait: 2  next: 279  dvx: 550  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 51  state: 3  wait: 2  next: 279  dvx: 550  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 85
    opoint:
       kind: 1  x: 60  y: 92  action: 12  dvx: 0  dvy: 0  oid: 98  facing: 0
    opoint_end:
@@ -1096,7 +1096,7 @@ rowing_distance 5.000000
 <frame_end>
 
 <frame> 279 shadow_rush
-   pic: 51  state: 3  wait: 9  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92
+   pic: 51  state: 3  wait: 9  next: 999  dvx: 0  dvy: 0  dvz: 0  centerx: 60  centery: 92  hit_a: 85
    opoint:
       kind: 1  x: -90  y: 62  action: 40  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
@@ -1121,7 +1121,7 @@ rowing_distance 5.000000
       kind: 1  x: 100  y: 52  action: 60  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
    itr:
-      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+      kind: 0  x: 45  y: -35  w: 105  h: 138  dvx: 3  dvy: -5  fall: 41  vrest: 5  arest: 3  bdefend: 16  injury: 14  effect: 0  zwidth: 20
    itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1141,7 +1141,7 @@ rowing_distance 5.000000
       kind: 1  x: 100  y: 48  action: 70  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
    itr:
-      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+      kind: 0  x: 45  y: -35  w: 105  h: 138  dvx: 3  dvy: -5  fall: 41  vrest: 5  arest: 3  bdefend: 16  injury: 14  effect: 0  zwidth: 20
    itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76
@@ -1161,7 +1161,7 @@ rowing_distance 5.000000
       kind: 1  x: 100  y: 52  action: 80  dvx: 0  dvy: 0  oid: 99  facing: 0
    opoint_end:
    itr:
-      kind: 0  x: 56  y: 20  w: 84  h: 66  dvx: 3  dvy: 0  fall: 8  vrest: 3  arest: 0  bdefend: 16  injury: 14  effect: 0  zwidth: 14
+      kind: 0  x: 45  y: -35  w: 105  h: 138  dvx: 3  dvy: -5  fall: 41  vrest: 5  arest: 3  bdefend: 16  injury: 14  effect: 0  zwidth: 20
    itr_end:
    bdy:
       kind: 0  x: 42  y: 16  w: 36  h: 76

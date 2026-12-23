@@ -9,6 +9,7 @@
 -- where they are on landing (now on the ground) instead.
 
 local KEEP_ON_LANDING = {
+    [92] = {{290, 299}},   -- Phantom Flurry continues through landing
     [63] = {{270, 281}, {300, 303}, {295, 298}},   -- Mathilde: the staff combo; the launcher strikes
 }
 local CROUCH_ALTERNATE = 219
@@ -240,6 +241,8 @@ return function(base)
         local keep = KEEP_ON_LANDING[value.record.id]
         local before = value.frame
         local x0, z0 = value.x, value.z
+        -- Keep aerial cuts level until the cross is released.
+        if value.record.id == KRIES and before >= 290 and before <= 297 and value.y < 0 then value.vy = 0 end
         local result = step(match, value)
         if value.record.kind == CHARACTER then
             if in_smoke(match, value) then value.dod_slow = SLOW_TICKS end

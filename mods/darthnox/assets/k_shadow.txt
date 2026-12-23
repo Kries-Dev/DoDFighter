@@ -14,10 +14,16 @@ weapon_broken_sound: data\062.wav
 
 <frame> 1 shadow
    pic: 1  state: 3005  wait: 3  next: 2  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   opoint:
+      kind: 1  x: 82  y: 50  action: 5  dvx: 14  dvy: 0  oid: 97  facing: 0
+   opoint_end:
 <frame_end>
 
 <frame> 2 shadow
    pic: 2  state: 3005  wait: 3  next: 3  dvx: 0  dvy: 0  centerx: 60  centery: 92  hit_a: 0  hit_d: 0  hit_j: 0
+   opoint:
+      kind: 1  x: 82  y: 56  action: 5  dvx: 14  dvy: 0  oid: 97  facing: 0
+   opoint_end:
 <frame_end>
 
 <frame> 3 shadow
