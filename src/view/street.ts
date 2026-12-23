@@ -5,6 +5,7 @@ import u0 from '../assets/hd/street0.webp?url&inline';
 import u1 from '../assets/hd/street1.webp?url&inline';
 import u2 from '../assets/hd/street2.webp?url&inline';
 import u3 from '../assets/hd/street3.webp?url&inline';
+import folkUrl from '../assets/hd/folk.webp?url&inline';
 import skyUrl from '../assets/hd/skyline.webp?url&inline';
 
 // Units: x 0..1600 along the street, y up from the foot of the houses. The painting is 1600 x 390 (240 up, 150 down).
@@ -17,16 +18,23 @@ const N = LIGHTS.length;
 const rects = (a: number[][]) => a.map(r => `vec4(${r.map(v => v.toFixed(2)).join(',')})`).join(',');
 const SWAY = rects([[896.5, 131, 15, 1.5], [928, 129, 20, 1.9], [809, 129, 14, 1.3], [499, 214, 14, 1], [1262, 120, 9, 0.7], [1226, 119, 8, 0.6], [874, 235, 18, 1.4]]); // hanging things: x, pivot y, reach, swing
 const LEAF = rects([[463, 194, 17, 0], [1109, 198, 16, 0], [1174, 199, 15, 0], [1281, 194, 14, 0], [1291, 122, 20, 0], [516, 235, 10, 0], [661, 74, 14, 0], [562, 88, 12, 0]]);
-const DISC = rects([[426.6, 48, 7.4, 5], [460.3, 48.5, 7.6, -6], [486, 48.5, 7.6, 5.5], [514, 48.5, 7.6, -5], [1270.5, 87.5, 8.2, 3.5], [1250.5, 84, 8, 0]]);            // drums and records: x, y, radius, turns
+const DRUM = rects([[422.4, 47, 7, 0.62], [460.9, 47, 6.5, -0.5], [484.4, 47.2, 6.5, 0.56], [508.1, 47.3, 6.5, -0.66]]); // washing machines: glass x, y, radius, speed
 const SCREEN = rects([[1077, 51.5, 8, 0], [1095, 52, 9, 1], [1122, 53.5, 9.5, 2], [1149, 52, 9, 3], [1183, 60, 15, 4]]);
-const ROOM = rects([[21, 38, 117, 92], [459, 28, 531, 105], [452, 182, 508, 226], [820, 44, 882, 82], [866, 187, 891, 235], [1066, 178, 1118, 232], [1250, 184, 1287, 236]]);     // windows with people behind them: x0 y0 x1 y1
+const ROOM = rects([[21, 38, 117, 92], [415, 11.5, 531, 105], [452, 182, 508, 226], [820, 44, 882, 82], [866, 187, 891, 235], [1066, 178, 1118, 232], [1250, 184, 1287, 236]]);     // windows with people behind them: x0 y0 x1 y1
 
 const FRAG = `
-uniform sampler2D map; uniform float uI, uTime, uFlash, uTrain; uniform float uL[${N}]; uniform vec3 uP[${N}]; varying vec2 vUv; varying vec2 vW;
-const vec4 SWAY[7] = vec4[7](${SWAY}); const vec4 LEAF[8] = vec4[8](${LEAF}); const vec4 DISC[6] = vec4[6](${DISC}); const vec4 SCREEN[5] = vec4[5](${SCREEN}); const vec4 ROOM[7] = vec4[7](${ROOM});
+uniform sampler2D map, uFolk; uniform float uI, uTime, uFlash, uTrain; uniform float uL[${N}]; uniform vec3 uP[${N}]; varying vec2 vUv; varying vec2 vW;
+const vec4 SWAY[7] = vec4[7](${SWAY}); const vec4 LEAF[8] = vec4[8](${LEAF}); const vec4 DRUM[4] = vec4[4](${DRUM}); const vec4 SCREEN[5] = vec4[5](${SCREEN}); const vec4 ROOM[7] = vec4[7](${ROOM});
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); } float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec4 tx(vec2 w){ return texture2D(map, clamp(vec2((w.x - uI * 400.) / 400., (w.y + 150.) / 390.), vec2(.0002), vec2(.9998))); }
-float person(vec2 p, float s){ p /= s; float d = length(p - vec2(0., 1.)) - .17; vec2 q = p - vec2(0., .32); q.x = abs(q.x) - .16; q.y = max(abs(q.y) - .32, 0.); d = min(d, length(max(vec2(q.x, q.y), 0.)) - .13); return smoothstep(.03, -.03, d); }
+// a drawn passer-by as a shadow: p from the feet, size, distance walked, who, direction
+float person(vec2 p, float s, float went, float who, float dir){ vec2 q = vec2(p.x * dir, p.y) / s * 174.; q += vec2(72., 8.); if (q.x < 2. || q.x > 142. || q.y < 1. || q.y > 191.) return 0.; float f = floor(mod(went / (s * .86) * 12., 12.)); return smoothstep(.35, .65, texture2D(uFolk, vec2((f * 144. + q.x) / 1728., (1. - who) * .5 + q.y / 384.)).r); }
+// laundry in one drum: carried up along the wall, then it drops. Inked like the rest of the picture
+vec4 laundry(vec2 r, float sp, float n){ vec4 o = vec4(0.); float dir = sign(sp), t = uTime * abs(sp) * (1. + .35 * sin(uTime * .21 + n)); r.x *= dir;
+  for (int k = 0; k < 5; k++) { float f = float(k), u = fract(t + f / 5. + .06 * sin(f * 9. + n)); vec2 a = .56 * vec2(cos(-2.1), sin(-2.1)), b = .56 * vec2(cos(1.05), sin(1.05)), c; float up = u / .66; if (up < 1.) { float g = mix(-2.1, 1.05, up); c = .56 * vec2(cos(g), sin(g)); } else { float g = (u - .66) / .34; c = vec2(mix(b.x, a.x, g), mix(b.y, a.y, g * g)); }
+    vec2 q = r - c; float an = atan(q.y, q.x) + t * 6.28 + f; float R = .36 + .05 * sin(an * 3. + f * 2.) + .035 * sin(an * 5. - uTime * 3. + f); float d = length(q) - R; vec3 cl = k == 0 ? vec3(.72, .22, .18) : k == 1 ? vec3(.82, .76, .62) : k == 2 ? vec3(.22, .38, .52) : k == 3 ? vec3(.78, .56, .22) : vec3(.42, .52, .44);
+    cl *= .8 + .3 * step(0., sin(an * 2. + length(q) * 9.)); cl = mix(cl, vec3(.07, .05, .05), smoothstep(-.075, -.045, d)); float m = smoothstep(.02, -.02, d); o = mix(o, vec4(cl, 1.), m); }
+  return o; }
 void main(){
   vec2 w = vW, d = vec2(0.); float T = uTime;
   if (w.y > 0.) {
@@ -34,16 +42,21 @@ void main(){
     for (int i = 0; i < 8; i++) { vec4 s = LEAF[i]; float m = smoothstep(s.z, s.z * .45, length(w - s.xy)); d += m * vec2(sin(T * 2.3 + w.y * .35 + float(i)) + .5 * sin(T * 5.1 + w.x * .8), .5 * cos(T * 2.9 + w.x * .5)) * .55; }
     if (w.x > 807. && w.x < 905. && w.y > 86. && w.y < 117.) { float k = (117. - w.y) / 31.; float e = smoothstep(807., 812., w.x) * smoothstep(905., 900., w.x) * smoothstep(86., 89., w.y); d += e * k * vec2(1.3 * sin(T * 1.7 + w.x * .11), 1.1 * sin(T * 2.6 + w.x * .22)); }
     if (w.x > 14. && w.x < 118. && w.y > 104. && w.y < 118.) d.x += 0.;
-    for (int i = 0; i < 6; i++) { vec4 s = DISC[i]; vec2 r = w - s.xy; float l = length(r); if (l < s.z) { float a = s.w * T * .8 * (i > 3 ? 1. : (.55 + .45 * sin(T * .35 + float(i)))); float cs = cos(a), sn = sin(a); d += mat2(cs, sn, -sn, cs) * r - r; } }
   }
   vec4 c = tx(w + d); vec3 col = c.a > .01 ? c.rgb / c.a : vec3(0.);
   float lum = max(col.r, max(col.g, col.b));
   if (w.y > 0.) {
+    // washing machines: only the glass moves; door bar, window frame and basket stay in front
+    if (w.x > 414. && w.x < 516. && w.y > 39. && w.y < 55.) for (int i = 0; i < 4; i++) { vec4 s = DRUM[i]; vec2 r = (w - s.xy) / s.z; float l = length(r);
+      if (l < 1.) { float open = i == 0 ? step(45.7, w.y) * step(415.9, w.x) + step(w.y, 40.4) : i == 1 ? step(460.0, w.x) + step(w.x, 456.4) : i == 3 ? 1. - step(505.5, w.x) * step(w.y, 42.3) : 1.;
+        vec4 q = laundry(r, s.w, float(i) * 2.3); float edge = smoothstep(1., .9, l); vec3 inside = mix(vec3(.13, .10, .07), q.rgb * vec3(.92, .74, .5), q.a) * (1. - .45 * l * l); inside += .20 * vec3(1., .85, .55) * smoothstep(.09, .03, abs(length(r - vec2(.25, -.25)) - .98)) * step(r.x, -.1) * step(0., r.y);
+        col = mix(col, max(inside, col * smoothstep(.5, .8, lum)), edge * clamp(open, 0., 1.)); } }
     // people moving behind the lit windows
     for (int i = 0; i < 7; i++) { vec4 r = ROOM[i]; if (w.x > r.x && w.x < r.z && w.y > r.y && w.y < r.w) {
-      float wide = r.z - r.x, S = i == 3 ? 34. : 52., s = 0.; float base = r.y - (r.y > 150. ? 26. : S * .28);
-      for (int k = 0; k < 3; k++) { if (k > 0 && wide < 60.) break; float f = float(k) + float(i) * 3.7; float cyc = T * (.045 + .02 * h1(f)) + h1(f + 4.), walk = abs(fract(cyc) * 2. - 1.); float x = r.x - 14. + (wide + 28.) * smoothstep(.12, .88, walk); float bob = abs(sin(T * (i == 0 ? 7.4 : 5.) + f)) * (i == 0 ? 2.2 : 1.); s = max(s, person(w - vec2(x, base + bob), S * (.92 + .16 * h1(f + 9.)))); }
-      col *= 1. - s * .72 * smoothstep(.2, .5, lum); } }
+      float wide = r.z - r.x + 150., s = 0., base = r.y > 150. ? r.y - 27. : 2.;   // they turn round out of sight
+      for (int k = 0; k < 2; k++) { if (k > 0 && (wide < 220. || i == 3)) break; float f = float(k) + float(i) * 3.7, who = mod(float(i + k), 2.), v = 26. + 12. * h1(f), went = T * v + h1(f + 4.) * 600., leg = mod(went, wide * 2.), dir = leg < wide ? 1. : -1., x = r.x - 75. + (leg < wide ? leg : wide * 2. - leg);
+        s = max(s, person(w - vec2(x, base), 74. + 6. * who, went, who, dir)); }
+      col *= 1. - s * .8 * smoothstep(.1, .26, lum); } }
     for (int i = 0; i < 5; i++) { vec4 s = SCREEN[i]; float m = smoothstep(s.z, s.z * .5, length(w - s.xy)) * smoothstep(.45, .8, lum); float q = floor(T * (6. + s.w)) + s.w * 17.; vec3 hue = .5 + .5 * cos(6.283 * (h1(floor(q / 3.)) + vec3(0., .33, .67))); col = mix(col, lum * (.45 + 1.1 * hue) * (.75 + .5 * h1(q)), m * .75); }
   } else {
     // wet ground: the painted reflections run and shiver, drops make rings
@@ -60,7 +73,7 @@ void main(){
   for (int i = 0; i < ${N}; i++) { vec3 p = uP[i]; vec2 q = w.y > 0. ? w - p.xy : vec2((w.x - p.x) * 1.25, 0.); float m = exp(-dot(q, q) / (p.z * p.z)); g += (uL[i] - 1.) * m; }
   col *= clamp(g, .12, 1.6);
   col = pow(col, vec3(.88)) * 1.06;
-  col += (uFlash * .5 * vec3(.55, .62, 1.) * (.25 + lum)) + uTrain * vec3(1., .75, .35) * .05 * smoothstep(420., 0., abs(w.x - 678.)) * smoothstep(-.4, 1., sin(w.x * .05 + T * 26.));
+  col += (uFlash * .5 * vec3(.55, .62, 1.) * (.25 + lum * (1. - smoothstep(.3, .7, lum)))) + uTrain * vec3(1., .75, .35) * .05 * smoothstep(420., 0., abs(w.x - 678.)) * smoothstep(-.4, 1., sin(w.x * .05 + T * 26.));
   gl_FragColor = vec4(col, 1.) * c.a;
 }`;
 const SKY = `uniform sampler2D map; uniform float uTime, uFlash; varying vec2 vUv; varying vec2 vW; float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -86,9 +99,10 @@ export class Street {
     const make = (frag: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ ...BLEND, vertexShader: VERT, fragmentShader: frag, uniforms });
     this.skyMat = make(SKY, { map: { value: await texture(skyUrl, half) }, uTime: { value: 0 }, uFlash: { value: 0 } }); this.sky = quad(this.skyMat, 0); this.sky.scale.set(500, 250, 1); scene.add(this.sky);
     for (let i = 0; i < 6; i++) { const c = new Sprite({ ...fx, ppu: 6.15 }, 2); this.cars.push(c); scene.add(c.mesh); }
+    const folk = await texture(folkUrl); folk.generateMipmaps = false; folk.minFilter = THREE.LinearFilter;
     const P = LIGHTS.map(l => new THREE.Vector3(l[0], l[1], l[2]));
     for (const [i, u] of [u0, u1, u2, u3].entries()) {
-      const m = make(FRAG, { map: { value: await texture(u, half) }, uI: { value: i }, uTime: { value: 0 }, uFlash: { value: 0 }, uTrain: { value: 0 }, uL: { value: this.level }, uP: { value: P } }), q = quad(m, 10);
+      const m = make(FRAG, { uFolk: { value: folk }, map: { value: await texture(u, half) }, uI: { value: i }, uTime: { value: 0 }, uFlash: { value: 0 }, uTrain: { value: 0 }, uL: { value: this.level }, uP: { value: P } }), q = quad(m, 10);
       q.scale.set(400, 390, 1); q.position.set(200 + i * 400, 45, 0); this.mats.push(m); scene.add(q);
     }
     for (const [x, y, w, h, c, order] of [[868, 62, 60, 110, [1, 0.8, 0.6], 12], [372, -58, 70, 120, [0.7, 0.8, 1], 60], [1484, -56, 70, 125, [1, 0.8, 0.65], 60], [1016, 158, 50, 90, [0.7, 0.8, 0.95], 12]] as [number, number, number, number, number[], number][]) {

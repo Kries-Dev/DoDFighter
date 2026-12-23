@@ -36,4 +36,5 @@ Replaces the 3D look. Chosen by Kries: DarthNox "B", painted rainy street, close
 - `src/view/clips.ts` says which drawing shows at which tick. `atlas.ts` = sprite shader (light from the lamps, outline light, red coat for team 2, reflections). `street.ts` = everything that moves in the street. `fx.ts` = wave, impacts, sparks, splashes, cracks.
 - Wall bounce: a falling fighter that reaches the stage edge at speed 6+ sticks 9 ticks (`state 'wall'`), then flies back 5.5/9. Max 2 per juggle, damage drops 9% per air hit, free after 12.
 - `node tools/play.mjs OUT 1920x1080 moves|wall|menu` photographs the real game.
+- Window shadows are real walk clips (`tools/bake_folk.py`), laundry in the washers is drawn in the street shader.
 - One page file is 16 MB; more fighters need their art in separate files.
