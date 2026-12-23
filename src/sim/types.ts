@@ -8,7 +8,7 @@ export const Btn = { left: 1, right: 2, up: 4, down: 8, attack: 16, jump: 32, de
 
 export type FighterState =
   | 'idle' | 'walk' | 'run' | 'skid' | 'squat' | 'air' | 'dash' | 'land'
-  | 'defend' | 'roll' | 'hurt' | 'fall' | 'wall' | 'lie' | 'getup' | 'move' | 'dead';
+  | 'defend' | 'roll' | 'hurt' | 'fall' | 'wall' | 'held' | 'dizzy' | 'lie' | 'getup' | 'move' | 'dead';
 
 export interface Fighter {
   id: number;
@@ -37,6 +37,10 @@ export interface Fighter {
   hurtSide: 0 | 1;
   charge: number;         // ticks a held special has been charged
   shadow: { x: number; z: number; face: 1 | -1; t: number } | null; // Kries leaves one behind; it copies some specials
+  slow: number;           // ticks left in smoke: walks and runs at half speed
+  hold: number;           // id of the fighter in this one's grip, 0 = nobody
+  ammo: number; reload: number;
+  summon: number;         // 0 = a real fighter, else ticks this helper still stays
   ai: { until: number; buttons: number };
 }
 
@@ -46,7 +50,8 @@ export interface Shot {
   owner: number;
   team: number;
   x: number; y: number; z: number;
-  vx: number;
+  vx: number; vy: number; vz: number;
+  off: number;            // distance from the owner, for shots that stay with him
   face: 1 | -1;
   t: number;
   hits: Record<number, number>;
@@ -56,7 +61,7 @@ export interface Shot {
 
 // Things that happened this tick, for the view and the sound. Never read by the simulation.
 export interface GameEvent {
-  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp' | 'wall' | 'draw' | 'burst' | 'click' | 'swap' | 'tear';
+  kind: 'swing' | 'hit' | 'block' | 'break' | 'knock' | 'thud' | 'jump' | 'land' | 'cast' | 'parry' | 'ko' | 'step' | 'nomp' | 'wall' | 'draw' | 'burst' | 'click' | 'swap' | 'tear' | 'gun' | 'dry' | 'bolt' | 'fire' | 'beam' | 'slam' | 'heal' | 'throw' | 'whirl' | 'rope' | 'smoke' | 'coin' | 'whistle' | 'grab';
   x: number; y: number; z: number;
   face: number; power: number; who: number;
 }

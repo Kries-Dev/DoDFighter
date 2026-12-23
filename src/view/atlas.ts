@@ -5,17 +5,17 @@ export interface Atlas { ppu: number; clips: Record<string, Rect[]>; tex: THREE.
 
 export const loading = { done: 0, total: 1, onStep: () => {} };
 /** The drawings are files next to the page. */
-export async function texture(url: string, half = false): Promise<THREE.Texture> {
+export async function texture(url: string, size = 1): Promise<THREE.Texture> {
   const img = new Image(); let src = url;
   try { const r = await fetch(url); if (r.ok) src = URL.createObjectURL(await r.blob()); } catch { /* let the image tag try by itself */ }
   img.src = src; await img.decode(); if (src !== url) URL.revokeObjectURL(src); loading.done++; loading.onStep();
   let source: HTMLImageElement | HTMLCanvasElement = img;
-  if (half) { source = document.createElement('canvas'); source.width = img.width >> 1; source.height = img.height >> 1; const g = source.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, source.width, source.height); }
+  if (size < 0.99) { source = document.createElement('canvas'); source.width = Math.round(img.width * size); source.height = Math.round(img.height * size); const g = source.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, source.width, source.height); }
   const t = new THREE.Texture(source); t.premultiplyAlpha = true; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
   return t;
 }
-export async function atlas(data: { h: number[]; clips: unknown }, urls: string[], ppu: number, half: boolean): Promise<Atlas> {
-  const tex: THREE.Texture[] = []; for (const u of urls) tex.push(await texture(u, half)); // one by one: gentler on memory
+export async function atlas(data: { h: number[]; clips: unknown }, urls: string[], ppu: number, size: number): Promise<Atlas> {
+  const tex: THREE.Texture[] = []; for (const u of urls) tex.push(await texture(u, size)); // one by one: gentler on memory
   return { ppu, clips: data.clips as Record<string, Rect[]>, tex, h: data.h };
 }
 
@@ -36,15 +36,19 @@ void main(){
   vec2 p = vUv; p.x = mix(p.x, 1. - p.x, uFlip); float k = 1.;
   if (uMirror > .5) { p.x += (sin(vW.y * .9 + uTime * 5.) * .010 + sin(vW.y * .37 - uTime * 3.1) * .012) * (.4 + p.y); k = (.62 - p.y * .5) * (.8 + .2 * sin(vW.y * 1.7 + uTime * 4.)); }
   vec4 c = at(p); if (c.a < .004) discard; vec3 col = c.rgb / c.a;
-  if (uSwap > 2.5) { float g = 1. - smoothstep(.05, .14, max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))), dk = 1. - smoothstep(.30, .55, max(col.r, max(col.g, col.b))); col = mix(col, uSwap > 3.5 ? col * vec3(1.65, .52, .60) + vec3(.02, 0., .01) : col * vec3(.80, .88, 1.10), g * dk); }
+  bool dark = uSwap > 2.5 && uSwap < 4.5; float hi = max(col.r, max(col.g, col.b)), lo2 = min(col.r, min(col.g, col.b));
+  if (uSwap > 6.5) { float d = smoothstep(.04, .16, min(col.r, col.b) - col.g); col = mix(col, vec3(col.g * .8, (col.r + col.b) * .46, col.g * 1.5 + .04), d); }                       // purple -> green
+  else if (uSwap > 5.5) { float d = smoothstep(.015, .07, col.b - col.r) * step(col.r, .62), q = smoothstep(.22, .4, col.r - max(col.g, col.b)); vec3 o = col; col = mix(col, vec3(o.b * 1.18, o.g * .52, o.r * .72), d); col = mix(col, vec3(o.r * .95, o.r * .72, o.g * .9), q); } // navy -> wine, red -> gold
+  else if (uSwap > 4.5) { float d = smoothstep(.12, .3, col.r - max(col.g, col.b) * 1.35); col = mix(col, vec3(col.g * .9, col.r * .42 + col.g * .3, col.r * 1.12), d); }                // red -> blue
+  else if (uSwap > 2.5) { float g = 1. - smoothstep(.05, .14, max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))), dk = 1. - smoothstep(.30, .55, max(col.r, max(col.g, col.b))); col = mix(col, uSwap > 3.5 ? col * vec3(1.65, .52, .60) + vec3(.02, 0., .01) : col * vec3(.80, .88, 1.10), g * dk); }
   else if (uSwap > 1.5) col = mix(col.bgr, vec3(col.b, col.g * .55, col.r * .8), .35);
   else if (uSwap > .5) { float d = smoothstep(.02, .16, col.b - max(col.r, col.g)); col = mix(col, vec3(col.b * 1.12, col.g * .42, col.r * .9), d); }
   // sword arcs keep their drawn streaks and take the fighter's colour
-  if (uArc > .5) { float t = smoothstep(uSwap > 2.5 ? .74 : .55, uSwap > 2.5 ? .92 : .85, min(col.r, min(col.g, col.b))); vec3 k2 = (uSwap > .5 && uSwap < 1.5) || uSwap > 3.5 ? vec3(1., .72, .55) : vec3(.62, .84, 1.); float q = pow(max(col.r, max(col.g, col.b)), 3.5); col = mix(col, mix(k2 * .55, vec3(1.), q * .85) , t); }
+  if (uArc > .5) { float t = smoothstep(uArc > 1.5 ? .86 : dark ? .74 : .55, uArc > 1.5 ? .97 : dark ? .92 : .85, min(col.r, min(col.g, col.b))); vec3 k2 = (uSwap > .5 && uSwap < 1.5) || uSwap > 3.5 ? vec3(1., .72, .55) : vec3(.62, .84, 1.); float q = pow(max(col.r, max(col.g, col.b)), 3.5); col = mix(col, mix(k2 * .55, vec3(1.), q * .85) , t); }
   if (uLit > .5) {
-    col = pow(col, vec3(uSwap > 2.5 ? .96 : .86)) * 1.08; col *= mix(vec3(1.), uAmb, .45);
+    col = pow(col, vec3(dark ? .96 : .86)) * 1.08; col *= mix(vec3(1.), uAmb, .45);
     vec2 o = uRimDir * uTexel * vec2(mix(1., -1., uFlip), 1.); float e = clamp(c.a - at(p + o).a, 0., 1.), e2 = clamp(c.a - at(p + o * vec2(-1., .4)).a, 0., 1.);
-    col += uRim * e * (uSwap > 2.5 ? .42 : .62) + uRim.zxy * e2 * .12;
+    col += uRim * e * (dark ? .42 : .62) + uRim.zxy * e2 * .12;
   }
   col = mix(col, uFlashColor, uFlash);
   gl_FragColor = vec4(col, 1.) * c.a * uAlpha * k;

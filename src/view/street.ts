@@ -95,14 +95,14 @@ export class Street {
   private flash = 0; private nextFlash = 6; private cheer = 0;
   onThunder = () => {};
 
-  async load(scene: THREE.Scene, fx: Atlas, half: boolean) {
+  async load(scene: THREE.Scene, fx: Atlas, size: number) {
     const make = (frag: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ ...BLEND, vertexShader: VERT, fragmentShader: frag, uniforms });
-    this.skyMat = make(SKY, { map: { value: await texture(skyUrl, half) }, uTime: { value: 0 }, uFlash: { value: 0 } }); this.sky = quad(this.skyMat, 0); this.sky.scale.set(500, 250, 1); scene.add(this.sky);
+    this.skyMat = make(SKY, { map: { value: await texture(skyUrl, size) }, uTime: { value: 0 }, uFlash: { value: 0 } }); this.sky = quad(this.skyMat, 0); this.sky.scale.set(500, 250, 1); scene.add(this.sky);
     for (let i = 0; i < 6; i++) { const c = new Sprite({ ...fx, ppu: 6.15 }, 2); this.cars.push(c); scene.add(c.mesh); }
     const folk = await texture(folkUrl); folk.generateMipmaps = false; folk.minFilter = THREE.LinearFilter;
     const P = LIGHTS.map(l => new THREE.Vector3(l[0], l[1], l[2]));
     for (const [i, u] of [u0, u1, u2, u3].entries()) {
-      const m = make(FRAG, { uFolk: { value: folk }, map: { value: await texture(u, half) }, uI: { value: i }, uTime: { value: 0 }, uFlash: { value: 0 }, uTrain: { value: 0 }, uL: { value: this.level }, uP: { value: P } }), q = quad(m, 10);
+      const m = make(FRAG, { uFolk: { value: folk }, map: { value: await texture(u, size) }, uI: { value: i }, uTime: { value: 0 }, uFlash: { value: 0 }, uTrain: { value: 0 }, uL: { value: this.level }, uP: { value: P } }), q = quad(m, 10);
       q.scale.set(400, 390, 1); q.position.set(200 + i * 400, 45, 0); this.mats.push(m); scene.add(q);
     }
     for (const [x, y, w, h, c, order] of [[868, 62, 60, 110, [1, 0.8, 0.6], 12], [372, -58, 70, 120, [0.7, 0.8, 1], 60], [1484, -56, 70, 125, [1, 0.8, 0.65], 60], [1016, 158, 50, 90, [0.7, 0.8, 0.95], 12]] as [number, number, number, number, number[], number][]) {

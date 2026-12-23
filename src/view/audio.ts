@@ -52,6 +52,20 @@ export class Sound {
       case 'thud': this.tone(0.18, 0.7 * Math.min(1, e.power), 'sine', 95, 34); this.burst(0.12, 0.35, 'lowpass', 700, 120); break;
       case 'jump': this.burst(0.1, 0.12, 'bandpass', 500, 1300, 1); break;
       case 'land': case 'step': this.burst(0.05, 0.14, 'lowpass', 700, 200); break;
+      case 'gun': this.burst(0.05, 1, 'highpass', 2600, 900); this.burst(0.22, 0.9, 'lowpass', 2600 * v, 160); this.tone(0.12, 0.7, 'square', 150 * v, 45); break;
+      case 'dry': this.burst(0.03, 0.4, 'highpass', 3800, 3000); break;
+      case 'throw': this.burst(0.13, 0.35, 'bandpass', 2200 * v, 5200, 2.2); break;
+      case 'whirl': this.burst(1.1, 0.5, 'bandpass', 350, 1500, 1.6); this.tone(0.9, 0.18, 'sine', 90, 210); break;
+      case 'bolt': this.burst(0.12, 1, 'highpass', 6000, 1500); this.burst(1, 1, 'lowpass', 2200, 60, 1, 0.03); this.tone(0.9, 0.8, 'sine', 90, 24, 0.03); break;
+      case 'fire': this.burst(0.9, 0.7, 'lowpass', 1500, 320, 1.2); this.burst(0.8, 0.25, 'bandpass', 600, 2100, 0.8, 0.05); break;
+      case 'beam': this.tone(0.9, 0.22, 'sawtooth', 880, 420); this.tone(0.95, 0.3, 'sine', 160, 90); this.burst(0.9, 0.5, 'bandpass', 3200, 1300, 1.2); break;
+      case 'slam': this.tone(0.6, 1, 'sine', 90, 22); this.burst(0.4, 1, 'lowpass', 1300, 80); this.burst(0.5, 0.3, 'bandpass', 2800, 700, 0.7, 0.04); break;
+      case 'heal': [523, 659, 784, 1047].forEach((n, i) => this.tone(0.35, 0.16, 'triangle', n, n, i * 0.06)); break;
+      case 'rope': this.burst(0.3, 0.4, 'bandpass', 900, 3400, 2); break;
+      case 'smoke': this.burst(0.5, 0.7, 'lowpass', 900, 160); this.tone(0.2, 0.4, 'sine', 140, 50); break;
+      case 'coin': this.tone(0.5, 0.2, 'triangle', 2350, 2330); this.tone(0.6, 0.12, 'sine', 3520, 3500, 0.02); break;
+      case 'whistle': this.tone(0.16, 0.22, 'sine', 1900, 2700); this.tone(0.3, 0.24, 'sine', 2700, 2100, 0.17); break;
+      case 'grab': this.burst(0.08, 0.6, 'lowpass', 1200, 300); this.tone(0.1, 0.4, 'triangle', 150, 80); break;
       case 'nomp': this.tone(0.12, 0.12, 'square', 170, 120); break;
       case 'ko': this.tone(0.9, 0.6, 'sine', 120, 28); this.burst(0.7, 0.4, 'lowpass', 1800, 80); break;
     }

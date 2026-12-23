@@ -3,11 +3,19 @@ import type { Entry } from './sim/sim';
 import { Action, ACTIONS, Input } from './view/input';
 import noxFace from './assets/ui/darthnox.webp?inline';
 import kriesFace from './assets/ui/kries.webp?inline';
+import mathildeFace from './assets/ui/mathilde.webp?inline';
+import cod1ehFace from './assets/ui/cod1eh.webp?inline';
+import j4jc3Face from './assets/ui/j4jc3.webp?inline';
+import godschalkFace from './assets/ui/godschalk.webp?inline';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const ROSTER: Record<string, { face: string; line: string; moves: Record<string, string>; hint: string }> = {
   darthnox: { face: noxFace, line: 'Musketeer. Long reach, steady pressure.', hint: '', moves: { crescent: 'Crescent wave', lunge: 'Lunge', rising: 'Rising slash', cyclone: 'Cyclone', parry: 'Parry and counter' } },
   kries: { face: kriesFace, line: 'Fists, boots and a katana. Faster, and he leaves a shadow.', hint: 'Defend while running, or Shadow rush, leaves a shadow for a moment. It repeats Void surge, Severed space and the end of Phantom flurry.', moves: { drawcut: 'Draw cut', rush: 'Shadow rush', surge: 'Void surge, hold to charge', severed: 'Severed space', flurry: 'Phantom flurry', swap: 'Trade places with the shadow' } },
+  mathilde: { face: mathildeFace, line: 'Jester with a staff. The fastest, but she breaks easily.', hint: 'Press jump during Long staff to vault, attack in the air to launch, then jump again to follow.', moves: { extend: 'Long staff', toss: 'Staff that seeks', whirl: 'Whirling staff', twister: 'Card twister', double: 'Double that fights along', dive: 'Dive' } },
+  cod1eh: { face: cod1ehFace, line: 'Ninja. Stars from afar, a hidden blade up close.', hint: 'Attack throws a star when nobody is near. The rope leaves its victim dizzy, so follow up.', moves: { fan: 'Three kunai', vanish: 'Smoke and gone', ropethrow: 'Rope pull', behind: 'Appear behind', izuna: 'Head-first drop' } },
+  j4jc3: { face: j4jc3Face, line: 'Short, round and hard to stop. Slow, but every hit hurts.', hint: 'Keep pressing attack during Hammer for up to three blows. Grabs go through a block.', moves: { headbutt: 'Headbutt', thunder: 'Lightning', grab: 'Giant swing', fire: 'Fire breath', hammer: 'Hammer', guard: 'Call the bodyguard' } },
+  godschalk: { face: godschalkFace, line: 'Pistol, gold and good manners. Keeps his distance and his friends alive.', hint: 'Five shots are free, after that each costs energy until he reloads. Up close, attack uses the gun as a club.', moves: { laser: 'Golden beam', chasers: 'Two hunting skulls', milk: 'Milk, heals him', angels: 'Money angels, heal the team', coin: 'Coin that brings a safe', spin: 'Bullets all around' } },
 };
 const ids = Object.keys(ROSTER);
 const TITLES: Record<Action, string> = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', attack: 'Attack', jump: 'Jump', defend: 'Defend' };

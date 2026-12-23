@@ -6,11 +6,17 @@ from fast import up
 os.chdir(os.path.dirname(__file__)+'/..'); O='public/art/'
 # name: (sheet, frames, output scale, centre anchor?)
 WHO=sys.argv[1] if len(sys.argv)>1 else 'fx'
+GUARD=[28,30,32,34,36,37,39,41]
 C={'fx':{'wave':('raw/fx/wave_sheet',range(0,30,3),1.25,True),'burst':('raw/fx/hit_sheet',[0,4,8,12,15,16,17,18,20,22,24,27],1.0,True),
    'cat':('raw/b/cat',range(0,24,2),.42,False),'bouncer':('raw/b/bouncer',range(0,24,2),1.35,False),'girl':('raw/b/girl',range(0,24,2),1.3,False)},
  # Kries: void burst, sphere of cuts, cross cut, rift
  'kfx':{'surge':('raw/k/burst_sheet',[0,2,4,6,8,10,12,14,16],1.25,True),'sphere':('raw/k/sphere_sheet',[8,10,11,13,14,16,18,20,22,24,26],1.0,True),
-   'cross':('raw/k/cross_sheet',range(0,18,2),1.1,True),'rift':('raw/k/rift_sheet',range(0,29,2),1.3,True)}}[WHO]
+   'cross':('raw/k/cross_sheet',range(0,18,2),1.1,True),'rift':('raw/k/rift_sheet',range(0,29,2),1.3,True)},
+ # Mathilde, Cod1eh, J4Jc3, Godschalk
+ 'mfx':{'tornado':('raw/e/tornado_sheet',[24,26,28,30,0,2,4],1.45,False),'bolt':('raw/e/bolt_sheet',[0,3,6,10,20,22,25,28],1.35,False),
+   'fire':('raw/e/fire_sheet',[0,3,7,10,14,18,22,26],1.5,True),'guard':('raw/e/bouncer_sheet',GUARD,1.55,False)},
+ 'gfx':{'smoke':('raw/e/smoke_sheet',[0,4,8,28],1.6,False),'laser':('raw/e/laser_sheet',[6,8,11,13,15,19,21,23],1.3,True),'skull':('raw/e/skull_sheet',[0,3,6,11,14,18,22,26],1.1,True),
+   'angel':('raw/e/angel_sheet',range(0,14,2),.95,True)}}[WHO]
 items=[]; meta={}
 for n,(sh,fr,s,mid) in C.items():
     if not os.path.exists(sh+'.png'): continue
@@ -38,7 +44,15 @@ if WHO=='fx':
         strip=sky[r(377):r(394),r(a):r(b)]; sky[r(394):r(463),r(a):r(b)]=(cv2.resize(cv2.flip(strip,0),(strip.shape[1],r(463)-r(394)),interpolation=cv2.INTER_CUBIC)*.93).astype('uint8')
     cv2.imwrite(O+'skyline.webp',sky,[cv2.IMWRITE_WEBP_QUALITY,80])
     items.append((np.dstack([car,np.full(car.shape[:2],255,'uint8')]),'train',0,0,0)); meta['train']=[None]
-P=4096; items.sort(key=lambda t:-t[0].shape[0]); pg=np.zeros((P,P,4),'uint8'); X=Y=0; SH=items[0][0].shape[0]
+if WHO in('mfx','gfx'):                                                       # things that only turn: one drawing each, cut from its white paper
+    for n,w in ((('staff',900),) if WHO=='mfx' else (('kunai',330),('star',230),('coin',200),('safe',560))):
+        i=cv2.imread(f'raw/e/{n}.png'); g=(i.min(2)>244).astype('uint8'); k2,l,st,_=cv2.connectedComponentsWithStats(g); out=np.zeros_like(g)
+        for q in range(1,k2):
+            edge=st[q,0]==0 or st[q,1]==0 or st[q,0]+st[q,2]>=1024 or st[q,1]+st[q,3]>=1024
+            if edge or (n in('star','kunai') and st[q,4]>1500): out[l==q]=1
+        al=cv2.GaussianBlur(cv2.erode(1-out,np.ones((3,3),'uint8'))*255,(3,3),0); ys,xs=np.where(al>60); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; h=round(w*(y1-y0)/(x1-x0))
+        f=cv2.resize(np.dstack([i,al])[y0:y1,x0:x1],(w,h),interpolation=cv2.INTER_AREA if w<x1-x0 else cv2.INTER_CUBIC); f=cv2.copyMakeBorder(f,3,3,3,3,cv2.BORDER_CONSTANT); f[...,:3][f[...,3]==0]=30; items.append((f,n,0,(w+6)/2,(h+6)/2)); meta[n]=[None]
+P=4096; items.sort(key=lambda t:-t[0].shape[0]); pg=np.zeros((P*2,P,4),'uint8'); X=Y=0; SH=items[0][0].shape[0]
 for f,n,i,ax,ay in items:
     h,w=f.shape[:2]
     if X+w+4>P: X=0; Y+=SH+4; SH=h
